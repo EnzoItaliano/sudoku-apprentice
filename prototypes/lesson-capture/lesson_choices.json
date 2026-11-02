@@ -1,0 +1,10 @@
+{
+ "naked_single": {"puzzle": "naked_single-004", "advance": 22, "digits": []},
+ "hidden_single": {"puzzle": "hidden_single-005", "advance": 31, "digits": []},
+ "hidden_pair": {"puzzle": "hidden_pair-001", "digits": [3, 5]},
+ "pointing_pair": {"puzzle": "pointing_pair-004", "digits": [3]},
+ "naked_triple": {"puzzle": "naked_triple-005", "keep": 0, "digits": []},
+ "x_wing": {"puzzle": "x_wing-004", "digits": [3]},
+ "swordfish": {"puzzle": "swordfish-003", "keep": 0, "digits": [7]},
+ "simple_chains": {"puzzle": "simple_chains-002", "digits": [1]}
+}

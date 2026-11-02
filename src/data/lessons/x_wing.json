@@ -1,0 +1,18 @@
+{
+	"technique": "x_wing",
+	"title": "X-Wing",
+	"explain": [
+		"Pick one digit. If, in two columns, it can only go in the same two rows, the four cells form a rectangle. The digit must fill two opposite corners of that rectangle, one in each column and one in each row. That is an X-Wing.",
+		"Either way the corners fall, each of those two rows gets its digit from the rectangle. So the digit can be erased from every other cell in those two rows. The same works with rows and columns swapped."
+	],
+	"pattern_caption": "Look at the digit 3. In both the fifth and the ninth column it is noted only in the second and fourth rows. The four highlighted corners form the X-Wing.",
+	"prompt": "Pencil mode is on. No other cell in the second row can hold a 3. Tap the far-left cell of that row, then tap 3 to erase the note.",
+	"success": "Excellent! Each row of the X-Wing gets its 3 from a corner, so the far-left cell cannot be a 3. It is now down to a single 5.",
+	"wrong_cell": "3 is the right note to erase, but not from that cell. The X-Wing clears the 3 only from the two rows it spans, the second and the fourth. Check the far-left cell of the second row. Try again.",
+	"wrong_digit": "That cell is right, but the 5 is not the note to remove. The X-Wing is about the digit 3, so erase the 3. Try again.",
+	"wrong_generic": "Not quite. Tap the far-left cell of the second row, then tap 3 to erase its note.",
+	"board": "82..71465.7.4..82.4..82..9716.5..9..9...68..2.3....6...9.6547187...8.536685713249",
+	"candidates": ["","","39","39","","","","","","35","","169","","39","56","","","13","","15","136","","","56","13","","","","","278","","34","27","","78","34","","45","47","13","","","13","57","","25","","278","129","49","279","","578","14","23","","23","","","","","","","","14","14","29","","29","","","","","","","","","","","",""],
+	"pattern": {"candidates":[{"cell":13,"digit":3},{"cell":31,"digit":3},{"cell":17,"digit":3},{"cell":35,"digit":3}],"cells":[13,31,17,35]},
+	"answer": {"cell":9,"digit":3,"type":"eliminate"}
+}

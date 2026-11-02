@@ -1,0 +1,17 @@
+{
+	"technique": "hidden_pair",
+	"title": "Hidden Pair",
+	"explain": [
+		"Sometimes two digits can only go in the same two cells of a row, column or box, even though those cells have other notes too. Those two cells must hold those two digits, one each. That is a hidden pair.",
+		"Since the pair takes over both cells, every other note in them can be erased. Hidden pairs are easy to miss because the cells look busy, so check which digits are noted in only two cells of a unit."
+	],
+	"pattern_caption": "Look at the second column. The 3 and the 5 are noted in only two cells there, the highlighted ones. So those two cells must hold the 3 and the 5.",
+	"prompt": "Pencil mode is on. One of the highlighted cells has a third note that cannot stay. Tap that cell, then tap that extra digit to erase it.",
+	"success": "Great! The 3 and the 5 must fill those two cells, so the 6 cannot be there. Both cells now show just 3 and 5.",
+	"wrong_cell": "That note is right to erase, but not in that cell. Erase it from the highlighted cell that has three notes. Try again.",
+	"wrong_digit": "That cell is right, but 3 and 5 are the pair's digits and must stay. Erase the extra note, the one that is not 3 or 5. Try again.",
+	"wrong_generic": "Not quite. The pair is the 3 and the 5. Erase the other note from the highlighted cell that has three.",
+	"board": "...25.631.2..8.745......829...176498678.2.513149538276...3.51.75.....3.2713862954",
+	"pattern": {"candidates":[{"cell":19,"digit":3},{"cell":19,"digit":5},{"cell":28,"digit":3},{"cell":28,"digit":5}],"cells":[19,28]},
+	"answer": {"cell":19,"digit":6,"type":"eliminate"}
+}

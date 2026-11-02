@@ -1,0 +1,18 @@
+{
+	"technique": "naked_triple",
+	"title": "Naked Triple",
+	"explain": [
+		"A naked triple is three cells in one row, column or box whose notes, taken together, use only three digits. Each cell may hold two or all three of them, like 3 7, 3 6 and 6 7. The three cells must hold exactly those three digits.",
+		"So no other cell in that row, column or box can be any of the three digits. Erase those notes from the rest of the unit. A naked triple works just like a pair, with one more cell."
+	],
+	"pattern_caption": "In the top row, the three highlighted cells have the notes 3 7, 3 6 and 6 7. Together they use only 3, 6 and 7, so those digits belong to these cells.",
+	"prompt": "Pencil mode is on. Another cell in the top row still has a 3 noted. Tap that cell, then tap 3 to erase the note.",
+	"success": "Yes! The triple claims 3, 6 and 7 for those three cells, so the 3 cannot go in the other cell. It is now down to a single 1.",
+	"wrong_cell": "3 is the right note to erase, but not in that cell. Only the other cells of the top row are affected: find the one with a 3 noted. Try again.",
+	"wrong_digit": "That cell is right, but the 1 is not part of the triple, so it stays. The triple uses 3, 6 and 7: erase the 3. Try again.",
+	"wrong_generic": "Not quite. Select the cell in the top row, outside the triple, that has a 3 noted, then tap 3.",
+	"board": "..2...8.....8...128......491842...95..391.428.294.81....81.3974.915..68334..89251",
+	"candidates": ["49","13","","37","459","145","","36","67","49","367","567","","4679","467","357","","","","1367","567","367","267","1267","357","","","","","","","367","67","37","","","567","567","","","","57","","","","57","","","","357","","","36","67","256","56","","","26","","","","","27","","","","247","247","","","","","","67","67","","","","",""],
+	"pattern": {"candidates":[{"cell":3,"digit":3},{"cell":3,"digit":7},{"cell":7,"digit":3},{"cell":7,"digit":6},{"cell":8,"digit":6},{"cell":8,"digit":7}],"cells":[3,7,8]},
+	"answer": {"cell":1,"digit":3,"type":"eliminate"}
+}

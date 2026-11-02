@@ -1,12 +1,12 @@
 # Story 004: Lesson flow
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-02
 
 ## Context
 
@@ -55,7 +55,12 @@
 
 - `src/ui/lesson/lesson_screen.tscn`
 - `src/ui/lesson/lesson_screen.gd`
-- `src/data/lessons/`
+- `src/ui/lesson/lesson_screen.gd.uid`
+- `src/data/lessons/*.json` (10 lessons, one per technique)
+- `src/features/lesson/guided_step.gd`, `guided_step.gd.uid` (extra pure-logic file, approved)
+- `prototypes/lesson-capture/` (approved, throwaway): `capture.tscn`, `capture.gd`, `verify_lessons.gd`, `gen_lessons.gd`, `lesson_choices.json`, `lesson_texts.json` (+ `.uid` files)
+
+*No test file: UI story, evidence is the retained screenshots in `production/qa/evidence/story-004-lesson-flow/`.*
 
 ---
 

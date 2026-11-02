@@ -1,0 +1,17 @@
+{
+	"technique": "naked_single",
+	"title": "Naked Single",
+	"explain": [
+		"Pencil marks list every digit a cell could still hold. A digit can appear only once in each row, column and box. When a cell has just one pencil mark left, that digit has to go there. That is a naked single.",
+		"Naked singles are the easiest way into a puzzle. Whenever you spot a cell with a single note, fill it in. Placing a digit often leaves another cell with only one note, so you can keep going."
+	],
+	"pattern_caption": "Look at the highlighted cell in the bottom row. Its row, column and box together already contain every digit except 5, so 5 is its only pencil mark.",
+	"prompt": "Your turn: tap the highlighted cell, then tap the digit on the pad that it must hold.",
+	"success": "Correct! 5 was the only digit that fit, so it goes in. Finish the lesson when you are ready.",
+	"wrong_cell": "That is not the highlighted cell. Look for the cell with just one pencil mark: that is where 5 belongs. Try again.",
+	"wrong_digit": "That is not the digit. The highlighted cell has a single pencil mark, and that digit is the only one its row, column and box still allow. Try again.",
+	"wrong_generic": "Not quite. Tap the highlighted cell, then enter the digit shown as its only pencil mark.",
+	"board": "871452639.2.973815..3816472...62.....1.385.46...79..8....238..73..547...7.81693.4",
+	"pattern": {"candidates":[{"cell":73,"digit":5}],"cells":[73]},
+	"answer": {"cell":73,"digit":5,"type":"place"}
+}

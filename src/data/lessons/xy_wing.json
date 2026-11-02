@@ -1,0 +1,17 @@
+{
+	"technique": "xy_wing",
+	"title": "XY-Wing",
+	"explain": [
+		"An XY-Wing uses three cells that each have two notes. The pivot holds two digits, say 1 and 2. One wing sees the pivot and holds 1 and 8. The other wing sees the pivot and holds 2 and 8.",
+		"If the pivot is 1, the wing with the 1 cannot be 1, so it is 8. If the pivot is 2, the other wing is 8. Either way one wing is an 8, so any cell that sees both wings cannot be 8."
+	],
+	"pattern_caption": "The pivot is the top-left cell, with notes 1 and 2. Its wings are the cell in the same box (2 and 8) and the cell in the same column (1 and 8). Both wings share the digit 8.",
+	"prompt": "Pencil mode is on. Tap the cell in the same row as the lower wing and the same column as the upper wing, then tap 8 to erase it.",
+	"success": "Great find! One of the two wings has to be an 8, and that cell sees both of them, so it cannot be an 8. It is now down to a single 7.",
+	"wrong_cell": "8 is the right note to erase, but not from that cell. It must see both wings: it shares a row with the lower wing and a column with the upper wing. Try again.",
+	"wrong_digit": "That cell is right, but the 7 is not the note to remove. The wings share the digit 8, so erase the 8. Try again.",
+	"wrong_generic": "Not quite. Find the cell in the lower wing's row and the upper wing's column, then tap 8 to erase it.",
+	"board": ".9463857.735.4968.6...75934923756148...924356..6813729361582497...391865..9467213",
+	"pattern": {"candidates":[{"cell":0,"digit":1},{"cell":0,"digit":2},{"cell":20,"digit":2},{"cell":20,"digit":8},{"cell":36,"digit":1},{"cell":36,"digit":8}],"cells":[0,20,36]},
+	"answer": {"cell":38,"digit":8,"type":"eliminate"}
+}

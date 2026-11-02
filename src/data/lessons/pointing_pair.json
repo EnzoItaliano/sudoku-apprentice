@@ -1,0 +1,17 @@
+{
+	"technique": "pointing_pair",
+	"title": "Pointing Pair",
+	"explain": [
+		"Look at one box and one digit. If that digit can go in only two or three cells of the box, and they all lie on one line, then the digit must land on that line inside the box. The cells seem to point along the line.",
+		"So the digit cannot be anywhere else on that line, outside the box: erase it there. The idea also works the other way round: a digit confined to one box within a line is erased from the rest of that box."
+	],
+	"pattern_caption": "In the middle-left box, the 3 is noted in only the two highlighted cells, both in the same column. So the box's 3 must be in that column.",
+	"prompt": "Pencil mode is on. No other cell in that column can hold a 3. Tap the top cell of the column (it has 3 and 6 noted), then tap 3 to erase the note.",
+	"success": "Nice! The box's 3 has to sit in that column, so the top cell cannot be a 3. It is now down to a single 6.",
+	"wrong_cell": "3 is the right note to erase, but not from that cell. Look along the column of the two highlighted cells, outside the box: only its top cell still has a 3. Try again.",
+	"wrong_digit": "That cell is right, but the 6 is not the note to remove. The highlighted cells point out the digit 3 in this column, so erase the 3. Try again.",
+	"wrong_generic": "Not quite. Tap the top cell of the highlighted cells' column, then tap 3 to erase its note.",
+	"board": ".2.195.4.857...319941.3.26517......45.4.731..28..41...4.5612.8...2.8.451.18.5.6.2",
+	"pattern": {"candidates":[{"cell":29,"digit":3},{"cell":47,"digit":3}],"cells":[29,47]},
+	"answer": {"cell":2,"digit":3,"type":"eliminate"}
+}

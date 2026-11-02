@@ -1,0 +1,13 @@
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 453a8dadd242c7b76a3e4d353162b1bfbd80d4b3
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.tscn 894a5da9266758df896691edef13216e756baa23
+Reviewed-Content-Hash: src/features/lesson/guided_step.gd 49a7cde21925e2f5bb636149293f361211168d85
+Reviewed-Content-Hash: src/data/lessons/hidden_pair.json 5dfca49dae06bb4bc361d07c0c01d5cd107f89ad
+Reviewed-Content-Hash: src/data/lessons/hidden_single.json 644d0698965aa4e3bd06190c05a10795d857ff04
+Reviewed-Content-Hash: src/data/lessons/naked_pair.json ff9526c1dfe10390d5c06cf08d022c567552ec32
+Reviewed-Content-Hash: src/data/lessons/naked_single.json 4c9a9a69b1cde0a849a810244bebc483df3f2030
+Reviewed-Content-Hash: src/data/lessons/naked_triple.json 61c435d462d38e2c0dbf2c4ae5ffe4ae7ff4740b
+Reviewed-Content-Hash: src/data/lessons/pointing_pair.json 89918879239994f1cf9702250effda696be84987
+Reviewed-Content-Hash: src/data/lessons/simple_chains.json 92e7d610110bed4effc1fb6409f34696bd862df2
+Reviewed-Content-Hash: src/data/lessons/swordfish.json afdc6e779b886f689d8c6e0daea0667cffbdcc9e
+Reviewed-Content-Hash: src/data/lessons/x_wing.json 28d4bd6480d7293f374a92cd7ff2aacc5a28b758
+Reviewed-Content-Hash: src/data/lessons/xy_wing.json 3340a6bee3f3a409a33ec8c5203a5312bf49f192

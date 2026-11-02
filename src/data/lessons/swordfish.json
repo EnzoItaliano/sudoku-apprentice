@@ -1,0 +1,18 @@
+{
+	"technique": "swordfish",
+	"title": "Swordfish",
+	"explain": [
+		"A Swordfish is a bigger X-Wing. Pick a digit. If, in three rows, it can only go in the same three columns, then it must fill one cell in each of those columns. Not every row needs all three columns.",
+		"So those three columns get their digit from those three rows, and it can be erased from every other cell in those columns. The same works with rows and columns swapped."
+	],
+	"pattern_caption": "Look at the digit 7. In the second, fifth and ninth rows it is noted only in the first, second and ninth columns. The six highlighted cells make the Swordfish.",
+	"prompt": "Pencil mode is on. No other cell in those three columns can hold a 7. Tap the first cell of the third row, then tap 7 to erase the note.",
+	"success": "Brilliant! The first column's 7 must come from the second, fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6.",
+	"wrong_cell": "7 is the right note to erase, but not from that cell. Only cells in the Swordfish's three columns, outside its three rows, lose the 7. Check the first cell of the third row. Try again.",
+	"wrong_digit": "That cell is right, but the 5 and 6 are not the notes to remove. The Swordfish is about the digit 7, so erase the 7. Try again.",
+	"wrong_generic": "Not quite. Tap the first cell of the third row, then tap 7 to erase its note.",
+	"board": "83.1..2..1.962.3...423.....385961472..4253..82..7....3423597861...836.24.6841293.",
+	"candidates": ["","","67","","47","59","","45","69","","57","","","","48","","48","57","567","","","","78","59","157","158","69","","","","","","","","","","679","179","","","","","16","19","","","19","16","","48","48","156","159","","","","","","","","","","","59","159","17","","","","57","","","57","","","","","","","","57"],
+	"pattern": {"candidates":[{"cell":10,"digit":7},{"cell":17,"digit":7},{"cell":36,"digit":7},{"cell":37,"digit":7},{"cell":72,"digit":7},{"cell":80,"digit":7}],"cells":[10,17,36,37,72,80]},
+	"answer": {"cell":18,"digit":7,"type":"eliminate"}
+}

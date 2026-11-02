@@ -1,0 +1,17 @@
+{
+	"technique": "simple_chains",
+	"title": "Simple Chains",
+	"explain": [
+		"Look at one digit, say 1. When a row, column or box has just two cells that can hold it, exactly one of them is a 1. Link such pairs end to end and you get a chain whose cells alternate: 1, not 1, 1, not 1.",
+		"Color the chain's cells in two alternating colors. One whole color is true and the other is false, though you cannot tell which yet. A cell outside the chain that sees both colors can never be a 1, so erase it."
+	],
+	"pattern_caption": "These four cells form a chain for the 1. Neighbors in the chain are the only two places for a 1 in a shared column, box or row, so the cells alternate: 1, not 1, 1, not 1.",
+	"prompt": "Pencil mode is on. Tap the cell that shares a row with one end of the chain and a column with the other end, then tap 1 to erase it.",
+	"success": "Excellent! One end of the chain is always a 1, whichever way it turns out, and this cell sees both ends, so it cannot be a 1. It is now down to a single 7.",
+	"wrong_cell": "1 is the right note to erase, but not from that cell. The cell you need sees both ends of the chain: one in its row and the other in its column. Try again.",
+	"wrong_digit": "That cell is right, but the 7 is not the note to remove. The chain is about the digit 1, so erase the 1. Try again.",
+	"wrong_generic": "Not quite. Find the cell that sees both ends of the chain, then tap 1 to erase its note.",
+	"board": "..72..834243578619681493257.627.9.483.984...68.4.5.9..428..579...6.274857.5984.62",
+	"pattern": {"candidates":[{"cell":53,"digit":1},{"cell":78,"digit":1},{"cell":62,"digit":1},{"cell":73,"digit":1}],"cells":[53,78,62,73]},
+	"answer": {"cell":46,"digit":1,"type":"eliminate"}
+}
