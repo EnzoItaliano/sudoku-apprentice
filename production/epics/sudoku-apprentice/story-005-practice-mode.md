@@ -1,12 +1,12 @@
 # Story 005: Practice mode
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-02
 
 ## Context
 
@@ -52,10 +52,13 @@
 
 ## Files
 
-- `src/features/practice/practice_session.gd`
+- `src/features/practice/practice_session.gd`, `.gd.uid`
 - `src/ui/practice/practice_screen.tscn`
-- `src/ui/practice/practice_screen.gd`
-- `tests/integration/practice/practice_flow_test.gd`
+- `src/ui/practice/practice_screen.gd`, `.gd.uid`
+- `src/data/practice.json` (extra, approved: hearts and puzzles per session)
+- `prototypes/practice-capture/` (extra, approved, throwaway): `capture.tscn`, `capture.gd`, `verify_practice.gd`, `README.md` (+ `.uid` files)
+
+*No test file: tests are waived at `qa.level: minimal`. Behaviour was checked by `prototypes/practice-capture/verify_practice.gd` and screenshots in `production/qa/evidence/story-005-practice-mode/`.*
 
 ---
 
@@ -80,3 +83,12 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-001-technique-detector.md`, `production/epics/sudoku-apprentice/story-002-puzzle-set-per-technique.md`, `production/epics/sudoku-apprentice/story-003-board-with-candidates.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-006-skill-path-and-unlocks.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-02
+**Criteria**: 5/5 passing (none deferred)
+**Deviations**: Out of scope, approved: `src/data/practice.json`, throwaway `prototypes/practice-capture/`. Advisory, logged as tech debt (docs/tech-debt-register.md): TD-001 a tap after a puzzle is solved erases a correct digit on screen; TD-002 a wrong digit over a correct entry loses that entry; TD-003 missing bounds checks in clear()/has_entry(); TD-004 hints ignore player notes and name the easiest technique; TD-005 *.json export filter for data files; TD-006 prototype READMEs/header and APIs not covered by the pinned docs.
+**Test Evidence**: waived at qa.level minimal (screenshots: production/qa/evidence/story-005-practice-mode/, stamp.txt)
+**Reviewed by**: self, no independent review

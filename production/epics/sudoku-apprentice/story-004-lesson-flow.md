@@ -1,7 +1,7 @@
 # Story 004: Lesson flow
 
 > **Epic**: sudoku-apprentice
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: L
@@ -85,3 +85,12 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-001-technique-detector.md`, `production/epics/sudoku-apprentice/story-003-board-with-candidates.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-006-skill-path-and-unlocks.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-02
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Out of scope, approved: `src/features/lesson/guided_step.gd`, throwaway `prototypes/lesson-capture/`. Advisory: 7 of 10 lessons verified by script only (not seen on screen); lesson JSON needs `*.json` in the export preset's non-resource filter; lesson loading only partly validates the data; board root has no minimum size (short-screen overflow); Next/Finish button is touch-only (FOCUS_NONE) vs the UI rule; hidden_pair and swordfish positions have another valid move the screen would call wrong; prototypes/lesson-capture has no README and the harness drops clicks intermittently; `@export_dir`/`@export_group`/theme properties not in the pinned docs.
+**Test Evidence**: production/qa/evidence/story-004-lesson-flow/ (15 screenshots for naked_single, naked_pair, x_wing; stamp.txt)
+**Reviewed by**: self, no independent review

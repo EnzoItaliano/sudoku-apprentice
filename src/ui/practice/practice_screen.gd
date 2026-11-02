@@ -1,0 +1,277 @@
+class_name PracticeScreen
+extends Control
+## Practice mode (story 005): a few puzzles that need one technique, with hearts,
+## a technique-naming hint and a completion report. Shows a [PracticeSession] on a
+## [BoardView]; all rules live in the session.
+##
+## Connect [signal practice_completed] to learn when the player taps Finish.
+##
+## Example:
+## [codeblock]
+## var screen: PracticeScreen = preload("res://src/ui/practice/practice_screen.tscn").instantiate()
+## add_child(screen)  # add to the tree first: the board is built in _ready
+## screen.practice_completed.connect(func(id: String) -> void: print("done ", id))
+## screen.start_practice("naked_pair")
+## [/codeblock]
+
+## Emitted when the player taps Finish after solving every puzzle.
+signal practice_completed(technique_id: String)
+
+@export_group("Data")
+## Folder with one puzzle file per technique.
+@export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
+## Practice tuning file (hearts, puzzles per session).
+@export_file("*.json") var settings_path: String = PracticeSession.DEFAULT_SETTINGS_PATH
+## Technique ladder file (names and levels).
+@export_file("*.json") var techniques_path: String = TechniqueDetector.DEFAULT_TECHNIQUES_PATH
+
+@export_group("Style")
+## Background of the top bar.
+@export var panel_color: Color = Color("#FFFFFF")
+## Colour of the line under the top bar.
+@export var panel_edge_color: Color = Color("#DDE3EE")
+## Height of the line under the top bar, in pixels.
+@export var panel_edge_width: int = 3
+## Space around the top bar's content, in pixels.
+@export var panel_margin: int = 12
+## Colour of a heart that is left.
+@export var heart_full_color: Color = Color("#FF4B4B")
+## Colour of a heart that was lost.
+@export var heart_empty_color: Color = Color("#DDE3EE")
+## Edge of a heart icon, in pixels.
+@export var heart_size: float = 26.0
+## Neutral text colour.
+@export var body_color: Color = Color("#1F2A44")
+## Colour of the "does not fit" message.
+@export var error_color: Color = Color("#D93636")
+## Colour of success messages.
+@export var success_color: Color = Color("#3C8F00")
+## Colour of hint messages.
+@export var hint_color: Color = Color("#1CB0F6")
+## Button colour (Hint is secondary, Next/Finish primary).
+@export var button_color: Color = Color("#58CC02")
+## Hint button colour.
+@export var hint_button_color: Color = Color("#1CB0F6")
+## Button text colour.
+@export var button_text_color: Color = Color("#FFFFFF")
+## Message font size.
+@export var message_font_size: int = 19
+## Progress label font size.
+@export var progress_font_size: int = 20
+## Button font size.
+@export var button_font_size: int = 22
+## Height of the message line so the board does not jump, in pixels.
+@export var message_min_height: float = 52.0
+## Height of buttons; at least [constant BoardView.MIN_TAP_SIZE].
+@export var button_height: float = 52.0
+## Width of the Hint button, in pixels.
+@export var hint_button_width: float = 110.0
+## Corner radius of buttons, in pixels.
+@export var button_radius: int = 14
+
+## The running session (null before [method start_practice] succeeds).
+var session: PracticeSession
+
+var _library: PuzzleLibrary
+var _detector: TechniqueDetector
+var _locked: bool = false
+var _restarted: bool = false
+var _hint_shown: bool = false
+
+@onready var _top_panel: PanelContainer = %TopPanel
+@onready var _margin: MarginContainer = %Margin
+@onready var _hearts_row: HBoxContainer = %HeartsRow
+@onready var _progress: Label = %Progress
+@onready var _hint_button: Button = %HintButton
+@onready var _message: Label = %Message
+@onready var _action_button: Button = %ActionButton
+@onready var _view: BoardView = %BoardView
+
+
+func _ready() -> void:
+	_apply_style()
+	_hint_button.pressed.connect(_on_hint_pressed)
+	_action_button.pressed.connect(_on_action_pressed)
+	_view.digit_placed.connect(_on_digit_placed)
+	_view.digit_cleared.connect(_on_digit_cleared)
+	_view.cell_selected.connect(_on_other_input.unbind(1))
+	_view.note_toggled.connect(_on_other_input.unbind(2))
+	_view.pencil_mode_changed.connect(_on_other_input.unbind(1))
+
+
+## Starts a practice session for [param technique_id]. Returns false (and pushes
+## an error) on a bad settings or data file, or an unknown technique. Call after
+## the screen is in the scene tree.
+func start_practice(technique_id: String) -> bool:
+	_library = PuzzleLibrary.from_directory(puzzles_dir)
+	_detector = TechniqueDetector.from_file(techniques_path)
+	var settings: Dictionary = PracticeSession.load_settings(settings_path)
+	if settings.is_empty() or _library == null or _detector == null:
+		push_error("Practice data could not be loaded")
+		return false
+	var created: PracticeSession = PracticeSession.create(_library, _detector, technique_id, settings)
+	if created == null:
+		return false
+	session = created
+	session.hearts_changed.connect(_on_hearts_changed)
+	session.puzzle_solved.connect(_on_puzzle_solved)
+	session.session_restarted.connect(_on_session_restarted)
+	_build_hearts()
+	_show_puzzle()
+	_show_text(tr("Fill the board. Every digit you place is checked."), body_color)
+	return true
+
+
+func _show_puzzle() -> void:
+	_locked = false
+	_view.set_board(BoardState.from_string(session.current_puzzle()["givens"]))
+	_view.set_pencil_mode(false)
+	_hint_button.disabled = false
+	_action_button.visible = false
+	_progress.text = tr("Puzzle %d of %d") % [session.puzzle_index + 1, session.puzzle_count()]
+	_refresh_hearts()
+
+
+func _on_digit_placed(cell: int, digit: int) -> void:
+	if _locked:
+		_view.enter_digit(digit)
+		return
+	_clear_hint()
+	_restarted = false
+	var verdict: PracticeSession.Verdict = session.place(cell, digit)
+	if verdict == PracticeSession.Verdict.WRONG:
+		# Undo: tapping the same digit again clears the player's own entry.
+		# After a restart the board was reset and nothing is selected, so this is a no-op.
+		_view.enter_digit(digit)
+		if not _restarted:
+			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, error_color)
+
+
+func _on_digit_cleared(cell: int) -> void:
+	if not _locked:
+		session.clear(cell)
+		_clear_hint()
+
+
+func _on_other_input() -> void:
+	_clear_hint()
+
+
+func _clear_hint() -> void:
+	if _hint_shown:
+		_hint_shown = false
+		_view.clear_highlights()
+
+
+func _on_hint_pressed() -> void:
+	if _locked:
+		return
+	var step: Dictionary = session.hint()
+	if step["stuck"]:
+		_show_text(tr("No hint is available for this position."), body_color)
+		return
+	var marks: Array[Dictionary] = []
+	for entry: Dictionary in (step["placements"] as Array) + (step["eliminations"] as Array):
+		marks.append({"cell": int(entry["cell"]), "digit": int(entry["digit"])})
+	var cells: Array[int] = []
+	cells.assign(step["cells"])
+	_view.highlight_cells(cells)
+	_view.highlight_candidates(marks)
+	_hint_shown = true
+	var technique_name: String = str(step["technique"])
+	for entry: Dictionary in _detector.techniques:
+		if entry["id"] == step["technique"]:
+			technique_name = entry["name"]
+	_show_text(tr("Hint: %s. Look at the highlighted cells.") % tr(technique_name), hint_color)
+
+
+func _on_hearts_changed(_hearts: int) -> void:
+	_refresh_hearts()
+
+
+func _on_puzzle_solved(_index: int) -> void:
+	_locked = true
+	_clear_hint()
+	_hint_button.disabled = true
+	_action_button.visible = true
+	if session.is_complete:
+		_show_text(tr("All puzzles solved. Practice complete!"), success_color)
+		_action_button.text = tr("Finish")
+	else:
+		_show_text(tr("Puzzle solved!"), success_color)
+		_action_button.text = tr("Next puzzle")
+
+
+func _on_session_restarted() -> void:
+	_restarted = true
+	_show_puzzle()
+	_show_text(tr("Out of hearts. Practice restarts with fresh puzzles."), error_color)
+
+
+func _on_action_pressed() -> void:
+	if session.is_complete:
+		practice_completed.emit(session.technique_id)
+		return
+	_show_puzzle()
+	_show_text(tr("Fill the board. Every digit you place is checked."), body_color)
+
+
+func _build_hearts() -> void:
+	for child: Node in _hearts_row.get_children():
+		child.queue_free()
+	for i: int in session.max_hearts:
+		var heart := Panel.new()
+		heart.custom_minimum_size = Vector2(heart_size, heart_size)
+		_hearts_row.add_child(heart)
+
+
+func _refresh_hearts() -> void:
+	var i: int = 0
+	for heart: Node in _hearts_row.get_children():
+		var box := _flat_box(heart_full_color if i < session.hearts else heart_empty_color, int(heart_size / 2.0))
+		(heart as Panel).add_theme_stylebox_override(&"panel", box)
+		i += 1
+
+
+func _show_text(text: String, color: Color) -> void:
+	_message.text = text
+	_message.add_theme_color_override(&"font_color", color)
+
+
+func _apply_style() -> void:
+	var panel := _flat_box(panel_color, 0)
+	panel.border_width_bottom = panel_edge_width
+	panel.border_color = panel_edge_color
+	_top_panel.add_theme_stylebox_override(&"panel", panel)
+	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
+		_margin.add_theme_constant_override(side, panel_margin)
+	_hearts_row.add_theme_constant_override(&"separation", 4)
+	_progress.add_theme_font_size_override(&"font_size", progress_font_size)
+	_progress.add_theme_color_override(&"font_color", body_color)
+	_message.add_theme_font_size_override(&"font_size", message_font_size)
+	_message.custom_minimum_size.y = message_min_height
+	_style_button(_hint_button, hint_button_color)
+	_hint_button.custom_minimum_size.x = hint_button_width
+	_hint_button.text = tr("Hint")
+	_style_button(_action_button, button_color)
+	_action_button.visible = false
+
+
+func _style_button(button: Button, color: Color) -> void:
+	button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
+	button.add_theme_font_size_override(&"font_size", button_font_size)
+	var normal := _flat_box(color, button_radius)
+	var disabled := _flat_box(panel_edge_color, button_radius)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		button.add_theme_stylebox_override(state, normal)
+	button.add_theme_stylebox_override(&"disabled", disabled)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+		button.add_theme_color_override(color_name, button_text_color)
+	button.add_theme_color_override(&"font_disabled_color", Color("#8A93A8"))
+
+
+func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(radius)
+	return box

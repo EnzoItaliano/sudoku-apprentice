@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/practice/practice_screen.gd" id="1_practice"]
+[ext_resource type="PackedScene" path="res://src/ui/board/board_view.tscn" id="2_board"]
+
+[node name="PracticeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_practice")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopPanel" type="PanelContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Layout/TopPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Layout/TopPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="Layout/TopPanel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeartsRow" type="HBoxContainer" parent="Layout/TopPanel/Margin/Content/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Progress" type="Label" parent="Layout/TopPanel/Margin/Content/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="HintButton" type="Button" parent="Layout/TopPanel/Margin/Content/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="Message" type="Label" parent="Layout/TopPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ActionButton" type="Button" parent="Layout/TopPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+pad_button_height = 52.0

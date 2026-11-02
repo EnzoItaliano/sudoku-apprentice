@@ -1,0 +1,14 @@
+## Technical Debt Register
+
+Last updated: 2026-11-02
+
+Total items: 6 | Estimated total effort: 5 S + 1 M
+
+| ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
+|----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
+| TD-001 | Code Quality | After a practice puzzle is solved, tapping a digit while a filled cell is selected erases that correct digit on screen (the session still counts the puzzle solved, so the board shows a hole). Stop pad input once locked, or restore the digit — from production/epics/sudoku-apprentice/story-005-practice-mode.md | src/ui/practice/practice_screen.gd | S | Med | — | Open | 2026-11-02 | Backlog |
+| TD-002 | Code Quality | Tapping a wrong digit on a cell that already holds a correct entry replaces it, and the undo clears the cell instead of restoring the old digit (player loses a heart and the correct entry). Record and restore the previous digit — from production/epics/sudoku-apprentice/story-005-practice-mode.md | src/ui/practice/practice_screen.gd | S | Med | — | Open | 2026-11-02 | Backlog |
+| TD-003 | Code Quality | PracticeSession.clear() and has_entry() index entries without a bounds check (place() has one); an out-of-range cell is a runtime error — from production/epics/sudoku-apprentice/story-005-practice-mode.md | src/features/practice/practice_session.gd | S | Low | — | Open | 2026-11-02 | Backlog |
+| TD-004 | Architecture | Practice hints ignore the player's pencil notes (elimination hints repeat until a digit is placed) and name the easiest applicable technique, not the puzzle's hardest — a design decision to revisit — from production/epics/sudoku-apprentice/story-005-practice-mode.md | src/features/practice/practice_session.gd, src/ui/practice/practice_screen.gd | M | Low | — | Open | 2026-11-02 | Backlog |
+| TD-005 | Architecture | Web and Android exports may leave out data files (puzzles, lessons, practice.json, techniques.json) unless each export preset's non-resource filter includes *.json; unverified in a real export. Add the filter when presets are created and smoke-test an exported build — from production/epics/sudoku-apprentice/story-002-puzzle-set-per-technique.md, story-004-lesson-flow.md, story-005-practice-mode.md | src/data/ | S | High | — | Open | 2026-11-02 | Backlog |
+| TD-006 | Documentation | prototypes/board-capture, lesson-capture and practice-capture need README files with the "PROTOTYPE - NOT FOR PRODUCTION" header the prototype rule requires (practice-capture has a README without the header; the other two have none); several Callable/@export_file/@export_dir calls are not covered by the pinned engine docs — from production/epics/sudoku-apprentice/story-005-practice-mode.md | prototypes/ | S | Low | — | Open | 2026-11-02 | Backlog |

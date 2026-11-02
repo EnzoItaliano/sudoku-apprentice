@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: src/features/practice/practice_session.gd 00aad4a008a92cb5c92b415ac7edbc49978b55f2
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd 32a71b3e34da854e0212a41224f3e48af9689550
+Reviewed-Content-Hash: src/ui/practice/practice_screen.tscn d87cf4aa889e969970c315bcbc88c2863f3d9057
+Reviewed-Content-Hash: src/data/practice.json 4d6209853cfa293e62f68371647a5d0428ee6226
