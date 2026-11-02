@@ -14,6 +14,9 @@ extends Control
 @export_file("*.json") var rewards_path: String = "res://src/data/progress_rewards.json"
 ## Scene shown as the skill path.
 @export_file("*.tscn") var path_scene_path: String = "res://src/ui/path/skill_path_screen.tscn"
+## Testing aid: unlock every technique and save nothing. Also switched on by the
+## launch option [code]--unlock-all[/code] (after [code]--[/code]). Leave this off in commits.
+@export var unlock_all_for_testing: bool = false
 
 ## The live progress (null until ready).
 var progress: ProgressState
@@ -21,6 +24,8 @@ var progress: ProgressState
 var store: ProgressStore
 ## The skill path screen (null until ready).
 var path_screen: SkillPathScreen
+
+var _testing_unlock: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +38,10 @@ func _ready() -> void:
 		ids.append(entry["id"])
 	store = ProgressStore.new(save_path)
 	progress = store.load_progress(ids, _load_rewards())
+	_testing_unlock = unlock_all_for_testing or OS.get_cmdline_user_args().has("--unlock-all")
+	if _testing_unlock:
+		progress.unlock_all = true
+		push_warning("Testing mode: every technique is unlocked and nothing is saved.")
 	path_screen = (load(path_scene_path) as PackedScene).instantiate()
 	path_screen.setup(progress)
 	path_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -47,7 +56,7 @@ func _notification(what: int) -> void:
 
 
 func _save() -> void:
-	if progress != null:
+	if progress != null and not _testing_unlock:
 		store.save(progress)
 
 

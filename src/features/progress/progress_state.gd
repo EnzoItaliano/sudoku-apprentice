@@ -46,6 +46,9 @@ var xp: int = 0
 var streak: int = 0
 ## Integer calendar day of the last completed lesson; -1 means never.
 var last_played_day: int = -1
+## Testing aid, never saved: when true every known technique is available (completed
+## ones stay completed). The normal unlock rule is untouched when this is false.
+var unlock_all: bool = false
 
 var _order: Array[String] = []
 var _rewards: Dictionary = {}
@@ -84,7 +87,7 @@ func status(id: String) -> Status:
 	var index: int = _order.find(id)
 	if index < 0:
 		return Status.LOCKED
-	if index > 0 and not is_completed(_order[index - 1]):
+	if not unlock_all and index > 0 and not is_completed(_order[index - 1]):
 		return Status.LOCKED
 	return Status.COMPLETED if is_completed(id) else Status.AVAILABLE
 
