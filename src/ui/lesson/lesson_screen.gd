@@ -58,6 +58,9 @@ enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 @export var next_label: String = "Next"
 ## Primary button text on the last step (disabled until the move is correct).
 @export var finish_label: String = "Finish"
+## Shown in a placement lesson when a digit tap changed a pencil note because
+## Pencil mode is on (the move there is placing a digit, so no digit was placed).
+@export var pencil_note_message: String = "Pencil mode is on, so this changed a note. Turn Pencil off to place the digit."
 
 @export_group("Style")
 ## Background of the text panel.
@@ -185,7 +188,10 @@ func _enter_phase(phase: _Phase) -> void:
 			_show_text(_lesson["pattern_caption"], body_color)
 			_set_button(next_label, true)
 		_Phase.PROMPT:
-			_view.set_pencil_mode(_answer.type == GuidedStep.TYPE_ELIMINATE)
+			# Elimination lessons need Pencil on. Placement lessons leave the
+			# player's own Pencil setting alone instead of silently resetting it.
+			if _answer.type == GuidedStep.TYPE_ELIMINATE:
+				_view.set_pencil_mode(true)
 			_show_text(_lesson["prompt"], body_color)
 			_set_button(finish_label, false)
 		_Phase.DONE:
@@ -220,7 +226,12 @@ func _on_digit_placed(cell: int, digit: int) -> void:
 
 
 func _on_note_toggled(cell: int, digit: int) -> void:
-	if _phase != _Phase.PROMPT or _answer.type != GuidedStep.TYPE_ELIMINATE:
+	if _phase != _Phase.PROMPT:
+		return
+	if _answer.type != GuidedStep.TYPE_ELIMINATE:
+		# Placement lesson with Pencil on: the tap changed a note, not a digit.
+		# Say so, otherwise nothing visible happens (the highlight hides the note).
+		_show_text(pencil_note_message, body_color)
 		return
 	# The answer note is always lit before the move, so toggling it erases it;
 	# toggling any other note is wrong whether it lights or erases it.
