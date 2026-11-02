@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: src/features/progress/progress_state.gd 029e83fe987e970fed297e4611d07b36eaa0ed25
+Reviewed-Content-Hash: src/features/progress/progress_store.gd a4bcee280f6ff6c923ba7875d9b78bebb54b55d9
+Reviewed-Content-Hash: src/app/app_root.gd c2ec86df67d9db35441a748a2e699d4d731e9418
+Reviewed-Content-Hash: src/app/app_root.tscn 9962f02586a68dfe63cd4b988c848b844dc9d858
+Reviewed-Content-Hash: src/data/progress_rewards.json 0e442f149d9c241365600a1c93f760b42577cc41
+Reviewed-Content-Hash: project.godot 7c77a541ab8568fc502307f23083d878b4e7a02c

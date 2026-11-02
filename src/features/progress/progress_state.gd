@@ -1,8 +1,15 @@
 class_name ProgressState
 extends RefCounted
-## Plain learning progress (story 006): which techniques have a finished lesson and
-## a finished practice. Holds no nodes and no engine state, so story 007 can save
-## it by writing [member lessons_completed] and [member practices_completed].
+## Plain learning progress (stories 006 and 007): which techniques have a finished
+## lesson and practice, plus XP, the daily streak and the last-played day. Holds no
+## nodes and no engine state; [method to_dict] / [method restore] make it saveable.
+##
+## Rewards (story 007): a FIRST completion of a lesson awards [code]xp_per_lesson[/code],
+## of a practice [code]xp_per_practice[/code] (both from the injected rewards
+## dictionary; absent means 0). Replays and rejected marks award nothing.
+## Streak: an accepted lesson mark on a new day D extends the streak when the last
+## played day was D-1, otherwise restarts it at 1; the same day changes nothing, and
+## a clock that moves backwards changes nothing.
 ##
 ## Unlock rule: technique i is available when i is 0 or technique i-1 is completed
 ## (lesson AND practice done). The ordered ids are injected, normally read from
@@ -33,13 +40,33 @@ enum Status {
 var lessons_completed: Array[String] = []
 ## Ids of techniques whose practice was completed (serializable).
 var practices_completed: Array[String] = []
+## Total experience points earned.
+var xp: int = 0
+## Stored streak length in days. Use [method current_streak] for display.
+var streak: int = 0
+## Integer calendar day of the last completed lesson; -1 means never.
+var last_played_day: int = -1
 
 var _order: Array[String] = []
+var _rewards: Dictionary = {}
+var _clock: Callable
 
 
 ## Creates a state for the ordered ladder [param order] (basic to advanced).
-func _init(order: Array[String] = []) -> void:
+## [param rewards] holds [code]xp_per_lesson[/code] / [code]xp_per_practice[/code];
+## [param clock] returns the current integer calendar day (default: local day).
+##
+## Example: [code]ProgressState.new(ids, {"xp_per_lesson": 10}, func() -> int: return 5)[/code]
+func _init(order: Array[String] = [], rewards: Dictionary = {}, clock: Callable = Callable()) -> void:
 	_order = order.duplicate()
+	_rewards = rewards.duplicate()
+	_clock = clock if clock.is_valid() else default_clock
+
+
+## The device's local calendar day as an integer (days since 1970-01-01, local time).
+static func default_clock() -> int:
+	var bias_minutes: int = int(Time.get_time_zone_from_system().get("bias", 0))
+	return floori((Time.get_unix_time_from_system() + bias_minutes * 60) / 86400.0)
 
 
 ## The ordered technique ids this state was built for.
@@ -62,22 +89,65 @@ func status(id: String) -> Status:
 	return Status.COMPLETED if is_completed(id) else Status.AVAILABLE
 
 
-## Records a finished lesson. Returns false (nothing changes) for an unknown or
-## locked technique.
+## The streak to show on [param today] (-1 = ask the clock): 0 when a day was missed.
+func current_streak(today: int = -1) -> int:
+	if today < 0:
+		today = _clock.call()
+	if last_played_day < 0 or last_played_day < today - 1:
+		return 0
+	return streak
+
+
+## Records a finished lesson: first completion awards XP, and the streak rule runs.
+## Returns false (nothing changes) for an unknown or locked technique.
 func mark_lesson_completed(id: String) -> bool:
-	return _mark(lessons_completed, id)
-
-
-## Records a finished practice. Returns false (nothing changes) for an unknown or
-## locked technique.
-func mark_practice_completed(id: String) -> bool:
-	return _mark(practices_completed, id)
-
-
-func _mark(list: Array[String], id: String) -> bool:
 	if status(id) == Status.LOCKED:
 		return false
-	if not list.has(id):
-		list.append(id)
+	var changed: bool = _add_first(lessons_completed, id, "xp_per_lesson")
+	var today: int = _clock.call()
+	if today > last_played_day:
+		streak = streak + 1 if last_played_day == today - 1 else 1
+		last_played_day = today
+		changed = true
+	if changed:
 		progress_changed.emit()
+	return true
+
+
+## Records a finished practice: first completion awards XP.
+## Returns false (nothing changes) for an unknown or locked technique.
+func mark_practice_completed(id: String) -> bool:
+	if status(id) == Status.LOCKED:
+		return false
+	if _add_first(practices_completed, id, "xp_per_practice"):
+		progress_changed.emit()
+	return true
+
+
+## Plain JSON-safe snapshot: lessons_completed, practices_completed, xp, streak, last_played_day.
+func to_dict() -> Dictionary:
+	return {
+		"lessons_completed": lessons_completed.duplicate(),
+		"practices_completed": practices_completed.duplicate(),
+		"xp": xp,
+		"streak": streak,
+		"last_played_day": last_played_day,
+	}
+
+
+## Restores a snapshot already validated by the caller (see ProgressStore). Lists are
+## copied with Array.assign because an untyped Array cannot be assigned to Array[String].
+func restore(data: Dictionary) -> void:
+	lessons_completed.assign(data["lessons_completed"])
+	practices_completed.assign(data["practices_completed"])
+	xp = int(data["xp"])
+	streak = int(data["streak"])
+	last_played_day = int(data["last_played_day"])
+
+
+func _add_first(list: Array[String], id: String, reward_key: String) -> bool:
+	if list.has(id):
+		return false
+	list.append(id)
+	xp += int(_rewards.get(reward_key, 0))
 	return true

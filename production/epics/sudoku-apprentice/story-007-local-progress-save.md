@@ -1,12 +1,12 @@
 # Story 007: Local progress save
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-02
 
 ## Context
 
@@ -52,8 +52,14 @@
 
 ## Files
 
-- `src/features/progress/progress_store.gd`
-- `tests/integration/progress_save/progress_save_test.gd`
+- `src/features/progress/progress_store.gd`, `.gd.uid`
+- `src/features/progress/progress_state.gd` (modified, approved: XP, streak, last-played day, to_dict/restore)
+- `src/app/app_root.tscn`, `app_root.gd`, `.gd.uid` (new main scene and composition root, approved)
+- `src/data/progress_rewards.json` (approved: XP per first lesson and practice)
+- `project.godot` (approved: `run/main_scene` = the app root)
+- `prototypes/progress-save/` (approved, throwaway): `capture.tscn`, `capture.gd`, `verify_save.gd`, `README.md`
+
+*No test file: tests are waived at `qa.level: minimal`. Behaviour was checked by `prototypes/progress-save/verify_save.gd` and the restart screenshots in `production/qa/evidence/story-007-local-progress-save/`.*
 
 ---
 
@@ -78,3 +84,12 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-006-skill-path-and-unlocks.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-02
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Out of scope, approved: `ProgressState` XP/streak/day additions, new main scene `src/app/app_root.tscn` (+ `project.godot` main-scene change), `src/data/progress_rewards.json`, throwaway `prototypes/progress-save/`. Advisory, logged as tech debt (docs/tech-debt-register.md): TD-013 save hardening (unchecked temp-file write, huge numbers, far-future last-played day); TD-014 time-zone day formula verified on Linux only; TD-015 AppRoot robustness; TD-016 saving untested on web/mobile; TD-017 XP/streak not displayed and replay-extends-streak choice. Earlier TD-005 (`*.json` export filter) and TD-011 (orientation lock) also apply.
+**Test Evidence**: waived at qa.level minimal (verify_save.gd throwaway script; screenshots: production/qa/evidence/story-007-local-progress-save/ 01-first-launch.png, 02-after-restart.png, 03-corrupt-save.png, stamp.txt)
+**Reviewed by**: self, no independent review
