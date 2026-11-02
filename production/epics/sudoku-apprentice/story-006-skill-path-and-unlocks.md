@@ -1,12 +1,12 @@
 # Story 006: Skill path and unlocks
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-02
 
 ## Context
 
@@ -52,9 +52,13 @@
 
 ## Files
 
+- `src/features/progress/progress_state.gd`, `.gd.uid`
 - `src/ui/path/skill_path_screen.tscn`
-- `src/ui/path/skill_path_screen.gd`
-- `src/features/progress/progress_state.gd`
+- `src/ui/path/skill_path_screen.gd`, `.gd.uid`
+- `project.godot` (out of scope, approved: `run/main_scene` = the path screen)
+- `prototypes/path-capture/` (approved, throwaway): `capture.tscn`, `capture.gd`, `verify_progress.gd`, `README.md` (+ `.uid` files)
+
+*No test file: UI story, evidence is the retained screenshots in `production/qa/evidence/story-006-skill-path-and-unlocks/`. The Back button header is part of the path screen (approved extra).*
 
 ---
 
@@ -79,3 +83,12 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-004-lesson-flow.md`, `production/epics/sudoku-apprentice/story-005-practice-mode.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-007-local-progress-save.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-02
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Out of scope, approved: `project.godot` (`run/main_scene` = the path screen), throwaway `prototypes/path-capture/`; the Back-button header is part of the path screen (approved). Advisory, logged as tech debt (docs/tech-debt-register.md): TD-007 scroll tap-vs-drag on touch; TD-008 flow robustness (ignored start failures, double completion, setup() disconnect); TD-009 zigzag/spacing/hardcoded UI numbers; TD-010 no keyboard/gamepad focus; TD-011 no portrait orientation lock; TD-012 typed-array assign note for story 007. Earlier TD-005 (`*.json` export filter) also applies.
+**Test Evidence**: production/qa/evidence/story-006-skill-path-and-unlocks/ (01-fresh.png .. 06-practice-under-header.png, stamp.txt)
+**Reviewed by**: self, no independent review

@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: src/features/progress/progress_state.gd ef73a16d8dddcc760548f22feea0ffca8fcc577d
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 1f2b0d2f081d0f6a3b85446bc0b8a609f170c0e3
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn 1190cb6826f558a4d7f6073f3e2476d5108c9c18
+Reviewed-Content-Hash: project.godot 260b904c22c285bc4bc0026aa09e771d9e517043
