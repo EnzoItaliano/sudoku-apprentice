@@ -1,0 +1,33 @@
+# Epic: Sudoku Apprentice
+
+> **Brief**: `design/game-brief.md`
+> **Tier**: minimal (the brief's build order is the plan; no GDD, ADR or sprint plan)
+
+## Goal
+A Duolingo-style sudoku course: learn each technique on a hand-built board, then drill it on puzzles that can only be cracked with it, from naked singles up to chains and fish.
+
+## Scope (the brief's MVP)
+1. Board with pencil-mark candidates and tap-to-place input
+2. Technique detector
+3. Puzzle set per technique
+4. Lesson flow
+5. Practice mode
+6. Skill path of about 10 techniques
+7. Local progress save
+
+Out of scope: accounts/cloud, multiplayer, ads, daily challenges, variants, localization.
+
+## Order
+Technique detector first (riskiest), then puzzle set, board UI, lesson flow, practice mode, skill path, save.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Technique detector | Logic | Ready | N/A |
+| 002 | Puzzle set per technique | Logic | Ready | N/A |
+| 003 | Board with candidates | UI | Ready | N/A |
+| 004 | Lesson flow | UI | Ready | N/A |
+| 005 | Practice mode | Integration | Ready | N/A |
+| 006 | Skill path and unlocks | UI | Ready | N/A |
+| 007 | Local progress save | Integration | Ready | N/A |

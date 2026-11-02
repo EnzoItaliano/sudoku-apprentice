@@ -1,0 +1,14 @@
+{
+	"techniques": [
+		{ "id": "naked_single", "name": "Naked Single", "level": 1 },
+		{ "id": "hidden_single", "name": "Hidden Single", "level": 2 },
+		{ "id": "naked_pair", "name": "Naked Pair", "level": 3 },
+		{ "id": "hidden_pair", "name": "Hidden Pair", "level": 4 },
+		{ "id": "pointing_pair", "name": "Pointing Pair / Box-Line Reduction", "level": 5 },
+		{ "id": "naked_triple", "name": "Naked Triple", "level": 6 },
+		{ "id": "x_wing", "name": "X-Wing", "level": 7 },
+		{ "id": "xy_wing", "name": "XY-Wing", "level": 8 },
+		{ "id": "swordfish", "name": "Swordfish", "level": 9 },
+		{ "id": "simple_chains", "name": "Simple Chains (Simple Coloring)", "level": 10 }
+	]
+}
