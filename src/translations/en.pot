@@ -477,3 +477,62 @@ msgstr ""
 #, c-format
 msgid "box %d"
 msgstr ""
+
+msgid "Solver"
+msgstr ""
+
+msgid "Load"
+msgstr ""
+
+msgid "Paste 81 digits"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Show the rest"
+msgstr ""
+
+msgid "Solve"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+#, c-format
+msgid "Step %d of %d"
+msgstr ""
+
+#, c-format
+msgid "Steps found: %d. Press Next to see the first one."
+msgstr ""
+
+msgid "Found by trial"
+msgstr ""
+
+msgid "The techniques in this app run out here. Show the rest fills the remaining cells by trial, with no explanation."
+msgstr ""
+
+msgid "The puzzle is solved."
+msgstr ""
+
+msgid "The marked cells were found by trial, with no explanation."
+msgstr ""
+
+msgid "Type a puzzle on the board or paste it below, then press Solve."
+msgstr ""
+
+msgid "Paste exactly 81 characters: digits 1 to 9, with . or 0 for blanks. The board was not changed."
+msgstr ""
+
+msgid "Some digits repeat in a row, column or box. The clashing cells are highlighted."
+msgstr ""
+
+msgid "This puzzle has no solution. Check the digits you entered."
+msgstr ""
+
+msgid "This puzzle has more than one solution. Add more digits."
+msgstr ""

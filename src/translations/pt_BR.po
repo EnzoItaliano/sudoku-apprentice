@@ -497,3 +497,62 @@ msgstr "coluna %d"
 #, c-format
 msgid "box %d"
 msgstr "bloco %d"
+
+msgid "Solver"
+msgstr "Resolvedor"
+
+msgid "Load"
+msgstr "Carregar"
+
+msgid "Paste 81 digits"
+msgstr "Cole 81 dígitos"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Show the rest"
+msgstr "Mostrar o resto"
+
+msgid "Solve"
+msgstr "Resolver"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Clear"
+msgstr "Limpar"
+
+#, c-format
+msgid "Step %d of %d"
+msgstr "Passo %d de %d"
+
+#, c-format
+msgid "Steps found: %d. Press Next to see the first one."
+msgstr "Passos encontrados: %d. Toque em Avançar para ver o primeiro."
+
+msgid "Found by trial"
+msgstr "Encontrado por tentativa"
+
+msgid "The techniques in this app run out here. Show the rest fills the remaining cells by trial, with no explanation."
+msgstr "As técnicas deste app acabam aqui. Mostrar o resto preenche as células restantes por tentativa, sem explicação."
+
+msgid "The puzzle is solved."
+msgstr "O quebra-cabeça está resolvido."
+
+msgid "The marked cells were found by trial, with no explanation."
+msgstr "As células marcadas foram encontradas por tentativa, sem explicação."
+
+msgid "Type a puzzle on the board or paste it below, then press Solve."
+msgstr "Digite um quebra-cabeça no tabuleiro ou cole-o abaixo e toque em Resolver."
+
+msgid "Paste exactly 81 characters: digits 1 to 9, with . or 0 for blanks. The board was not changed."
+msgstr "Cole exatamente 81 caracteres: dígitos de 1 a 9, com . ou 0 para as vazias. O tabuleiro não mudou."
+
+msgid "Some digits repeat in a row, column or box. The clashing cells are highlighted."
+msgstr "Alguns dígitos se repetem em uma linha, coluna ou bloco. As células em conflito estão destacadas."
+
+msgid "This puzzle has no solution. Check the digits you entered."
+msgstr "Este quebra-cabeça não tem solução. Confira os dígitos que você digitou."
+
+msgid "This puzzle has more than one solution. Add more digits."
+msgstr "Este quebra-cabeça tem mais de uma solução. Acrescente mais dígitos."

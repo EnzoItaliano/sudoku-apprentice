@@ -15,6 +15,8 @@ extends Control
 ## Puzzle packs entry (story 025): opens the [PacksScreen] in the same flow. While a
 ## pack is being played, Back returns to the pack list; from the list it returns here.
 ##
+## Solver entry (story 027): opens the [SolverScreen] in the same flow; Back returns here.
+##
 ## Example:
 ## [codeblock]
 ## var screen: SkillPathScreen = preload("res://src/ui/path/skill_path_screen.tscn").instantiate()
@@ -31,6 +33,8 @@ extends Control
 @export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
 ## Scene opened by the Puzzle packs entry.
 @export_file("*.tscn") var packs_scene_path: String = "res://src/ui/packs/packs_screen.tscn"
+## Scene opened by the Solver entry.
+@export_file("*.tscn") var solver_scene_path: String = "res://src/ui/solver/solver_screen.tscn"
 ## Folder with one puzzle file per technique (the daily challenge picks from it).
 @export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 
@@ -67,6 +71,12 @@ extends Control
 @export var packs_text_color: Color = Color("#FFFFFF")
 ## Height of the Puzzle packs entry; at least [constant BoardView.MIN_TAP_SIZE].
 @export var packs_height: float = 56.0
+## Fill of the Solver entry.
+@export var solver_color: Color = Color("#1CB0F6")
+## Text colour of the Solver entry.
+@export var solver_text_color: Color = Color("#FFFFFF")
+## Height of the Solver entry; at least [constant BoardView.MIN_TAP_SIZE].
+@export var solver_height: float = 56.0
 ## Colour of the "locked" message.
 @export var message_color: Color = Color("#D93636")
 ## Background of the lesson/practice header bar.
@@ -136,10 +146,12 @@ var _daily: DailyChallenge
 var _last_was_daily: bool = false
 ## True when the last flow opened was the Packs screen (focus returns to its entry).
 var _last_was_packs: bool = false
+## True when the last flow opened was the Solver (focus returns to its entry).
+var _last_was_solver: bool = false
 ## Which flow step is live: ignores completions that arrive twice or after Back.
 var _stage: Stage = Stage.NONE
 
-enum Stage { NONE, LESSON, PRACTICE, DAILY, PACKS }
+enum Stage { NONE, LESSON, PRACTICE, DAILY, PACKS, SOLVER }
 
 @onready var _page: VBoxContainer = %Page
 @onready var _title: Label = %Title
@@ -154,6 +166,7 @@ enum Stage { NONE, LESSON, PRACTICE, DAILY, PACKS }
 @onready var _settings_button: Button = %SettingsButton
 @onready var _daily_button: Button = %DailyButton
 @onready var _packs_button: Button = %PacksButton
+@onready var _solver_button: Button = %SolverButton
 @onready var _flow_title: Label = %FlowTitle
 @onready var _content: Control = %Content
 
@@ -185,6 +198,11 @@ func packs_button() -> Button:
 	return _packs_button
 
 
+## The Solver entry button.
+func solver_button() -> Button:
+	return _solver_button
+
+
 ## The path node button for [param technique_id] (null if unknown).
 func node_button(technique_id: String) -> Button:
 	return _buttons.get(technique_id) as Button
@@ -195,6 +213,7 @@ func _ready() -> void:
 	_settings_button.pressed.connect(settings_requested.emit)
 	_daily_button.pressed.connect(_open_daily)
 	_packs_button.pressed.connect(_open_packs)
+	_solver_button.pressed.connect(_open_solver)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -220,6 +239,8 @@ func _notification(what: int) -> void:
 			_flow_title.text = tr("Daily challenge")
 		elif _flow.visible and _last_was_packs:
 			_flow_title.text = tr("Puzzle packs")
+		elif _flow.visible and _last_was_solver:
+			_flow_title.text = tr("Solver")
 		elif _flow.visible and _names.has(_last_id):
 			_flow_title.text = tr(_names[_last_id])
 		_refresh()
@@ -245,6 +266,9 @@ func _focus_path() -> void:
 		return
 	if _last_was_packs:
 		_packs_button.grab_focus.call_deferred()
+		return
+	if _last_was_solver:
+		_solver_button.grab_focus.call_deferred()
 		return
 	var target: String = _last_id
 	if target.is_empty():
@@ -355,6 +379,7 @@ func _open_flow(id: String) -> void:
 	_last_id = id
 	_last_was_daily = false
 	_last_was_packs = false
+	_last_was_solver = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr(_names[id])
@@ -378,6 +403,7 @@ func _open_daily() -> void:
 	_daily = challenge
 	_last_was_daily = true
 	_last_was_packs = false
+	_last_was_solver = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr("Daily challenge")
@@ -394,6 +420,7 @@ func _open_packs() -> void:
 	_message.text = ""
 	_last_was_daily = false
 	_last_was_packs = true
+	_last_was_solver = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr("Puzzle packs")
@@ -404,6 +431,19 @@ func _open_packs() -> void:
 	_child = packs
 	_content.add_child(packs)
 	_stage = Stage.PACKS
+
+
+## Opens the Solver screen in the flow; it keeps no progress.
+func _open_solver() -> void:
+	_message.text = ""
+	_last_was_daily = false
+	_last_was_packs = false
+	_last_was_solver = true
+	_page.visible = false
+	_flow.visible = true
+	_flow_title.text = tr("Solver")
+	_show_child(solver_scene_path)
+	_stage = Stage.SOLVER
 
 
 func _on_daily_completed() -> void:
@@ -508,6 +548,15 @@ func _apply_style() -> void:
 		_packs_button.add_theme_stylebox_override(state, packs_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		_packs_button.add_theme_color_override(color_name, packs_text_color)
+	_solver_button.custom_minimum_size = Vector2(node_width, maxf(solver_height, BoardView.MIN_TAP_SIZE))
+	_solver_button.add_theme_font_size_override(&"font_size", node_font_size)
+	_solver_button.clip_text = true
+	_solver_button.add_theme_stylebox_override(&"focus", back_focus)
+	var solver_box := _flat_box(solver_color, corner_radius)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_solver_button.add_theme_stylebox_override(state, solver_box)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_solver_button.add_theme_color_override(color_name, solver_text_color)
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
 	_flow_title.add_theme_color_override(&"font_color", body_color)
@@ -519,6 +568,7 @@ func _apply_texts() -> void:
 	_back_button.text = tr("Back")
 	_settings_button.text = tr("Settings")
 	_packs_button.text = tr("Puzzle packs")
+	_solver_button.text = tr("Solver")
 
 
 func _flat_box(color: Color, radius: int) -> StyleBoxFlat:

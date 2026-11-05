@@ -32,14 +32,22 @@ extends Button
 @export var entry_text_color: Color = Color("#0F7FD0")
 ## Colour of ordinary note digits.
 @export var note_text_color: Color = Color("#4A5878")
+## Background of a cell marked by [method BoardView.mark_cells] (e.g. found by trial).
+@export var marked_color: Color = Color("#EADCFF")
+## Digit colour of a marked cell that is not a given.
+@export var marked_text_color: Color = Color("#7A3FC0")
 ## Pill behind a note digit marked by [method BoardView.highlight_candidates].
 @export var candidate_highlight_color: Color = Color("#FF4B4B")
 ## Text colour of a highlighted note digit.
 @export var candidate_highlight_text_color: Color = Color("#FFFFFF")
 ## Font size of the large digit.
 @export var digit_font_size: int = 34
-## Font size of a note digit; legible at a ~54 px cell.
+## Font size of a note digit; legible at a ~54 px cell. A smaller cell gets a
+## smaller size so the three rows of notes still fit (see [constant MIN_NOTE_FONT_SIZE]).
 @export var note_font_size: int = 16
+
+## Smallest note font size used when a cell is too short for [member note_font_size].
+const MIN_NOTE_FONT_SIZE: int = 8
 
 static var _bold_font: FontVariation = _make_font(0.8, 0)
 ## Note fonts trim line height so three rows fit a ~54 px cell.
@@ -50,6 +58,7 @@ var _digit_label: Label = Label.new()
 var _note_labels: Array[Label] = []
 var _box: StyleBoxFlat = StyleBoxFlat.new()
 var _note_box: StyleBoxFlat = StyleBoxFlat.new()
+var _fitted_height: float = -1.0
 
 
 func _init() -> void:
@@ -85,14 +94,16 @@ func _init() -> void:
 		label.add_theme_font_override(&"font", _note_font)
 		notes_grid.add_child(label)
 		_note_labels.append(label)
+	resized.connect(_fit_notes)
 
 
 ## Redraws the cell. [param digit] is the placed digit (0 = empty);
 ## [param notes_mask] and [param candidate_mask] are bitmasks (bit d-1 = digit d)
 ## of shown notes and of notes drawn as highlighted pills. Notes are hidden
-## while a digit is placed.
+## while a digit is placed. [param is_marked] draws the cell in the marked look
+## ([member marked_color], [member marked_text_color]) below highlight and selection.
 func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
-		is_related: bool, is_highlighted: bool, candidate_mask: int) -> void:
+		is_related: bool, is_highlighted: bool, candidate_mask: int, is_marked: bool = false) -> void:
 	_box.border_width_left = 0
 	_box.border_width_top = 0
 	_box.border_width_right = 0
@@ -109,6 +120,8 @@ func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
 		_box.bg_color = selected_color
 		_box.set_border_width_all(3)
 		_box.border_color = selected_border_color
+	elif is_marked:
+		_box.bg_color = marked_color
 	elif is_related:
 		_box.bg_color = related_color
 	elif is_given:
@@ -117,7 +130,8 @@ func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
 		_box.bg_color = empty_color
 
 	_digit_label.text = str(digit) if digit > 0 else ""
-	_digit_label.add_theme_color_override(&"font_color", given_text_color if is_given else entry_text_color)
+	_digit_label.add_theme_color_override(&"font_color", given_text_color if is_given \
+			else (marked_text_color if is_marked else entry_text_color))
 	if is_given:
 		_digit_label.add_theme_font_override(&"font", _bold_font)
 	else:
@@ -138,6 +152,19 @@ func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
 			label.remove_theme_stylebox_override(&"normal")
 			label.add_theme_color_override(&"font_color", note_text_color)
 			label.add_theme_font_override(&"font", _note_font)
+
+
+# Largest note size up to [member note_font_size] whose three rows fit the cell
+# height. Runs only when the height changes (window drags resize every frame).
+func _fit_notes() -> void:
+	if size.y == _fitted_height:
+		return
+	_fitted_height = size.y
+	var font_size: int = note_font_size
+	while font_size > MIN_NOTE_FONT_SIZE and _note_font.get_height(font_size) * 3.0 > size.y:
+		font_size -= 1
+	for label: Label in _note_labels:
+		label.add_theme_font_size_override(&"font_size", font_size)
 
 
 static func _make_font(embolden: float, line_trim: int) -> FontVariation:

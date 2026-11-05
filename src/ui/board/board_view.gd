@@ -62,6 +62,9 @@ const CELL_GAP: int = 1
 @export var pad_button_height: float = 60.0
 ## Font size of digit pad buttons.
 @export var pad_font_size: int = 30
+## Shows the Pencil toggle. Off for screens where notes have no use (the solver);
+## the board then ignores the [code]board_pencil[/code] action and leaves it to the screen.
+@export var show_pencil_toggle: bool = true
 
 ## The player's own digit per cell (0 = none). Separate from the BoardState.
 var entries: PackedInt32Array = PackedInt32Array()
@@ -84,6 +87,7 @@ var _pad_cursor_shown: bool = false
 var _cells: Array[CellView] = []
 var _cell_highlight: PackedByteArray = PackedByteArray()
 var _candidate_highlight: PackedInt32Array = PackedInt32Array()
+var _cell_marked: PackedByteArray = PackedByteArray()
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _background: ColorRect = %Background
@@ -108,7 +112,7 @@ func _input(event: InputEvent) -> void:
 		_move_selection(1, 0)
 	elif _started(event, &"board_clear"):
 		clear_selected_entry()
-	elif _started(event, &"board_pencil"):
+	elif show_pencil_toggle and _started(event, &"board_pencil"):
 		set_pencil_mode(not pencil_mode)
 	elif _started(event, &"board_digit_prev"):
 		_step_pad_digit(-1)
@@ -142,6 +146,8 @@ func _ready() -> void:
 	notes.resize(BoardState.CELLS)
 	_cell_highlight.resize(BoardState.CELLS)
 	_candidate_highlight.resize(BoardState.CELLS)
+	_cell_marked.resize(BoardState.CELLS)
+	_pencil_toggle.visible = show_pencil_toggle
 	_background.color = background_color
 	_build_board()
 	_build_pad()
@@ -151,13 +157,14 @@ func _ready() -> void:
 
 
 ## Loads [param board] for display. Resets the player's entries, notes,
-## selection and highlights. The view keeps a reference and only reads it.
+## selection, highlights and marks. The view keeps a reference and only reads it.
 func set_board(board: BoardState) -> void:
 	_board = board
 	entries.fill(0)
 	notes.fill(0)
 	_cell_highlight.fill(0)
 	_candidate_highlight.fill(0)
+	_cell_marked.fill(0)
 	selected_cell = -1
 	_refresh()
 
@@ -256,6 +263,15 @@ func highlight_candidates(cell_digits: Array[Dictionary]) -> void:
 		var cell: int = entry["cell"]
 		var digit: int = entry["digit"]
 		_candidate_highlight[cell] |= 1 << (digit - 1)
+	_refresh()
+
+
+## Draws [param cells] in the marked look (e.g. cells found by trial). Replaces any
+## earlier marking; highlights are unaffected. [method set_board] clears it.
+func mark_cells(cells: Array[int]) -> void:
+	_cell_marked.fill(0)
+	for cell: int in cells:
+		_cell_marked[cell] = 1
 	_refresh()
 
 
@@ -384,4 +400,4 @@ func _refresh() -> void:
 		var is_given: bool = fixed and _board.givens[cell] == 1
 		var related: bool = selected_cell >= 0 and BoardState.PEERS[selected_cell].has(cell)
 		_cells[cell].show_state(digit, is_given, notes[cell], cell == selected_cell,
-				related, _cell_highlight[cell] == 1, _candidate_highlight[cell])
+				related, _cell_highlight[cell] == 1, _candidate_highlight[cell], _cell_marked[cell] == 1)

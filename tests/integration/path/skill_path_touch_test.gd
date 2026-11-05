@@ -232,3 +232,29 @@ func test_touch_tap_on_locked_pack_shows_message(_do_skip := DisplayServer.get_n
 	# Assert
 	assert_str((packs.get_node("%Message") as Label).text).is_equal("Locked. Finish \"Hidden Single\" first.")
 	assert_bool(packs.is_playing()).is_false()
+
+
+func test_touch_tap_on_solver_entry_then_cell_and_digit_enters_digit(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+	# Arrange: open the Solver from its path entry (story 027)
+	var screen: SkillPathScreen = await _make_screen()
+	await _touch_tap(screen.solver_button().get_global_rect().get_center())
+	var solver: SolverScreen = screen.get_node("%Content").get_child(0) as SolverScreen
+	# Wrapped panel text settles over a few frames and moves the board down.
+	for i: int in 3:
+		await _frames()
+	var view: BoardView = solver.board_view()
+	var first_cell: Control = view.find_children("*", "CellView", true, false)[0]
+	var pad_three: Control = view.get_node("%DigitPad").get_child(2)
+
+	# Cells are small, so map canvas positions to window positions (the window may
+	# be scaled from 540x960 to fit the display).
+	var to_window: Transform2D = get_tree().root.get_final_transform()
+
+	# Act
+	await _touch_tap(to_window * first_cell.get_global_rect().get_center())
+	await _touch_tap(to_window * pad_three.get_global_rect().get_center())
+
+	# Assert
+	assert_str((screen.get_node("%FlowTitle") as Label).text).is_equal("Solver")
+	assert_int(view.selected_cell).is_equal(0)
+	assert_str(solver.puzzle_text()[0]).is_equal("3")

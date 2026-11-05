@@ -1,0 +1,10 @@
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 68a95bc7da8b705602196fa528b6e4e3283ade82
+Reviewed-Content-Hash: src/ui/solver/solver_screen.tscn 2b76664077cd843c1d5cf7db845bd686503f11bd
+Reviewed-Content-Hash: src/ui/board/board_view.gd 21ee0471d65494c1e00033bbc1d0d8998908576c
+Reviewed-Content-Hash: src/ui/board/cell_view.gd 9f6bad38de389166870c67ff751c821422e77980
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 23d0dcd96501beb2d52d338d9fb097d350401312
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn 1c654fd609c64f51ee53988037985d379303ce8a
+Reviewed-Content-Hash: src/translations/pt_BR.po 5b9117da0aab65d943f0dd6a833f9a817a1b429c
+Reviewed-Content-Hash: src/features/solver/solver.gd 88cc2c264452c2b36212636671014fd165527ae1
+Reviewed-Content-Hash: src/features/solver/solver_session.gd a485bf7a58f96d077b30a18c9a20ab65a71b353f
+Reviewed-Content-Hash: src/features/solver/step_explainer.gd 3814a3deab67551af922f992b7343c68600d741d

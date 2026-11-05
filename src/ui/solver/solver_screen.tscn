@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/solver/solver_screen.gd" id="1_solver"]
+[ext_resource type="PackedScene" path="res://src/ui/board/board_view.tscn" id="2_board"]
+
+[node name="SolverScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_solver")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TextPanel" type="PanelContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Layout/TextPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PanelContent" type="VBoxContainer" parent="Layout/TextPanel/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TitleRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/TextPanel/Margin/PanelContent/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Counter" type="Label" parent="Layout/TextPanel/Margin/PanelContent/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Body" type="Label" parent="Layout/TextPanel/Margin/PanelContent/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="PasteRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PasteEdit" type="LineEdit" parent="Layout/TextPanel/Margin/PanelContent/PasteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 200
+
+[node name="LoadButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/PasteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ButtonRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PreviousButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NextButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShowRestButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SolveButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ClearButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+pad_button_height = 52.0
+show_pencil_toggle = false
