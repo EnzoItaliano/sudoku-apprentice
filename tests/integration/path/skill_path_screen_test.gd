@@ -21,6 +21,30 @@ func _make_screen(progress: ProgressState = null) -> SkillPathScreen:
 	return screen
 
 
+const NO_DATA_LESSON: String = "res://tests/fixtures/lesson_screen_no_data.tscn"
+
+
+## A path screen whose lesson scene finds no lesson data, so every lesson start fails.
+func _make_screen_without_lessons() -> SkillPathScreen:
+	var screen: SkillPathScreen = auto_free((load(SCREEN_SCENE) as PackedScene).instantiate())
+	screen.lesson_scene_path = NO_DATA_LESSON
+	add_child(screen)
+	return screen
+
+
+## Opens a technique the way a tap does: through its node button.
+func _tap(screen: SkillPathScreen, id: String) -> void:
+	screen.node_button(id).pressed.emit()
+
+
+func _live_content_children(screen: SkillPathScreen) -> Array[Node]:
+	var live: Array[Node] = []
+	for child: Node in (screen.get_node("%Content") as Control).get_children():
+		if not child.is_queued_for_deletion():
+			live.append(child)
+	return live
+
+
 func _stats(screen: SkillPathScreen) -> Label:
 	return screen.get_node("%Stats")
 
@@ -106,12 +130,11 @@ func test_next_day_still_shows_streak_one_after_refresh() -> void:
 
 func test_failed_lesson_start_returns_to_path() -> void:
 	# Arrange
-	var screen: SkillPathScreen = _make_screen()
+	var screen: SkillPathScreen = _make_screen_without_lessons()
 	await get_tree().process_frame
-	screen._names["bogus"] = "Bogus"  # a technique id with no lesson data forces the failure
 
 	# Act
-	screen._open_flow("bogus")
+	_tap(screen, _ids()[0])
 	await get_tree().process_frame
 
 	# Assert
@@ -121,12 +144,11 @@ func test_failed_lesson_start_returns_to_path() -> void:
 
 func test_failed_lesson_start_shows_message() -> void:
 	# Arrange
-	var screen: SkillPathScreen = _make_screen()
+	var screen: SkillPathScreen = _make_screen_without_lessons()
 	await get_tree().process_frame
-	screen._names["bogus"] = "Bogus"
 
 	# Act
-	screen._open_flow("bogus")
+	_tap(screen, _ids()[0])
 	await get_tree().process_frame
 
 	# Assert
@@ -138,8 +160,8 @@ func test_double_lesson_completed_in_one_frame_leaves_single_practice_screen() -
 	var screen: SkillPathScreen = _make_screen()
 	await get_tree().process_frame
 	var id: String = _ids()[0]
-	screen._open_flow(id)
-	var lesson: LessonScreen = screen._child as LessonScreen
+	_tap(screen, id)
+	var lesson: LessonScreen = _live_content_children(screen)[0] as LessonScreen
 
 	# Act
 	lesson.lesson_completed.emit(id)
@@ -147,9 +169,6 @@ func test_double_lesson_completed_in_one_frame_leaves_single_practice_screen() -
 	await get_tree().process_frame
 
 	# Assert: the lesson may still be waiting to be freed; only live children count
-	var live: Array[Node] = []
-	for child: Node in (screen.get_node("%Content") as Control).get_children():
-		if not child.is_queued_for_deletion():
-			live.append(child)
+	var live: Array[Node] = _live_content_children(screen)
 	assert_int(live.size()).is_equal(1)
 	assert_object(live[0]).is_instanceof(PracticeScreen)

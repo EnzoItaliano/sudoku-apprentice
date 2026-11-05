@@ -103,15 +103,32 @@ func test_default_save_path_is_in_user_storage() -> void:
 	assert_bool(ProgressStore.DEFAULT_SAVE_PATH.begins_with("user://")).is_true()
 
 
-func test_default_clock_is_within_a_day_of_utc_day() -> void:
-	# Arrange: the local day differs from the UTC day by at most one (time zones span < 24h)
-	var utc_day: int = floori(Time.get_unix_time_from_system() / 86400.0)
+## Days since 1970-01-01 of a calendar date (Hinnant's civil-days algorithm), worked out
+## without the engine's Unix-time helpers so it checks default_clock independently.
+func _days_from_civil(year: int, month: int, day: int) -> int:
+	var y: int = year - (1 if month <= 2 else 0)
+	var era: int = floori(y / 400.0)
+	var yoe: int = y - era * 400
+	var mp: int = (month + 9) % 12
+	var doy: int = (153 * mp + 2) / 5 + day - 1
+	var doe: int = yoe * 365 + yoe / 4 - yoe / 100 + doy
+	return era * 146097 + doe - 719468
+
+
+func test_default_clock_is_the_local_calendar_day() -> void:
+	# Arrange: sample the local date before and after, so a midnight rollover cannot fail the test
+	var before: Dictionary = Time.get_date_dict_from_system(false)
 
 	# Act
-	var local_day: int = ProgressState.default_clock()
+	var day: int = ProgressState.default_clock()
+	var after: Dictionary = Time.get_date_dict_from_system(false)
 
 	# Assert
-	assert_int(absi(local_day - utc_day)).is_less_equal(1)
+	var allowed: Array[int] = [
+		_days_from_civil(before["year"], before["month"], before["day"]),
+		_days_from_civil(after["year"], after["month"], after["day"]),
+	]
+	assert_array(allowed).contains([day])
 
 
 func test_load_missing_file_returns_fresh_state() -> void:
