@@ -36,6 +36,13 @@ enum Status {
 	COMPLETED,
 }
 
+## Largest XP a saved file may hold; a bigger value is treated as corrupt.
+const MAX_XP: int = 1000000
+## Longest streak (days) a saved file may hold (about 100 years).
+const MAX_STREAK: int = 36500
+## Largest day number (days since 1970-01-01) a saved file may hold (year ~4700).
+const MAX_DAY: int = 1000000
+
 ## Ids of techniques whose lesson was completed (serializable).
 var lessons_completed: Array[String] = []
 ## Ids of techniques whose practice was completed (serializable).
@@ -66,10 +73,16 @@ func _init(order: Array[String] = [], rewards: Dictionary = {}, clock: Callable 
 	_clock = clock if clock.is_valid() else default_clock
 
 
-## The device's local calendar day as an integer (days since 1970-01-01, local time).
+## The device's local calendar day as an integer (days since 1970-01-01, local date).
+## Built from the local calendar date only (no time-zone bias API), so it does not
+## depend on platform time-zone support.
 static func default_clock() -> int:
-	var bias_minutes: int = int(Time.get_time_zone_from_system().get("bias", 0))
-	return floori((Time.get_unix_time_from_system() + bias_minutes * 60) / 86400.0)
+	var date: Dictionary = Time.get_date_dict_from_system(false)
+	var midnight: int = Time.get_unix_time_from_datetime_dict({
+		"year": date["year"], "month": date["month"], "day": date["day"],
+		"hour": 0, "minute": 0, "second": 0,
+	})
+	return floori(midnight / 86400.0)
 
 
 ## The ordered technique ids this state was built for.

@@ -106,6 +106,32 @@ func _initialize() -> void:
 	_write(_good({"lessons_completed": ["naked_single", "bogus_tech"], "practices_completed": ["nope"], "xp": 7}))
 	var d := store.load_progress(_ids, _rewards).to_dict()
 	_check("unknown ids dropped, valid kept", d["lessons_completed"] == ["naked_single"] and d["practices_completed"] == [] and d["xp"] == 7)
+	# Hardening (story 012)
+	_write(_good({"xp": ProgressState.MAX_XP}))
+	_check("xp at bound accepted", store.load_progress(_ids, _rewards, func() -> int: return _day).xp == ProgressState.MAX_XP)
+	var hard := {
+		"xp above bound": _good({"xp": ProgressState.MAX_XP + 1}),
+		"streak above bound": _good({"streak": ProgressState.MAX_STREAK + 1}),
+		"day above bound": _good({"last_played_day": ProgressState.MAX_DAY + 1}),
+		"last_played_day 2 days ahead": _good({"last_played_day": _day + 2}),
+	}
+	for name: String in hard:
+		_write(hard[name])
+		_check("%s -> fresh" % name, store.load_progress(_ids, _rewards, func() -> int: return _day).to_dict() == fresh)
+	_write(_good({"last_played_day": _day + 1}))
+	_check("last_played_day tomorrow accepted", store.load_progress(_ids, _rewards, func() -> int: return _day).last_played_day == _day + 1)
+	var today: int = ProgressState.default_clock()
+	var bias: int = int(Time.get_time_zone_from_system().get("bias", 0))
+	_check("default_clock equals bias-based local day", today == floori((Time.get_unix_time_from_system() + bias * 60) / 86400.0))
+
+	# Failed temp write keeps the old save
+	_write(_good({"xp": 42}))
+	var failing := FailingTempStore.new(PATH)
+	var keep := _new()
+	keep.xp = 7
+	_check("save returns false when temp write fails", not failing.save(keep))
+	_check("old save intact after failed save", store.load_progress(_ids, _rewards, func() -> int: return _day).xp == 42)
+
 	store.delete()
 	_check("test save deleted", not store.exists())
 
@@ -123,3 +149,9 @@ func _initialize() -> void:
 
 	print("FAILURES: ", _fails)
 	quit(1 if _fails > 0 else 0)
+
+
+## Store whose temporary file cannot be created (folder does not exist).
+class FailingTempStore extends ProgressStore:
+	func _temp_path() -> String:
+		return "user://no_such_folder_012/progress.tmp"

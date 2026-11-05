@@ -1,8 +1,8 @@
 ## Technical Debt Register
 
-Last updated: 2026-11-02
+Last updated: 2026-11-05
 
-Total items: 17 | Estimated total effort: 15 S + 2 M
+Total items: 19 | Estimated total effort: 16 S + 3 M
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -23,3 +23,5 @@ Total items: 17 | Estimated total effort: 15 S + 2 M
 | TD-015 | Code Quality | AppRoot does not check that the path screen scene loaded (unchecked cast; null crash if the path is wrong), shows a blank screen if the technique list fails to load, and reads the rewards file with JSON.parse_string (logs engine errors on a bad file; the store uses JSON.new().parse) — from production/epics/sudoku-apprentice/story-007-local-progress-save.md | src/app/app_root.gd | S | Low | — | Open | 2026-11-02 | Backlog |
 | TD-016 | Architecture | Saving on web and mobile is untested: web saves reach IndexedDB asynchronously (a write just before closing the tab can be lost, private mode may not persist), and NOTIFICATION_APPLICATION_PAUSED / FOCUS_OUT / WM_CLOSE_REQUEST were never triggered and are not in the pinned docs. Try save/restore on a web export and an Android build once export presets exist — from production/epics/sudoku-apprentice/story-007-local-progress-save.md | src/app/app_root.gd, src/features/progress/progress_store.gd | S | Med | — | Open | 2026-11-02 | Backlog |
 | TD-017 | Architecture | XP and streak are saved but not displayed anywhere yet, and a replayed lesson on a new day extends the streak (while earning no XP): decide whether replays should count and add a display — from production/epics/sudoku-apprentice/story-007-local-progress-save.md | src/features/progress/progress_state.gd, src/ui/path/skill_path_screen.gd | S | Low | — | Open | 2026-11-02 | Backlog |
+| TD-018 | Dependency | Android export never tried: no JDK or Android SDK on the dev machine. The "Android" preset in the local export_presets.cfg has untested option keys and a placeholder package id (com.example.sudokuapprentice); portrait lock on a device is unchecked — from production/epics/sudoku-apprentice/story-012-export-and-save-hardening.md | export_presets.cfg, docs/export-notes.md, project.godot | M | Med | — | Open | 2026-11-05 | Backlog |
+| TD-019 | Test | Web export results are user-reported only: no retained screenshots, private-browsing behaviour not reported, and the "Verification results" section of docs/export-notes.md is still TBD — from production/epics/sudoku-apprentice/story-012-export-and-save-hardening.md | docs/export-notes.md, production/qa/evidence/story-012-export-and-save-hardening/ | S | Low | — | Open | 2026-11-05 | Backlog |

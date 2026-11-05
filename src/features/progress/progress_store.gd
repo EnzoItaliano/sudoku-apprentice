@@ -40,16 +40,22 @@ func delete() -> void:
 
 
 ## Writes [param progress] atomically (temp file, then rename). Returns true on success.
+## On any failure it returns false and the previous save file is left untouched.
+## An orphan [code].tmp[/code] file is never read back (recovery is deliberately not done).
 func save(progress: ProgressState) -> bool:
 	var data: Dictionary = progress.to_dict()
 	data["version"] = SAVE_VERSION
-	var temp_path: String = _path + ".tmp"
+	var temp_path: String = _temp_path()
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("Progress save failed to open %s (error %d)" % [temp_path, FileAccess.get_open_error()])
 		return false
-	file.store_string(JSON.stringify(data))
+	var stored: bool = file.store_string(JSON.stringify(data))
 	file.close()
+	if not stored:
+		push_warning("Progress save failed to write %s" % temp_path)
+		DirAccess.remove_absolute(temp_path)
+		return false
 	var err: Error = DirAccess.rename_absolute(temp_path, _path)
 	if err != OK:
 		push_warning("Progress save failed to rename (error %d)" % err)
@@ -59,7 +65,8 @@ func save(progress: ProgressState) -> bool:
 
 
 ## Loads saved progress. Never returns null: a missing, unreadable, corrupt or
-## unknown-version file gives a fresh state. Unknown technique ids are dropped.
+## unknown-version file gives a fresh state. Corrupt includes xp, streak or day above
+## the [ProgressState] MAX_* constants and a last_played_day more than one day after today. Unknown technique ids are dropped.
 ## [param order] technique ids, [param rewards] and [param clock] go to the new state.
 func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callable = Callable()) -> ProgressState:
 	var progress := ProgressState.new(order, rewards, clock)
@@ -67,7 +74,8 @@ func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callab
 		return progress
 	var json := JSON.new()  # JSON.parse returns an error code instead of logging an engine error
 	var parsed: Variant = json.data if json.parse(FileAccess.get_file_as_string(_path)) == OK else null
-	var data: Variant = _validate(parsed, order)
+	var now: int = clock.call() if clock.is_valid() else ProgressState.default_clock()
+	var data: Variant = _validate(parsed, order, now)
 	if data == null:
 		push_warning("Progress save ignored (corrupt or unsupported): starting fresh")
 		return progress
@@ -75,8 +83,15 @@ func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callab
 	return progress
 
 
+## Where the temporary file goes. Overridable so a test can make the write fail
+## (e.g. return a path in a missing folder) without touching real I/O.
+func _temp_path() -> String:
+	return _path + ".tmp"
+
+
 # Returns a clean dictionary for ProgressState.restore, or null when invalid.
-func _validate(parsed: Variant, order: Array[String]) -> Variant:
+# [param today] is the current day number; last_played_day may be at most today + 1.
+func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 	if not (parsed is Dictionary):
 		return null
 	var d: Dictionary = parsed
@@ -85,6 +100,10 @@ func _validate(parsed: Variant, order: Array[String]) -> Variant:
 	if not _is_whole(d.get("xp"), 0) or not _is_whole(d.get("streak"), 0):
 		return null
 	if not _is_whole(d.get("last_played_day"), -1):
+		return null
+	if int(d["xp"]) > ProgressState.MAX_XP or int(d["streak"]) > ProgressState.MAX_STREAK:
+		return null
+	if int(d["last_played_day"]) > mini(ProgressState.MAX_DAY, today + 1):
 		return null
 	var lists: Dictionary = {}
 	for key: String in ["lessons_completed", "practices_completed"]:
