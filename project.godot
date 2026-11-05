@@ -149,6 +149,11 @@ digit_9={
 ]
 }
 
+[internationalization]
+
+locale/fallback="en"
+locale/translations=PackedStringArray("res://src/translations/en.po", "res://src/translations/pt_BR.po")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

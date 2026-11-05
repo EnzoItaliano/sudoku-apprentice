@@ -8,6 +8,10 @@ extends Control
 
 ## Where progress is saved.
 @export var save_path: String = ProgressStore.DEFAULT_SAVE_PATH
+## Where settings are saved.
+@export var settings_path: String = SettingsStore.DEFAULT_SAVE_PATH
+## Supported languages data file.
+@export_file("*.json") var languages_path: String = "res://src/data/languages.json"
 ## Technique ladder data file.
 @export_file("*.json") var techniques_path: String = "res://src/data/techniques.json"
 ## XP reward amounts data file.
@@ -22,6 +26,10 @@ extends Control
 var progress: ProgressState
 ## The store used for saving (null until ready).
 var store: ProgressStore
+## The live settings (null until ready); the language is applied before the first screen.
+var settings: SettingsState
+## The store used for saving settings (null until ready).
+var settings_store: SettingsStore
 ## The skill path screen (null until ready).
 var path_screen: SkillPathScreen
 
@@ -29,6 +37,9 @@ var _testing_unlock: bool = false
 
 
 func _ready() -> void:
+	settings_store = SettingsStore.new(settings_path)
+	settings = settings_store.load_settings(SettingsStore.load_languages(languages_path))
+	settings.apply()
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		_show_error(tr("The lesson list could not be loaded."), "Technique list could not be loaded: %s" % techniques_path)

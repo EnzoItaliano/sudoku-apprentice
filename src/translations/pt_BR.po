@@ -1,0 +1,8 @@
+# Brazilian Portuguese catalogue. Entries are added in story 021; a missing entry
+# falls back to the English key.
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"

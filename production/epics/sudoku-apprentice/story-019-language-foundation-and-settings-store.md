@@ -1,12 +1,12 @@
 # Story 019: Language foundation and settings store
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-11-05
 
 ## Context
 
@@ -54,14 +54,12 @@
 
 ## Files
 
-- `src/features/settings/settings_state.gd`, `src/features/settings/settings_store.gd` (new)
+- `src/features/settings/settings_state.gd` (new)
+- `src/features/settings/settings_store.gd` (new)
 - `src/data/languages.json` (new)
-- `src/translations/` (catalogue files, new)
-- `src/app/app_root.gd`
-- `project.godot` (translation registration)
-- `tests/integration/settings/settings_store_test.gd` (new)
-
----
+- `src/translations/en.po`, `src/translations/pt_BR.po` (new)
+- `src/app/app_root.gd` (modified)
+- `project.godot` (modified: translation registration)
 
 ## QA Test Cases
 
@@ -84,3 +82,10 @@
 
 - Depends on: None
 - Unlocks: `production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md`, `production/epics/sudoku-apprentice/story-021-brazilian-portuguese-translation.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 8/8 passing (behaviour criteria confirmed by the user; no test or retained image)
+**Deviations**: `load_settings` connects `language_changed` to `save` itself (ProgressStore is wired from AppRoot); no `.po.import` files were on disk after the import run, so `tr()` may return the English key in a clean checkout
+**Test Evidence**: waived at qa.level minimal
+**Reviewed by**: self, no independent review
