@@ -53,6 +53,21 @@ func _ready() -> void:
 				if _msg().begins_with("Hint") or _msg().begins_with("No hint"):
 					break
 				await _click_control(_screen.get_node("%HintButton"))
+		"solved_tap":
+			_fill()
+			await _settle()
+			await _click_until(_cell_view(0), func() -> bool: return _view.selected_cell == 0)
+			await _click_control(_pad(5))
+			await _click_control(_pad(5))
+		"restored":
+			var p2: Dictionary = s.current_puzzle()
+			var c2: int = (p2["givens"] as String).find(".")
+			var right: int = str(p2["solution"])[c2].to_int()
+			_view.select_cell(c2)
+			_view.enter_digit(right)
+			await _settle()
+			await _click_until(_cell_view(c2), func() -> bool: return _view.selected_cell == c2)
+			await _click_control(_pad((right % 9) + 1))
 		"solved", "complete":
 			_fill()
 			await _settle()

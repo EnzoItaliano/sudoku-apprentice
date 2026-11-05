@@ -148,7 +148,7 @@ func place(cell: int, digit: int) -> Verdict:
 
 ## Removes the recorded entry of [param cell] (the player cleared their digit).
 func clear(cell: int) -> void:
-	if is_complete or _entries[cell] == 0:
+	if is_complete or cell < 0 or cell >= BoardState.CELLS or _entries[cell] == 0:
 		return
 	_entries[cell] = 0
 	_filled -= 1
@@ -156,7 +156,14 @@ func clear(cell: int) -> void:
 
 ## True if [param cell] holds a recorded correct entry.
 func has_entry(cell: int) -> bool:
-	return _entries[cell] != 0
+	return cell >= 0 and cell < BoardState.CELLS and _entries[cell] != 0
+
+
+## The recorded correct digit of [param cell], or 0 if none (or cell outside 0..80).
+func entry(cell: int) -> int:
+	if cell < 0 or cell >= BoardState.CELLS:
+		return 0
+	return _entries[cell]
 
 
 ## The next step the detector finds on the current puzzle plus the player's

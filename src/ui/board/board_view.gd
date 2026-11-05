@@ -69,6 +69,9 @@ var notes: PackedInt32Array = PackedInt32Array()
 var selected_cell: int = -1
 ## True while digit taps toggle notes instead of placing digits.
 var pencil_mode: bool = false
+## While true, digit-pad taps change nothing (a finished puzzle stays as it is).
+## Cell selection still works. [method set_board] does not reset it.
+var input_locked: bool = false
 
 var _board: BoardState
 var _cells: Array[CellView] = []
@@ -81,6 +84,33 @@ var _candidate_highlight: PackedInt32Array = PackedInt32Array()
 @onready var _box_grid: GridContainer = %BoxGrid
 @onready var _pencil_toggle: Button = %PencilToggle
 @onready var _digit_pad: HBoxContainer = %DigitPad
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not (event is InputEventKey):
+		return
+	var handled: bool = true
+	if event.is_action_pressed(&"board_left", true):
+		_move_selection(0, -1)
+	elif event.is_action_pressed(&"board_right", true):
+		_move_selection(0, 1)
+	elif event.is_action_pressed(&"board_up", true):
+		_move_selection(-1, 0)
+	elif event.is_action_pressed(&"board_down", true):
+		_move_selection(1, 0)
+	elif event.is_action_pressed(&"board_clear"):
+		clear_selected_entry()
+	elif event.is_action_pressed(&"board_pencil"):
+		set_pencil_mode(not pencil_mode)
+	else:
+		handled = false
+		for digit: int in range(1, 10):
+			if event.is_action_pressed(StringName("digit_%d" % digit)):
+				enter_digit(digit)
+				handled = true
+				break
+	if handled:
+		get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:
@@ -121,7 +151,7 @@ func select_cell(cell: int) -> void:
 ## cell that holds a puzzle value.
 func enter_digit(digit: int) -> void:
 	var cell: int = selected_cell
-	if cell < 0 or (_board != null and _board.values[cell] > 0):
+	if input_locked or cell < 0 or (_board != null and _board.values[cell] > 0):
 		return
 	if pencil_mode:
 		if entries[cell] != 0:
@@ -134,6 +164,28 @@ func enter_digit(digit: int) -> void:
 	else:
 		entries[cell] = digit
 		digit_placed.emit(cell, digit)
+	_refresh()
+
+
+## Clears the player's own digit from the selected cell and emits
+## [signal digit_cleared]. Does nothing when locked, without a selection, or when
+## the cell holds no player entry (notes are left alone).
+func clear_selected_entry() -> void:
+	var cell: int = selected_cell
+	if input_locked or cell < 0 or entries[cell] == 0:
+		return
+	entries[cell] = 0
+	digit_cleared.emit(cell)
+	_refresh()
+
+
+## Sets the player's entry of [param cell] to [param digit] (0 clears it) without
+## emitting any signal. Used by the owner to restore an entry it rejected. Ignores
+## a cell outside 0..80 or one that holds a puzzle value.
+func set_entry(cell: int, digit: int) -> void:
+	if cell < 0 or cell >= entries.size() or (_board != null and _board.values[cell] > 0):
+		return
+	entries[cell] = digit
 	_refresh()
 
 
@@ -188,6 +240,19 @@ func clear_highlights() -> void:
 	_cell_highlight.fill(0)
 	_candidate_highlight.fill(0)
 	_refresh()
+
+
+## Keyboard move of the selected cell by whole rows and columns, stopping at the
+## board edge. With no selection the first move selects the top-left cell.
+func _move_selection(row_step: int, col_step: int) -> void:
+	if selected_cell < 0:
+		select_cell(0)
+		return
+	var row: int = clampi(selected_cell / BoardState.SIZE + row_step, 0, BoardState.SIZE - 1)
+	var col: int = clampi(selected_cell % BoardState.SIZE + col_step, 0, BoardState.SIZE - 1)
+	var cell: int = row * BoardState.SIZE + col
+	if cell != selected_cell:
+		select_cell(cell)
 
 
 func _update_margins() -> void:

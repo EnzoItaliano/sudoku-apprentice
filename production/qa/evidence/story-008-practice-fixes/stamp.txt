@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd 5726fa4012c8664510836f9b7fdf0f26a2c326b9
+Reviewed-Content-Hash: src/features/practice/practice_session.gd c7123a8ee06653f524c6c098e5c463b1f58065ce
+Reviewed-Content-Hash: src/ui/board/board_view.gd 68855ac8980990b2ca1ccba9551ba468b5091216

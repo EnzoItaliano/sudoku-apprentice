@@ -31,3 +31,8 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 005 | Practice mode | Integration | Ready | N/A |
 | 006 | Skill path and unlocks | UI | Ready | N/A |
 | 007 | Local progress save | Integration | Ready | N/A |
+| 008 | Practice fixes | UI | Ready | N/A |
+| 009 | Path touch handling and polish | UI | Ready | N/A |
+| 010 | Show XP and streak | UI | Ready | N/A |
+| 011 | Keyboard control on desktop | UI | Ready | N/A |
+| 012 | Export and save hardening | Integration | Ready | N/A |

@@ -48,6 +48,8 @@ signal practice_completed(technique_id: String)
 @export var success_color: Color = Color("#3C8F00")
 ## Colour of hint messages.
 @export var hint_color: Color = Color("#1CB0F6")
+## Outline of a button while it has keyboard focus.
+@export var focus_color: Color = Color("#2B3A67")
 ## Button colour (Hint is secondary, Next/Finish primary).
 @export var button_color: Color = Color("#58CC02")
 ## Hint button colour.
@@ -124,26 +126,28 @@ func start_practice(technique_id: String) -> bool:
 
 func _show_puzzle() -> void:
 	_locked = false
+	_view.input_locked = false
 	_view.set_board(BoardState.from_string(session.current_puzzle()["givens"]))
 	_view.set_pencil_mode(false)
 	_hint_button.disabled = false
 	_action_button.visible = false
+	_hint_button.grab_focus()
 	_progress.text = tr("Puzzle %d of %d") % [session.puzzle_index + 1, session.puzzle_count()]
 	_refresh_hearts()
 
 
 func _on_digit_placed(cell: int, digit: int) -> void:
 	if _locked:
-		_view.enter_digit(digit)
 		return
 	_clear_hint()
 	_restarted = false
+	# The view already overwrote the cell; the session still holds the previous correct digit.
+	var previous: int = session.entry(cell)
 	var verdict: PracticeSession.Verdict = session.place(cell, digit)
 	if verdict == PracticeSession.Verdict.WRONG:
-		# Undo: tapping the same digit again clears the player's own entry.
-		# After a restart the board was reset and nothing is selected, so this is a no-op.
-		_view.enter_digit(digit)
+		# Restore the previous entry (0 clears). After a restart the board was reset, so leave it.
 		if not _restarted:
+			_view.set_entry(cell, previous)
 			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, error_color)
 
 
@@ -191,9 +195,11 @@ func _on_hearts_changed(_hearts: int) -> void:
 
 func _on_puzzle_solved(_index: int) -> void:
 	_locked = true
+	_view.input_locked = true
 	_clear_hint()
 	_hint_button.disabled = true
 	_action_button.visible = true
+	_action_button.grab_focus()
 	if session.is_complete:
 		_show_text(tr("All puzzles solved. Practice complete!"), success_color)
 		_action_button.text = tr("Finish")
@@ -265,6 +271,11 @@ func _style_button(button: Button, color: Color) -> void:
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
 	button.add_theme_stylebox_override(&"disabled", disabled)
+	var focus := _flat_box(focus_color, button_radius)
+	focus.draw_center = false
+	focus.set_border_width_all(4)
+	focus.border_color = focus_color
+	button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		button.add_theme_color_override(color_name, button_text_color)
 	button.add_theme_color_override(&"font_disabled_color", Color("#8A93A8"))
