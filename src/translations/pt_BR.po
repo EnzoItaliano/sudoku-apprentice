@@ -370,3 +370,23 @@ msgstr "Essa célula está certa, mas o 7 não é a anotação a remover. As asa
 
 msgid "Not quite. Find the cell in the lower wing's row and the upper wing's column, then tap 8 to erase it."
 msgstr "Quase. Encontre a célula na linha da asa de baixo e na coluna da asa de cima e toque no 8 para apagá-lo."
+
+msgid "Daily challenge"
+msgstr "Desafio do dia"
+
+#, c-format
+msgid "Available: %d XP"
+msgstr "Disponível: %d XP"
+
+#, c-format
+msgid "Done today. You earned %d XP."
+msgstr "Feito hoje. Você ganhou %d XP."
+
+msgid "The daily challenge could not be started."
+msgstr "Não foi possível iniciar o desafio do dia."
+
+msgid "Puzzle solved. Well done!"
+msgstr "Quebra-cabeça resolvido. Muito bem!"
+
+msgid "Out of hearts. The same puzzle starts again."
+msgstr "Sem corações. O mesmo quebra-cabeça recomeça."

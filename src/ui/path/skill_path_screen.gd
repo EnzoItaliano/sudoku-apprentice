@@ -8,6 +8,10 @@ extends Control
 ## Progress lives in a [ProgressState]; this screen only displays it and reports
 ## finished lessons/practices to it.
 ##
+## Daily challenge entry (story 024): shows "available" with the XP it gives or "done
+## today", and opens the day's [DailyChallenge] puzzle in the practice screen (one
+## puzzle). Solving it reports to the challenge, which applies the once-a-day reward.
+##
 ## Example:
 ## [codeblock]
 ## var screen: SkillPathScreen = preload("res://src/ui/path/skill_path_screen.tscn").instantiate()
@@ -22,6 +26,8 @@ extends Control
 @export_file("*.tscn") var lesson_scene_path: String = "res://src/ui/lesson/lesson_screen.tscn"
 ## Scene opened for a technique's practice.
 @export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
+## Folder with one puzzle file per technique (the daily challenge picks from it).
+@export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 
 @export_group("Style")
 ## Screen background.
@@ -40,6 +46,16 @@ extends Control
 @export var completed_color: Color = Color("#FFC800")
 ## Text colour of a completed node.
 @export var completed_text_color: Color = Color("#1F2A44")
+## Fill of the daily challenge entry while it is available today.
+@export var daily_color: Color = Color("#FF9600")
+## Text colour of the daily challenge entry while it is available today.
+@export var daily_text_color: Color = Color("#FFFFFF")
+## Fill of the daily challenge entry once it is done today.
+@export var daily_done_color: Color = Color("#FFC800")
+## Text colour of the daily challenge entry once it is done today.
+@export var daily_done_text_color: Color = Color("#1F2A44")
+## Height of the daily challenge entry; at least [constant BoardView.MIN_TAP_SIZE].
+@export var daily_height: float = 72.0
 ## Colour of the "locked" message.
 @export var message_color: Color = Color("#D93636")
 ## Background of the lesson/practice header bar.
@@ -103,10 +119,14 @@ var _buttons: Dictionary = {}
 var _child: Node
 var _last_id: String = ""
 var _press_scroll: int = 0
+## The daily challenge while its puzzle is open, else null.
+var _daily: DailyChallenge
+## True when the last flow opened was the daily challenge (focus returns to its entry).
+var _last_was_daily: bool = false
 ## Which flow step is live: ignores completions that arrive twice or after Back.
 var _stage: Stage = Stage.NONE
 
-enum Stage { NONE, LESSON, PRACTICE }
+enum Stage { NONE, LESSON, PRACTICE, DAILY }
 
 @onready var _page: VBoxContainer = %Page
 @onready var _title: Label = %Title
@@ -119,6 +139,7 @@ enum Stage { NONE, LESSON, PRACTICE }
 @onready var _header: PanelContainer = %Header
 @onready var _back_button: Button = %BackButton
 @onready var _settings_button: Button = %SettingsButton
+@onready var _daily_button: Button = %DailyButton
 @onready var _flow_title: Label = %FlowTitle
 @onready var _content: Control = %Content
 
@@ -140,6 +161,11 @@ func focus_settings_button() -> void:
 	_settings_button.grab_focus()
 
 
+## The daily challenge entry button.
+func daily_button() -> Button:
+	return _daily_button
+
+
 ## The path node button for [param technique_id] (null if unknown).
 func node_button(technique_id: String) -> Button:
 	return _buttons.get(technique_id) as Button
@@ -148,6 +174,7 @@ func node_button(technique_id: String) -> Button:
 func _ready() -> void:
 	_back_button.pressed.connect(_close_flow)
 	_settings_button.pressed.connect(settings_requested.emit)
+	_daily_button.pressed.connect(_open_daily)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -169,7 +196,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_apply_texts()
 		_message.text = ""  # a shown message is in the old language
-		if _flow.visible and _names.has(_last_id):
+		if _flow.visible and _last_was_daily:
+			_flow_title.text = tr("Daily challenge")
+		elif _flow.visible and _names.has(_last_id):
 			_flow_title.text = tr(_names[_last_id])
 		_refresh()
 
@@ -180,8 +209,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Gives keyboard focus to the node last opened, else the first available one.
+## Gives keyboard focus to the node or daily entry last opened, else the first available node.
 func _focus_path() -> void:
+	if _last_was_daily:
+		_daily_button.grab_focus.call_deferred()
+		return
 	var target: String = _last_id
 	if target.is_empty():
 		for id: String in _ids:
@@ -231,6 +263,7 @@ func _build_nodes() -> void:
 func _refresh() -> void:
 	# Streak comes from current_streak() so a missed day reads 0 (the progress clock).
 	_stats.text = tr("XP: %d   Streak: %d") % [progress.xp, progress.current_streak()]
+	_refresh_daily()
 	var i: int = 1
 	for id: String in _ids:
 		var button: Button = _buttons[id]
@@ -260,6 +293,17 @@ func _refresh() -> void:
 		i += 1
 
 
+func _refresh_daily() -> void:
+	var done: bool = progress.is_daily_done()
+	var state: String = tr("Done today. You earned %d XP.") if done else tr("Available: %d XP")
+	_daily_button.text = "%s\n%s" % [tr("Daily challenge"), state % progress.reward("xp_per_daily")]
+	var box := _flat_box(daily_done_color if done else daily_color, corner_radius)
+	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_daily_button.add_theme_stylebox_override(style, box)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_daily_button.add_theme_color_override(color_name, daily_done_text_color if done else daily_text_color)
+
+
 func _on_node_down() -> void:
 	_press_scroll = _scroll.scroll_vertical
 
@@ -277,6 +321,7 @@ func _on_node_pressed(id: String) -> void:
 
 func _open_flow(id: String) -> void:
 	_last_id = id
+	_last_was_daily = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr(_names[id])
@@ -286,6 +331,35 @@ func _open_flow(id: String) -> void:
 	lesson.lesson_completed.connect(_on_lesson_completed)
 	if not lesson.start_lesson(id):
 		_fail_flow(tr("The lesson could not be started."))
+
+
+## Opens today's daily challenge puzzle in the practice screen. The challenge keeps the
+## day it was opened on, so solving it after midnight still counts for that day.
+func _open_daily() -> void:
+	var library: PuzzleLibrary = PuzzleLibrary.from_directory(puzzles_dir)
+	var challenge: DailyChallenge = DailyChallenge.create(library, progress) if library != null else null
+	if challenge == null:
+		_message.text = tr("The daily challenge could not be started.")
+		return
+	_message.text = ""
+	_daily = challenge
+	_last_was_daily = true
+	_page.visible = false
+	_flow.visible = true
+	_flow_title.text = tr("Daily challenge")
+	_show_child(practice_scene_path)
+	_stage = Stage.DAILY
+	var practice: PracticeScreen = _child as PracticeScreen
+	practice.practice_completed.connect(_on_daily_completed.unbind(1))
+	if not practice.start_single(challenge.puzzle):
+		_fail_flow(tr("The daily challenge could not be started."))
+
+
+func _on_daily_completed() -> void:
+	if _stage != Stage.DAILY:
+		return
+	_daily.complete()
+	_close_flow()
 
 
 func _show_child(scene_path: String) -> void:
@@ -323,6 +397,7 @@ func _fail_flow(text: String) -> void:
 ## Frees the lesson/practice and returns to the path; progress is left as it is.
 func _close_flow() -> void:
 	_stage = Stage.NONE
+	_daily = null
 	if _child != null:
 		_child.queue_free()
 		_child = null
@@ -369,6 +444,10 @@ func _apply_style() -> void:
 		_settings_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		_settings_button.add_theme_color_override(color_name, Color("#FFFFFF"))
+	_daily_button.custom_minimum_size = Vector2(node_width, maxf(daily_height, BoardView.MIN_TAP_SIZE))
+	_daily_button.add_theme_font_size_override(&"font_size", node_font_size)
+	_daily_button.clip_text = true
+	_daily_button.add_theme_stylebox_override(&"focus", back_focus)
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
 	_flow_title.add_theme_color_override(&"font_color", body_color)

@@ -169,6 +169,20 @@ func test_touch_tap_on_locked_node_shows_message(_do_skip := DisplayServer.get_n
 	assert_str((screen.get_node("%Message") as Label).text).is_not_empty()
 
 
+func test_touch_tap_on_daily_entry_opens_the_daily_challenge(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+	# Arrange
+	var screen: SkillPathScreen = await _make_screen()
+	var center: Vector2 = screen.daily_button().get_global_rect().get_center()
+
+	# Act
+	await _touch_tap(center)
+
+	# Assert
+	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+	assert_str((screen.get_node("%FlowTitle") as Label).text).is_equal("Daily challenge")
+	assert_object(screen.get_node("%Content").get_child(0)).is_instanceof(PracticeScreen)
+
+
 func test_mouse_tap_on_available_node_opens_the_flow(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
 	# Arrange
 	var screen: SkillPathScreen = await _make_screen()

@@ -128,7 +128,7 @@ func _load_rewards() -> Dictionary:
 	if not (parsed is Dictionary):
 		push_warning("Rewards file missing or invalid: %s" % rewards_path)
 		return rewards
-	for key: String in ["xp_per_lesson", "xp_per_practice"]:
+	for key: String in ["xp_per_lesson", "xp_per_practice", "xp_per_daily"]:
 		var value: Variant = (parsed as Dictionary).get(key)
 		if (value is float or value is int) and float(value) >= 0.0 and float(value) == floorf(float(value)):
 			rewards[key] = int(value)

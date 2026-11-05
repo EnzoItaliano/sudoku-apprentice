@@ -13,6 +13,11 @@ extends RefCounted
 ## a replayed lesson on a new day still counts toward the streak (the player did
 ## practise that day) but earns no XP.
 ##
+## Daily challenge (story 024): [method mark_daily_completed] for a day not yet done
+## awards [code]xp_per_daily[/code] once and runs the same streak rule as a lesson for
+## that day. A day already done, or earlier than the last done daily or the last played
+## day (clock moved backwards), changes nothing.
+##
 ## Unlock rule: technique i is available when i is 0 or technique i-1 is completed
 ## (lesson AND practice done). The ordered ids are injected, normally read from
 ## the technique data file by the caller.
@@ -55,6 +60,8 @@ var xp: int = 0
 var streak: int = 0
 ## Integer calendar day of the last completed lesson; -1 means never.
 var last_played_day: int = -1
+## Integer calendar day of the last rewarded daily challenge; -1 means never.
+var daily_completed_day: int = -1
 ## Testing aid, never saved: when true every known technique is available (completed
 ## ones stay completed). The normal unlock rule is untouched when this is false.
 var unlock_all: bool = false
@@ -85,6 +92,16 @@ static func default_clock() -> int:
 		"hour": 0, "minute": 0, "second": 0,
 	})
 	return floori(midnight / 86400.0)
+
+
+## The current integer calendar day from the injected clock.
+func today() -> int:
+	return _clock.call()
+
+
+## The XP amount for [param key] in the injected rewards (0 when absent).
+func reward(key: String) -> int:
+	return int(_rewards.get(key, 0))
 
 
 ## The ordered technique ids this state was built for.
@@ -122,10 +139,7 @@ func mark_lesson_completed(id: String) -> bool:
 	if status(id) == Status.LOCKED:
 		return false
 	var changed: bool = _add_first(lessons_completed, id, "xp_per_lesson")
-	var today: int = _clock.call()
-	if today > last_played_day:
-		streak = streak + 1 if last_played_day == today - 1 else 1
-		last_played_day = today
+	if _count_streak_day(_clock.call()):
 		changed = true
 	if changed:
 		progress_changed.emit()
@@ -142,7 +156,34 @@ func mark_practice_completed(id: String) -> bool:
 	return true
 
 
-## Plain JSON-safe snapshot: lessons_completed, practices_completed, xp, streak, last_played_day.
+## True when today's daily challenge (day from the clock) is done.
+func is_daily_done() -> bool:
+	return is_daily_done_on(_clock.call())
+
+
+## True when the daily challenge of [param day] is done, i.e. a daily was rewarded on
+## that day or later.
+func is_daily_done_on(day: int) -> bool:
+	return daily_completed_day >= day
+
+
+## Records a solved daily challenge for [param day] (the day it was opened, so one
+## opened before midnight and solved after still counts for its own day). Awards
+## [code]xp_per_daily[/code] and runs the lesson streak rule for [param day]. Returns
+## false (nothing changes) when that day's daily is already done (a same-day replay is
+## practice only) or [param day] is before the last played day (the clock moved back).
+func mark_daily_completed(day: int) -> bool:
+	if is_daily_done_on(day) or day < last_played_day:
+		return false
+	daily_completed_day = day
+	xp += reward("xp_per_daily")
+	_count_streak_day(day)
+	progress_changed.emit()
+	return true
+
+
+## Plain JSON-safe snapshot: lessons_completed, practices_completed, xp, streak,
+## last_played_day, daily_completed_day.
 func to_dict() -> Dictionary:
 	return {
 		"lessons_completed": lessons_completed.duplicate(),
@@ -150,6 +191,7 @@ func to_dict() -> Dictionary:
 		"xp": xp,
 		"streak": streak,
 		"last_played_day": last_played_day,
+		"daily_completed_day": daily_completed_day,
 	}
 
 
@@ -161,11 +203,22 @@ func restore(data: Dictionary) -> void:
 	xp = int(data["xp"])
 	streak = int(data["streak"])
 	last_played_day = int(data["last_played_day"])
+	daily_completed_day = int(data.get("daily_completed_day", -1))
+
+
+# Streak rule: a new day D extends the streak when the last played day was D-1, else
+# restarts it at 1; the same or an earlier day changes nothing. True when it changed.
+func _count_streak_day(day: int) -> bool:
+	if day <= last_played_day:
+		return false
+	streak = streak + 1 if last_played_day == day - 1 else 1
+	last_played_day = day
+	return true
 
 
 func _add_first(list: Array[String], id: String, reward_key: String) -> bool:
 	if list.has(id):
 		return false
 	list.append(id)
-	xp += int(_rewards.get(reward_key, 0))
+	xp += reward(reward_key)
 	return true

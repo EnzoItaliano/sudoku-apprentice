@@ -5,6 +5,8 @@ extends Control
 ## [BoardView]; all rules live in the session.
 ##
 ## Connect [signal practice_completed] to learn when the player taps Finish.
+## [method start_single] runs one given puzzle instead (the daily challenge, story 024):
+## same hearts and hints; running out of hearts restarts that same puzzle.
 ##
 ## Example:
 ## [codeblock]
@@ -79,6 +81,7 @@ var _detector: TechniqueDetector
 var _locked: bool = false
 var _restarted: bool = false
 var _hint_shown: bool = false
+var _single: bool = false
 
 @onready var _top_panel: PanelContainer = %TopPanel
 @onready var _margin: MarginContainer = %Margin
@@ -105,12 +108,27 @@ func _ready() -> void:
 ## an error) on a bad settings or data file, or an unknown technique. Call after
 ## the screen is in the scene tree.
 func start_practice(technique_id: String) -> bool:
-	_library = PuzzleLibrary.from_directory(puzzles_dir)
+	_single = false
+	return _start(PuzzleLibrary.from_directory(puzzles_dir), technique_id)
+
+
+## Starts a one-puzzle session on [param puzzle] ({id, givens, solution, technique}),
+## with the practice hearts. Returns false (and pushes an error) on a bad settings or
+## technique file. Call after the screen is in the scene tree.
+func start_single(puzzle: Dictionary) -> bool:
+	_single = true
+	return _start(PuzzleLibrary.from_puzzles([puzzle]), str(puzzle["technique"]))
+
+
+func _start(library: PuzzleLibrary, technique_id: String) -> bool:
+	_library = library
 	_detector = TechniqueDetector.from_file(techniques_path)
 	var settings: Dictionary = PracticeSession.load_settings(settings_path)
 	if settings.is_empty() or _library == null or _detector == null:
 		push_error("Practice data could not be loaded")
 		return false
+	if _single:
+		settings["puzzles_per_session"] = 1
 	var created: PracticeSession = PracticeSession.create(_library, _detector, technique_id, settings)
 	if created == null:
 		return false
@@ -204,7 +222,8 @@ func _on_puzzle_solved(_index: int) -> void:
 	_action_button.visible = true
 	_action_button.grab_focus()
 	if session.is_complete:
-		_show_text(tr("All puzzles solved. Practice complete!"), success_color)
+		var done: String = tr("Puzzle solved. Well done!") if _single else tr("All puzzles solved. Practice complete!")
+		_show_text(done, success_color)
 		_action_button.text = tr("Finish")
 	else:
 		_show_text(tr("Puzzle solved!"), success_color)
@@ -214,7 +233,9 @@ func _on_puzzle_solved(_index: int) -> void:
 func _on_session_restarted() -> void:
 	_restarted = true
 	_show_puzzle()
-	_show_text(tr("Out of hearts. Practice restarts with fresh puzzles."), error_color)
+	var text: String = tr("Out of hearts. The same puzzle starts again.") if _single \
+			else tr("Out of hearts. Practice restarts with fresh puzzles.")
+	_show_text(text, error_color)
 
 
 func _on_action_pressed() -> void:

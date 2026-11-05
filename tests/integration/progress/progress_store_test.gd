@@ -94,8 +94,8 @@ func test_save_writes_format_version() -> void:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 
 	# Assert
-	assert_float(raw.get("version")).is_equal(1.0)
-	assert_int(ProgressStore.SAVE_VERSION).is_equal(1)
+	assert_float(raw.get("version")).is_equal(2.0)
+	assert_int(ProgressStore.SAVE_VERSION).is_equal(2)
 
 
 func test_default_save_path_is_in_user_storage() -> void:
@@ -155,7 +155,7 @@ func test_load_invalid_file_returns_fresh_state(name: String, text: String, test
 	["negative xp", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": -5, "streak": 0, "last_played_day": -1})],
 	["negative streak", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": -1, "last_played_day": -1})],
 	["last_played_day below -1", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": 0, "last_played_day": -2})],
-	["unknown version", JSON.stringify({"version": 2, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": 0, "last_played_day": -1})],
+	["unknown version", JSON.stringify({"version": 3, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": 0, "last_played_day": -1})],
 	["xp above bound", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": ProgressState.MAX_XP + 1, "streak": 0, "last_played_day": -1})],
 	["streak above bound", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": ProgressState.MAX_STREAK + 1, "last_played_day": -1})],
 	["day above bound", JSON.stringify({"version": 1, "lessons_completed": [], "practices_completed": [], "xp": 0, "streak": 0, "last_played_day": ProgressState.MAX_DAY + 1})],

@@ -12,8 +12,12 @@ extends RefCounted
 
 ## Default save location (engine user storage).
 const DEFAULT_SAVE_PATH: String = "user://progress.json"
-## Save format version; a file with another version is ignored (fresh progress).
-const SAVE_VERSION: int = 1
+## Save format version written by [method save]. Version 2 (story 024) adds
+## daily_completed_day.
+const SAVE_VERSION: int = 2
+## Oldest version still loaded; a file with a version outside
+## [constant OLDEST_LOADABLE_VERSION]..[constant SAVE_VERSION] is ignored (fresh progress).
+const OLDEST_LOADABLE_VERSION: int = 1
 
 var _path: String
 
@@ -67,6 +71,8 @@ func save(progress: ProgressState) -> bool:
 ## Loads saved progress. Never returns null: a missing, unreadable, corrupt or
 ## unknown-version file gives a fresh state. Corrupt includes xp, streak or day above
 ## the [ProgressState] MAX_* constants and a last_played_day more than one day after today. Unknown technique ids are dropped.
+## A version-1 file has no daily_completed_day (not done); a daily_completed_day more
+## than one day after today (the last_played_day rule) is treated as absent.
 ## [param order] technique ids, [param rewards] and [param clock] go to the new state.
 func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callable = Callable()) -> ProgressState:
 	var progress := ProgressState.new(order, rewards, clock)
@@ -95,7 +101,8 @@ func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 	if not (parsed is Dictionary):
 		return null
 	var d: Dictionary = parsed
-	if not _is_whole(d.get("version"), 0) or int(d["version"]) != SAVE_VERSION:
+	if not _is_whole(d.get("version"), 0) \
+			or int(d["version"]) < OLDEST_LOADABLE_VERSION or int(d["version"]) > SAVE_VERSION:
 		return null
 	if not _is_whole(d.get("xp"), 0) or not _is_whole(d.get("streak"), 0):
 		return null
@@ -105,6 +112,10 @@ func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 		return null
 	if int(d["last_played_day"]) > mini(ProgressState.MAX_DAY, today + 1):
 		return null
+	var daily: Variant = d.get("daily_completed_day", -1)
+	if not _is_whole(daily, -1):
+		return null
+	var daily_day: int = int(daily) if int(daily) <= mini(ProgressState.MAX_DAY, today + 1) else -1
 	var lists: Dictionary = {}
 	for key: String in ["lessons_completed", "practices_completed"]:
 		if not (d.get(key) is Array):
@@ -122,6 +133,7 @@ func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 		"xp": int(d["xp"]),
 		"streak": int(d["streak"]),
 		"last_played_day": int(d["last_played_day"]),
+		"daily_completed_day": daily_day,
 	}
 
 

@@ -1,12 +1,12 @@
 # Story 024: Daily challenge
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**: 2026-11-05
 
 ## Context
 
@@ -55,14 +55,17 @@
 ## Files
 
 - `src/features/daily/daily_challenge.gd` (new)
-- `src/features/progress/progress_state.gd`, `src/features/progress/progress_store.gd`
-- `src/data/progress_rewards.json`
-- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn`
-- `src/ui/practice/practice_screen.gd`
-- `src/translations/pt_BR.po`
+- `src/features/progress/progress_state.gd`, `src/features/progress/progress_store.gd` (save v2, `daily_completed_day`)
+- `src/data/progress_rewards.json` (`xp_per_daily`: 15, placeholder)
+- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn` (Daily challenge entry)
+- `src/ui/practice/practice_screen.gd` (`start_single`)
+- `src/translations/pt_BR.po` (6 entries)
+- `src/app/app_root.gd` (outside the original list: rewards loader reads `xp_per_daily`)
+- `src/core/puzzle_library.gd` (outside the original list: `from_puzzles` for the one-puzzle session)
 - `tests/integration/daily/daily_challenge_test.gd` (new)
-
----
+- `tests/integration/progress/progress_store_test.gd` (outside the original list: save version 2)
+- `tests/integration/path/skill_path_touch_test.gd` (outside the original list: touch tap on the Daily challenge entry)
+- `production/qa/evidence/story-024-daily-challenge/` (6 screenshots, stamp)
 
 ## QA Test Cases
 
@@ -85,3 +88,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-021-brazilian-portuguese-translation.md`, `production/epics/sudoku-apprentice/story-023-expanded-puzzle-pool.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-025-puzzle-packs.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 9/9 passing (none deferred)
+**Deviations**: `xp_per_daily` = 15 is a placeholder (the brief gives no value); `en.pot` lacks the 6 new strings (coverage test checks only `pt_BR.po`); a full daily solve was driven by tests, not played in the running app; files outside the original list: `src/app/app_root.gd` (rewards loader reads `xp_per_daily`), `src/core/puzzle_library.gd` (`from_puzzles`), `tests/integration/progress/progress_store_test.gd` (save version 2), `tests/integration/path/skill_path_touch_test.gd` (touch tap on the entry). The puzzle order for a level repeats every pool-size days (allowed by AC-1). Engine check (godot-gdscript-specialist) found no 4.7 API problems; its backwards-clock finding was fixed with a regression test seen failing first.
+**Test Evidence**: `tests/integration/daily/daily_challenge_test.gd` (34 cases) and `tests/integration/path/skill_path_touch_test.gd::test_touch_tap_on_daily_entry_opens_the_daily_challenge` (windowed; seen failing with the button disconnected); full suite 324 cases, 0 failures, 6 skipped (headless touch tests, all pass windowed); screenshots `production/qa/evidence/story-024-daily-challenge/01-06*.png` with stamp
+**Reviewed by**: self, no independent review

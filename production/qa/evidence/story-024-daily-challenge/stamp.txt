@@ -1,0 +1,10 @@
+Reviewed-Content-Hash: src/features/daily/daily_challenge.gd 3b0c8b600ff3000dc7c721a6105f406f0e8df8a3
+Reviewed-Content-Hash: src/features/progress/progress_state.gd c81a3d2089738e5c38a14fcd0bc70f73ce3e53de
+Reviewed-Content-Hash: src/features/progress/progress_store.gd 9e95fdf863bf11a45b6f129318b4a59a3879b585
+Reviewed-Content-Hash: src/core/puzzle_library.gd f22bb8ccbb0c2f9ae7732bdbbfaab80f985e8e23
+Reviewed-Content-Hash: src/app/app_root.gd 3fe55380557998e34ae129bcfc4338ebb9d1782e
+Reviewed-Content-Hash: src/data/progress_rewards.json bc9c00d0f84ae29dd4f2276a5b9af89fa2c91173
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 039bcb93d9fae876121b0e3a60ff88734521a772
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn 76c21d22ac28e221de309d97be625d63542e6dbf
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd d629725aa86ac5232121b5ccab3b638b5d3f7498
+Reviewed-Content-Hash: src/translations/pt_BR.po 30405c8c8d6095788db93754a343be87b504b4ba

@@ -59,6 +59,20 @@ static func from_directory(directory: String = DEFAULT_PUZZLES_DIR) -> PuzzleLib
 	return library
 
 
+## Builds a library from already loaded [param puzzles] ({id, givens, solution,
+## technique}), grouped by their "technique". Used for a fixed set such as the one
+## puzzle of the daily challenge (story 024).
+##
+## Example: [code]var one := PuzzleLibrary.from_puzzles([library.puzzles_for("x_wing")[0]])[/code]
+static func from_puzzles(puzzles: Array[Dictionary]) -> PuzzleLibrary:
+	var library := PuzzleLibrary.new()
+	for puzzle: Dictionary in puzzles:
+		if not library._by_technique.has(puzzle["technique"]):
+			library._by_technique[puzzle["technique"]] = [] as Array[Dictionary]
+		(library._by_technique[puzzle["technique"]] as Array[Dictionary]).append(puzzle)
+	return library
+
+
 ## Returns all puzzles for [param technique_id] (empty if the technique is
 ## unknown). Each puzzle is {id, givens, solution, technique}.
 func puzzles_for(technique_id: String) -> Array[Dictionary]:
