@@ -36,3 +36,9 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 010 | Show XP and streak | UI | Ready | N/A |
 | 011 | Keyboard control on desktop | UI | Ready | N/A |
 | 012 | Export and save hardening | Integration | Ready | N/A |
+| 013 | Startup and progress robustness | Integration | Complete | N/A |
+| 014 | Practice hints use pencil notes | Logic | Complete | N/A |
+| 015 | Gamepad support | UI | Complete | N/A |
+| 016 | Test suite cleanup | Logic | Complete | N/A |
+| 017 | Prototype docs and web evidence | Config/Data | Complete | N/A |
+| 018 | Android export and app-lifecycle check | Integration | Complete | N/A |
