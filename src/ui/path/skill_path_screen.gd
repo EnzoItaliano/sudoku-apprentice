@@ -76,6 +76,8 @@ extends Control
 @export var back_button_height: float = 52.0
 ## Width of the Back button, in pixels.
 @export var back_button_width: float = 110.0
+## Width of the Settings button, in pixels.
+@export var settings_button_width: float = 200.0
 ## Height of the message line so the list does not jump, in pixels.
 @export var message_min_height: float = 40.0
 ## Height of the title label, in pixels.
@@ -88,6 +90,9 @@ extends Control
 @export var scroll_deadzone: int = 12
 ## A press that scrolled the list by more than this many pixels is a scroll, not a tap.
 @export var tap_scroll_tolerance: int = 4
+
+## Emitted when the player presses the Settings button.
+signal settings_requested
 
 ## The progress being displayed. Null before ready unless set via [method setup].
 var progress: ProgressState
@@ -113,6 +118,7 @@ enum Stage { NONE, LESSON, PRACTICE }
 @onready var _flow: VBoxContainer = %Flow
 @onready var _header: PanelContainer = %Header
 @onready var _back_button: Button = %BackButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _flow_title: Label = %FlowTitle
 @onready var _content: Control = %Content
 
@@ -128,6 +134,12 @@ func setup(new_progress: ProgressState) -> void:
 		_refresh()
 
 
+## Gives keyboard focus to the Settings button (used when returning from settings;
+## it sits outside the scroll list, so the scroll position is left alone).
+func focus_settings_button() -> void:
+	_settings_button.grab_focus()
+
+
 ## The path node button for [param technique_id] (null if unknown).
 func node_button(technique_id: String) -> Button:
 	return _buttons.get(technique_id) as Button
@@ -135,6 +147,7 @@ func node_button(technique_id: String) -> Button:
 
 func _ready() -> void:
 	_back_button.pressed.connect(_close_flow)
+	_settings_button.pressed.connect(settings_requested.emit)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -149,6 +162,16 @@ func _ready() -> void:
 	_connect_progress()
 	_refresh()
 	_focus_path()
+
+
+func _notification(what: int) -> void:
+	# Text set once in code is re-applied when the language changes.
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_apply_texts()
+		_message.text = ""  # a shown message is in the old language
+		if _flow.visible and _names.has(_last_id):
+			_flow_title.text = tr(_names[_last_id])
+		_refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -166,7 +189,7 @@ func _focus_path() -> void:
 				target = id
 				break
 	if _buttons.has(target):
-		(_buttons[target] as Button).grab_focus()
+		(_buttons[target] as Button).grab_focus.call_deferred()
 
 
 func _connect_progress() -> void:
@@ -232,7 +255,7 @@ func _refresh() -> void:
 		var box := _flat_box(fill, corner_radius)
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 			button.add_theme_stylebox_override(state, box)
-		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color"]:
+		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color", &"font_focus_color"]:
 			button.add_theme_color_override(color_name, text_color)
 		i += 1
 
@@ -311,7 +334,7 @@ func _close_flow() -> void:
 
 func _apply_style() -> void:
 	%Background.color = background_color
-	_title.text = tr("Sudoku Apprentice")
+	_apply_texts()
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
 	_title.add_theme_color_override(&"font_color", body_color)
 	_title.custom_minimum_size.y = title_height
@@ -327,7 +350,6 @@ func _apply_style() -> void:
 	_nodes.add_theme_constant_override(&"separation", node_gap)
 	var header := _flat_box(header_color, 0)
 	_header.add_theme_stylebox_override(&"panel", header)
-	_back_button.text = tr("Back")
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", back_font_size)
 	var back_focus := _flat_box(focus_color, corner_radius)
@@ -338,11 +360,25 @@ func _apply_style() -> void:
 	var back := _flat_box(back_button_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		_back_button.add_theme_color_override(color_name, Color("#FFFFFF"))
+	_settings_button.custom_minimum_size = Vector2(settings_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
+	_settings_button.add_theme_font_size_override(&"font_size", back_font_size)
+	_settings_button.add_theme_stylebox_override(&"focus", back_focus)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_settings_button.add_theme_stylebox_override(state, back)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_settings_button.add_theme_color_override(color_name, Color("#FFFFFF"))
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
 	_flow_title.add_theme_color_override(&"font_color", body_color)
+
+
+# Texts that do not change with progress; called again on a language change.
+func _apply_texts() -> void:
+	_title.text = tr("Sudoku Apprentice")
+	_back_button.text = tr("Back")
+	_settings_button.text = tr("Settings")
 
 
 func _flat_box(color: Color, radius: int) -> StyleBoxFlat:

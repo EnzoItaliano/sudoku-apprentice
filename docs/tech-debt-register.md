@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-05
 
-Total items: 24 (6 open, 18 resolved) | Estimated total effort: 6 S (open items only)
+Total items: 26 (8 open, 18 resolved) | Estimated total effort: 8 S (open items only)
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -30,3 +30,5 @@ Total items: 24 (6 open, 18 resolved) | Estimated total effort: 6 S (open items 
 | TD-022 | Test | Test quality gaps from the GdUnit4 port: the path-screen tests reach into private members (_names, _open_flow, _child); the default_clock day test only checks the value is within 1 day of the UTC day (weaker than the old bias-based check); the practice catalog hint check is one aggregated test, so a failure is less granular — from the GdUnit4 port in tests/ | tests/integration/path/skill_path_screen_test.gd, tests/unit/progress/progress_rewards_test.gd, tests/integration/practice/practice_session_catalog_test.gd | S | Low | — | Resolved 2026-11-05 | 2026-11-05 | Backlog |
 | TD-023 | Dependency | The Web export (`godot --headless --path . --export-debug "Web" build/web/index.html`) writes index.pck and index.wasm but the Godot 4.7.2 process then aborts with a core dump (exit 134) at shutdown, so a CI export step would fail its exit code. Cause not investigated (export templates, headless exit, or the project) — from production/epics/sudoku-apprentice/story-017-prototype-docs-and-web-evidence.md | export_presets.cfg, docs/export-notes.md | S | Low | — | Open | 2026-11-05 | Backlog |
 | TD-024 | Documentation | The project has no icon (`application/config/icon` unset): every export logs "ERROR: No project icon specified" and the Android app uses the engine's default launcher icon, the Web page its default favicon. Needs an icon asset (design input) — from production/epics/sudoku-apprentice/story-018-android-export-and-lifecycle-check.md | project.godot | S | Low | — | Open | 2026-11-05 | Backlog |
+| TD-025 | Code Quality | `_flat_box` and the focus-box code are duplicated in settings_screen.gd because the path screen's versions are private; share one helper if a third screen needs them — from production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md | src/ui/settings/settings_screen.gd, src/ui/path/skill_path_screen.gd | S | Low | — | Open | 2026-11-05 | Backlog |
+| TD-026 | Code Quality | The "Language" label on the settings page sits flush against the left edge with no side margin, unlike the language buttons (24 px) — from production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md | src/ui/settings/settings_screen.tscn | S | Low | — | Open | 2026-11-05 | Backlog |

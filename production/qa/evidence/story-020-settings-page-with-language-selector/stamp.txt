@@ -1,0 +1,5 @@
+Reviewed-Content-Hash: src/ui/settings/settings_screen.gd 4798d2a2f53fa718c9e58e4b717c840a6fb6cbdc
+Reviewed-Content-Hash: src/ui/settings/settings_screen.tscn 4a8b051cd75b37bc3ea3adb5068036509cb9f039
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd d7331793ea0f1f6eedd8f1782ec76d72339ab3df
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn 010a7ffad58561ae9b79c320ec97d455b1529496
+Reviewed-Content-Hash: src/app/app_root.gd 1355c80823f2e2d2c776eabf17516638129f8180

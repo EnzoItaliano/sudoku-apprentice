@@ -1,12 +1,12 @@
 # Story 020: Settings page with language selector
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-11-05
 
 ## Context
 
@@ -54,11 +54,8 @@
 ## Files
 
 - `src/ui/settings/settings_screen.gd`, `src/ui/settings/settings_screen.tscn` (new)
-- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn`
-- `src/app/app_root.gd`
-- `tests/integration/settings/settings_screen_test.gd` (new)
-
----
+- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn` (modified)
+- `src/app/app_root.gd` (modified)
 
 ## QA Test Cases
 
@@ -81,3 +78,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-019-language-foundation-and-settings-store.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-021-brazilian-portuguese-translation.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 4/8 passing (4 deferred to story 021, at the user's request: live language switch and restart; choosing the active language is a no-op; touch, keyboard and gamepad input; screenshot of the path screen after a switch)
+**Deviations**: `_flat_box` and the focus-box code are duplicated in `settings_screen.gd`; the "Language" label sits flush against the left edge (both logged as tech debt TD-025, TD-026)
+**Test Evidence**: retained screenshots in `production/qa/evidence/story-020-settings-page-with-language-selector/` (test file waived at qa.level minimal)
+**Reviewed by**: self, no independent review

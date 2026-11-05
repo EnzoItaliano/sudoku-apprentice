@@ -18,8 +18,11 @@ extends Control
 @export_file("*.json") var rewards_path: String = "res://src/data/progress_rewards.json"
 ## Scene shown as the skill path.
 @export_file("*.tscn") var path_scene_path: String = "res://src/ui/path/skill_path_screen.tscn"
+## Scene shown as the settings page.
+@export_file("*.tscn") var settings_scene_path: String = "res://src/ui/settings/settings_screen.tscn"
 ## Testing aid: unlock every technique and save nothing. Also switched on by the
 ## launch option [code]--unlock-all[/code] (after [code]--[/code]). Leave this off in commits.
+## (The launch option [code]--settings[/code] opens the settings page at start.)
 @export var unlock_all_for_testing: bool = false
 
 ## The live progress (null until ready).
@@ -32,6 +35,8 @@ var settings: SettingsState
 var settings_store: SettingsStore
 ## The skill path screen (null until ready).
 var path_screen: SkillPathScreen
+## The settings page while it is open, else null.
+var settings_screen: SettingsScreen
 
 var _testing_unlock: bool = false
 
@@ -61,14 +66,38 @@ func _ready() -> void:
 	path_screen = screen
 	path_screen.setup(progress)
 	path_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	path_screen.settings_requested.connect(_open_settings)
 	add_child(path_screen)
 	progress.progress_changed.connect(_save)
+	if OS.get_cmdline_user_args().has("--settings"):
+		_open_settings()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_save()
+
+
+# Shows the settings page over the path screen. The path screen is only hidden, so its
+# scroll position is still there when the page closes.
+func _open_settings() -> void:
+	if settings_screen != null:
+		return
+	var screen: SettingsScreen = (load(settings_scene_path) as PackedScene).instantiate() as SettingsScreen
+	screen.setup(settings, SettingsStore.load_language_entries(languages_path))
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen.back_requested.connect(_close_settings)
+	settings_screen = screen
+	path_screen.visible = false
+	add_child(screen)
+
+
+func _close_settings() -> void:
+	settings_screen.queue_free()
+	settings_screen = null
+	path_screen.visible = true
+	path_screen.focus_settings_button()
 
 
 func _save() -> void:
