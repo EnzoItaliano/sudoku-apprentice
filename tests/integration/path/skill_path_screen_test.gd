@@ -5,6 +5,17 @@ extends GdUnitTestSuite
 const SCREEN_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
 const REWARDS: Dictionary = {"xp_per_lesson": 10, "xp_per_practice": 20}
 
+var _old_locale: String = ""
+
+
+func before_test() -> void:
+	_old_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_old_locale)
+
 
 func _ids() -> Array[String]:
 	var ids: Array[String] = []

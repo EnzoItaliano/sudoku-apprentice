@@ -1,0 +1,372 @@
+# Translation template: every player-facing English string. Copy to a new .po to add a language.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The lesson list could not be loaded."
+msgstr ""
+
+msgid "The skill path could not be loaded."
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Pencil mode is on, so this changed a note. Turn Pencil off to place the digit."
+msgstr ""
+
+#, c-format
+msgid "XP: %d   Streak: %d"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
+
+#, c-format
+msgid "Locked. Finish \"%s\" first."
+msgstr ""
+
+msgid "The lesson could not be started."
+msgstr ""
+
+msgid "The practice could not be started."
+msgstr ""
+
+msgid "Sudoku Apprentice"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Fill the board. Every digit you place is checked."
+msgstr ""
+
+#, c-format
+msgid "Puzzle %d of %d"
+msgstr ""
+
+#, c-format
+msgid "%d does not fit in that cell. You lost a heart."
+msgstr ""
+
+msgid "No hint is available for this position."
+msgstr ""
+
+#, c-format
+msgid "Hint: %s. Look at the highlighted cells."
+msgstr ""
+
+msgid "All puzzles solved. Practice complete!"
+msgstr ""
+
+msgid "Puzzle solved!"
+msgstr ""
+
+msgid "Next puzzle"
+msgstr ""
+
+msgid "Out of hearts. Practice restarts with fresh puzzles."
+msgstr ""
+
+msgid "Hint"
+msgstr ""
+
+msgid "Current language"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Naked Single"
+msgstr ""
+
+msgid "Hidden Single"
+msgstr ""
+
+msgid "Naked Pair"
+msgstr ""
+
+msgid "Hidden Pair"
+msgstr ""
+
+msgid "Pointing Pair / Box-Line Reduction"
+msgstr ""
+
+msgid "Naked Triple"
+msgstr ""
+
+msgid "X-Wing"
+msgstr ""
+
+msgid "XY-Wing"
+msgstr ""
+
+msgid "Swordfish"
+msgstr ""
+
+msgid "Simple Chains (Simple Coloring)"
+msgstr ""
+
+msgid "Sometimes two digits can only go in the same two cells of a row, column or box, even though those cells have other notes too. Those two cells must hold those two digits, one each. That is a hidden pair."
+msgstr ""
+
+msgid "Since the pair takes over both cells, every other note in them can be erased. Hidden pairs are easy to miss because the cells look busy, so check which digits are noted in only two cells of a unit."
+msgstr ""
+
+msgid "Look at the second column. The 3 and the 5 are noted in only two cells there, the highlighted ones. So those two cells must hold the 3 and the 5."
+msgstr ""
+
+msgid "Pencil mode is on. One of the highlighted cells has a third note that cannot stay. Tap that cell, then tap that extra digit to erase it."
+msgstr ""
+
+msgid "Great! The 3 and the 5 must fill those two cells, so the 6 cannot be there. Both cells now show just 3 and 5."
+msgstr ""
+
+msgid "That note is right to erase, but not in that cell. Erase it from the highlighted cell that has three notes. Try again."
+msgstr ""
+
+msgid "That cell is right, but 3 and 5 are the pair's digits and must stay. Erase the extra note, the one that is not 3 or 5. Try again."
+msgstr ""
+
+msgid "Not quite. The pair is the 3 and the 5. Erase the other note from the highlighted cell that has three."
+msgstr ""
+
+msgid "A cell can have several pencil marks and still be forced. Look at one row, column or box: if a digit can go in only one of its cells, that digit has to go there, even if the cell has other notes. That is a hidden single."
+msgstr ""
+
+msgid "The digit hides among the other notes. To find one, pick a digit and scan a row, column or box for it. If it is noted in just one cell, you have found a hidden single."
+msgstr ""
+
+msgid "The highlighted cell has two notes, 7 and 8. Check its row: no other cell can hold a 7, so the 7 marked in red must go here."
+msgstr ""
+
+msgid "Your turn: tap the highlighted cell, then tap the digit that has nowhere else to go in its row."
+msgstr ""
+
+msgid "Right! Nothing else in that row could take a 7, so it goes here. Finish the lesson when you are ready."
+msgstr ""
+
+msgid "That is not the highlighted cell. The digit is right, but the cell is wrong: the highlighted cell is the only one in its row where a 7 is still possible. Try again."
+msgstr ""
+
+msgid "That is not the hidden digit. This cell has the notes 7 and 8, and the 8 can also go in two other cells of the row. Only the 7 has nowhere else to go. Try again."
+msgstr ""
+
+msgid "Not quite. Tap the highlighted cell, then enter the digit that no other cell in its row can hold."
+msgstr ""
+
+msgid "Sometimes two cells in the same row, column or box have exactly the same two pencil marks, say 3 and 8. Those two cells must hold a 3 and an 8 between them, one each. That matching pair is called a naked pair."
+msgstr ""
+
+msgid "Because the pair uses up the 3 and the 8, no other cell in that row, column or box can be a 3 or an 8. You can erase those notes from the rest of the unit, which often unlocks the puzzle."
+msgstr ""
+
+msgid "These two cells in the top-left box both have only 3 and 8. One of them is the 3 and the other is the 8, so those digits are used up in this box."
+msgstr ""
+
+msgid "Pencil mode is on. Another cell in this box still has an 8 noted. Tap that cell, then tap 8 to erase the note."
+msgstr ""
+
+msgid "Well done! The pair takes both the 3 and the 8, so no other cell in the box can be an 8. That cell is now down to a single 6."
+msgstr ""
+
+msgid "8 is the right note to erase, but not in that cell. The pair only affects the other cells of the top-left box, so look inside that box for a cell with an 8 noted. Try again."
+msgstr ""
+
+msgid "That cell is right, but erase the 8: the pair's digits are 3 and 8, and the 6 is not one of them, so it stays. Try again."
+msgstr ""
+
+msgid "Not quite. Select the cell in the top-left box that still has an 8 noted, then tap 8 to erase it."
+msgstr ""
+
+msgid "Pencil marks list every digit a cell could still hold. A digit can appear only once in each row, column and box. When a cell has just one pencil mark left, that digit has to go there. That is a naked single."
+msgstr ""
+
+msgid "Naked singles are the easiest way into a puzzle. Whenever you spot a cell with a single note, fill it in. Placing a digit often leaves another cell with only one note, so you can keep going."
+msgstr ""
+
+msgid "Look at the highlighted cell in the bottom row. Its row, column and box together already contain every digit except 5, so 5 is its only pencil mark."
+msgstr ""
+
+msgid "Your turn: tap the highlighted cell, then tap the digit on the pad that it must hold."
+msgstr ""
+
+msgid "Correct! 5 was the only digit that fit, so it goes in. Finish the lesson when you are ready."
+msgstr ""
+
+msgid "That is not the highlighted cell. Look for the cell with just one pencil mark: that is where 5 belongs. Try again."
+msgstr ""
+
+msgid "That is not the digit. The highlighted cell has a single pencil mark, and that digit is the only one its row, column and box still allow. Try again."
+msgstr ""
+
+msgid "Not quite. Tap the highlighted cell, then enter the digit shown as its only pencil mark."
+msgstr ""
+
+msgid "A naked triple is three cells in one row, column or box whose notes, taken together, use only three digits. Each cell may hold two or all three of them, like 3 7, 3 6 and 6 7. The three cells must hold exactly those three digits."
+msgstr ""
+
+msgid "So no other cell in that row, column or box can be any of the three digits. Erase those notes from the rest of the unit. A naked triple works just like a pair, with one more cell."
+msgstr ""
+
+msgid "In the top row, the three highlighted cells have the notes 3 7, 3 6 and 6 7. Together they use only 3, 6 and 7, so those digits belong to these cells."
+msgstr ""
+
+msgid "Pencil mode is on. Another cell in the top row still has a 3 noted. Tap that cell, then tap 3 to erase the note."
+msgstr ""
+
+msgid "Yes! The triple claims 3, 6 and 7 for those three cells, so the 3 cannot go in the other cell. It is now down to a single 1."
+msgstr ""
+
+msgid "3 is the right note to erase, but not in that cell. Only the other cells of the top row are affected: find the one with a 3 noted. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 1 is not part of the triple, so it stays. The triple uses 3, 6 and 7: erase the 3. Try again."
+msgstr ""
+
+msgid "Not quite. Select the cell in the top row, outside the triple, that has a 3 noted, then tap 3."
+msgstr ""
+
+msgid "Pointing Pair"
+msgstr ""
+
+msgid "Look at one box and one digit. If that digit can go in only two or three cells of the box, and they all lie on one line, then the digit must land on that line inside the box. The cells seem to point along the line."
+msgstr ""
+
+msgid "So the digit cannot be anywhere else on that line, outside the box: erase it there. The idea also works the other way round: a digit confined to one box within a line is erased from the rest of that box."
+msgstr ""
+
+msgid "In the middle-left box, the 3 is noted in only the two highlighted cells, both in the same column. So the box's 3 must be in that column."
+msgstr ""
+
+msgid "Pencil mode is on. No other cell in that column can hold a 3. Tap the top cell of the column (it has 3 and 6 noted), then tap 3 to erase the note."
+msgstr ""
+
+msgid "Nice! The box's 3 has to sit in that column, so the top cell cannot be a 3. It is now down to a single 6."
+msgstr ""
+
+msgid "3 is the right note to erase, but not from that cell. Look along the column of the two highlighted cells, outside the box: only its top cell still has a 3. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 6 is not the note to remove. The highlighted cells point out the digit 3 in this column, so erase the 3. Try again."
+msgstr ""
+
+msgid "Not quite. Tap the top cell of the highlighted cells' column, then tap 3 to erase its note."
+msgstr ""
+
+msgid "Simple Chains"
+msgstr ""
+
+msgid "Look at one digit, say 1. When a row, column or box has just two cells that can hold it, exactly one of them is a 1. Link such pairs end to end and you get a chain whose cells alternate: 1, not 1, 1, not 1."
+msgstr ""
+
+msgid "Color the chain's cells in two alternating colors. One whole color is true and the other is false, though you cannot tell which yet. A cell outside the chain that sees both colors can never be a 1, so erase it."
+msgstr ""
+
+msgid "These four cells form a chain for the 1. Neighbors in the chain are the only two places for a 1 in a shared column, box or row, so the cells alternate: 1, not 1, 1, not 1."
+msgstr ""
+
+msgid "Pencil mode is on. Tap the cell that shares a row with one end of the chain and a column with the other end, then tap 1 to erase it."
+msgstr ""
+
+msgid "Excellent! One end of the chain is always a 1, whichever way it turns out, and this cell sees both ends, so it cannot be a 1. It is now down to a single 7."
+msgstr ""
+
+msgid "1 is the right note to erase, but not from that cell. The cell you need sees both ends of the chain: one in its row and the other in its column. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 7 is not the note to remove. The chain is about the digit 1, so erase the 1. Try again."
+msgstr ""
+
+msgid "Not quite. Find the cell that sees both ends of the chain, then tap 1 to erase its note."
+msgstr ""
+
+msgid "A Swordfish is a bigger X-Wing. Pick a digit. If, in three rows, it can only go in the same three columns, then it must fill one cell in each of those columns. Not every row needs all three columns."
+msgstr ""
+
+msgid "So those three columns get their digit from those three rows, and it can be erased from every other cell in those columns. The same works with rows and columns swapped."
+msgstr ""
+
+msgid "Look at the digit 7. In the second, fifth and ninth rows it is noted only in the first, second and ninth columns. The six highlighted cells make the Swordfish."
+msgstr ""
+
+msgid "Pencil mode is on. No other cell in those three columns can hold a 7. Tap the first cell of the third row, then tap 7 to erase the note."
+msgstr ""
+
+msgid "Brilliant! The first column's 7 must come from the second, fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6."
+msgstr ""
+
+msgid "7 is the right note to erase, but not from that cell. Only cells in the Swordfish's three columns, outside its three rows, lose the 7. Check the first cell of the third row. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 5 and 6 are not the notes to remove. The Swordfish is about the digit 7, so erase the 7. Try again."
+msgstr ""
+
+msgid "Not quite. Tap the first cell of the third row, then tap 7 to erase its note."
+msgstr ""
+
+msgid "Pick one digit. If, in two columns, it can only go in the same two rows, the four cells form a rectangle. The digit must fill two opposite corners of that rectangle, one in each column and one in each row. That is an X-Wing."
+msgstr ""
+
+msgid "Either way the corners fall, each of those two rows gets its digit from the rectangle. So the digit can be erased from every other cell in those two rows. The same works with rows and columns swapped."
+msgstr ""
+
+msgid "Look at the digit 3. In both the fifth and the ninth column it is noted only in the second and fourth rows. The four highlighted corners form the X-Wing."
+msgstr ""
+
+msgid "Pencil mode is on. No other cell in the second row can hold a 3. Tap the far-left cell of that row, then tap 3 to erase the note."
+msgstr ""
+
+msgid "Excellent! Each row of the X-Wing gets its 3 from a corner, so the far-left cell cannot be a 3. It is now down to a single 5."
+msgstr ""
+
+msgid "3 is the right note to erase, but not from that cell. The X-Wing clears the 3 only from the two rows it spans, the second and the fourth. Check the far-left cell of the second row. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 5 is not the note to remove. The X-Wing is about the digit 3, so erase the 3. Try again."
+msgstr ""
+
+msgid "Not quite. Tap the far-left cell of the second row, then tap 3 to erase its note."
+msgstr ""
+
+msgid "An XY-Wing uses three cells that each have two notes. The pivot holds two digits, say 1 and 2. One wing sees the pivot and holds 1 and 8. The other wing sees the pivot and holds 2 and 8."
+msgstr ""
+
+msgid "If the pivot is 1, the wing with the 1 cannot be 1, so it is 8. If the pivot is 2, the other wing is 8. Either way one wing is an 8, so any cell that sees both wings cannot be 8."
+msgstr ""
+
+msgid "The pivot is the top-left cell, with notes 1 and 2. Its wings are the cell in the same box (2 and 8) and the cell in the same column (1 and 8). Both wings share the digit 8."
+msgstr ""
+
+msgid "Pencil mode is on. Tap the cell in the same row as the lower wing and the same column as the upper wing, then tap 8 to erase it."
+msgstr ""
+
+msgid "Great find! One of the two wings has to be an 8, and that cell sees both of them, so it cannot be an 8. It is now down to a single 7."
+msgstr ""
+
+msgid "8 is the right note to erase, but not from that cell. It must see both wings: it shares a row with the lower wing and a column with the upper wing. Try again."
+msgstr ""
+
+msgid "That cell is right, but the 7 is not the note to remove. The wings share the digit 8, so erase the 8. Try again."
+msgstr ""
+
+msgid "Not quite. Find the cell in the lower wing's row and the upper wing's column, then tap 8 to erase it."
+msgstr ""

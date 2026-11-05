@@ -6,17 +6,25 @@ extends GdUnitTestSuite
 
 const APP_SCENE: String = "res://src/app/app_root.tscn"
 const SAVE: String = "user://keyboard_play_test_save.json"
+## Own settings file, so the test neither reads nor overwrites the player's language.
+const SETTINGS: String = "user://keyboard_play_test_settings.json"
 
 var _app: AppRoot
 var _old_scale_size: Vector2i
+var _old_locale: String = ""
 
 
 func before_test() -> void:
+	_old_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	_old_scale_size = get_tree().root.content_scale_size
 	get_tree().root.content_scale_size = Vector2i(540, 960)
 	DirAccess.remove_absolute(SAVE)
+	var settings: SettingsState = SettingsStore.new(SETTINGS).load_settings(["en", "pt_BR"])
+	settings.set_language("en")  # the app applies the saved language at start-up
 	_app = (load(APP_SCENE) as PackedScene).instantiate()
 	_app.save_path = SAVE
+	_app.settings_path = SETTINGS
 	_app.unlock_all_for_testing = false
 	auto_free(_app)
 	add_child(_app)
@@ -24,6 +32,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	TranslationServer.set_locale(_old_locale)
+	DirAccess.remove_absolute(SETTINGS)
 	get_tree().root.content_scale_size = _old_scale_size
 	DirAccess.remove_absolute(SAVE)
 

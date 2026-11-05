@@ -13,9 +13,12 @@ const EMULATE_TOUCH: String = "input_devices/pointing/emulate_touch_from_mouse"
 
 var _old_emulate: Variant
 var _old_scale_size: Vector2i
+var _old_locale: String = ""
 
 
 func before_test() -> void:
+	_old_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	_old_emulate = ProjectSettings.get_setting(EMULATE_TOUCH)
 	ProjectSettings.set_setting(EMULATE_TOUCH, true)
 	_old_scale_size = get_tree().root.content_scale_size
@@ -23,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	TranslationServer.set_locale(_old_locale)
 	ProjectSettings.set_setting(EMULATE_TOUCH, _old_emulate)
 	get_tree().root.content_scale_size = _old_scale_size
 

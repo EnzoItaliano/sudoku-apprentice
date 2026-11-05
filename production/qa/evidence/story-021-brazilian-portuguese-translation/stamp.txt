@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: src/translations/pt_BR.po f1347b26b152564938fdd09b35df5df95eb2081e
+Reviewed-Content-Hash: src/translations/en.pot 87d3ab6d75c9e409e578539a9cddd5165d6fd000
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd adaf2cc441ed2a4735b90377de55b4398c24d9b9
+Reviewed-Content-Hash: docs/glossary-pt_BR.md f713b9d47f144ca2a74e9c03b6592acc182b54bd

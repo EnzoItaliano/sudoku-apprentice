@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const ROOT_SCENE: String = "res://src/app/app_root.tscn"
 const SAVE: String = "user://app_root_test_save.json"
 
+var _old_locale: String = ""
+
 
 func _make_root(techniques: String, rewards: String, path_scene: String) -> AppRoot:
 	var root: AppRoot = (load(ROOT_SCENE) as PackedScene).instantiate()
@@ -26,7 +28,13 @@ func _has_label(root: Node) -> bool:
 	return false
 
 
+func before_test() -> void:
+	_old_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
 func after_test() -> void:
+	TranslationServer.set_locale(_old_locale)
 	DirAccess.remove_absolute(SAVE)
 
 

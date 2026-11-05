@@ -1,0 +1,132 @@
+locale=pt_BR viewport=(540.0, 960.0)
+path title width=271 of 540
+naked_single card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+naked_single card1 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+naked_single pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_single prompt lines=2 clipped=false offscreen=false overlapBoard=false h=120
+naked_single wrong_cell lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_single wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_single wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+naked_single success lines=2 clipped=false offscreen=false overlapBoard=false h=120
+naked_single practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_single practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_single practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_single practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_single hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+hidden_single card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+hidden_single card1 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single prompt lines=2 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single wrong_cell lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single wrong_digit lines=4 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_single practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+hidden_single practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+hidden_single practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+hidden_single practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+hidden_single hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+naked_pair card0 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair card1 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair prompt lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair wrong_generic lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_pair practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_pair practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_pair practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_pair practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_pair hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+hidden_pair card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+hidden_pair card1 lines=6 clipped=false offscreen=false overlapBoard=false h=177
+hidden_pair pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair prompt lines=4 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair wrong_cell lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+hidden_pair practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+hidden_pair practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+hidden_pair practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+hidden_pair practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+hidden_pair hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+pointing_pair card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+pointing_pair card1 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+pointing_pair pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair prompt lines=4 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+pointing_pair practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+pointing_pair practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+pointing_pair practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+pointing_pair practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+pointing_pair hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+naked_triple card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+naked_triple card1 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple pattern lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple prompt lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple wrong_cell lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+naked_triple practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_triple practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_triple practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+naked_triple practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+naked_triple hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+x_wing card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+x_wing card1 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+x_wing pattern lines=4 clipped=false offscreen=false overlapBoard=false h=120
+x_wing prompt lines=4 clipped=false offscreen=false overlapBoard=false h=120
+x_wing wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+x_wing wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+x_wing wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+x_wing success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+x_wing practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+x_wing practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+x_wing practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+x_wing practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+x_wing hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+xy_wing card0 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing card1 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing pattern lines=4 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing prompt lines=3 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+xy_wing practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+xy_wing practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+xy_wing practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+xy_wing practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+xy_wing hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+swordfish card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+swordfish card1 lines=4 clipped=false offscreen=false overlapBoard=false h=120
+swordfish pattern lines=4 clipped=false offscreen=false overlapBoard=false h=120
+swordfish prompt lines=4 clipped=false offscreen=false overlapBoard=false h=120
+swordfish wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+swordfish wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+swordfish wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+swordfish success lines=3 clipped=false offscreen=false overlapBoard=false h=120
+swordfish practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+swordfish practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+swordfish practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+swordfish practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+swordfish hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2
+simple_chains card0 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+simple_chains card1 lines=5 clipped=false offscreen=false overlapBoard=false h=147
+simple_chains pattern lines=4 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains prompt lines=3 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains wrong_cell lines=4 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains wrong_digit lines=3 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains wrong_generic lines=2 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains success lines=4 clipped=false offscreen=false overlapBoard=false h=120
+simple_chains practice-start lines=2 clipped=false offscreen=false overlapBoard=false h=57
+simple_chains practice-hint lines=1 clipped=false offscreen=false overlapBoard=false h=52
+simple_chains practice-wrong lines=1 clipped=false offscreen=false overlapBoard=false h=52
+simple_chains practice-out lines=2 clipped=false offscreen=false overlapBoard=false h=57
+simple_chains hearts rect=[P: (12.0, 81.0), S: (146.0, 26.0)] progress=Quebra-cabeça 1 de 2

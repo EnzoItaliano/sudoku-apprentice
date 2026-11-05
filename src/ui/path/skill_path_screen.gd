@@ -285,7 +285,7 @@ func _open_flow(id: String) -> void:
 	var lesson: LessonScreen = _child as LessonScreen
 	lesson.lesson_completed.connect(_on_lesson_completed)
 	if not lesson.start_lesson(id):
-		_fail_flow("The lesson could not be started.")
+		_fail_flow(tr("The lesson could not be started."))
 
 
 func _show_child(scene_path: String) -> void:
@@ -304,7 +304,7 @@ func _on_lesson_completed(id: String) -> void:
 	var practice: PracticeScreen = _child as PracticeScreen
 	practice.practice_completed.connect(_on_practice_completed)
 	if not practice.start_practice(id):
-		_fail_flow("The practice could not be started.")
+		_fail_flow(tr("The practice could not be started."))
 
 
 func _on_practice_completed(id: String) -> void:
@@ -314,10 +314,10 @@ func _on_practice_completed(id: String) -> void:
 	_close_flow()
 
 
-## Returns to the path and says why the lesson or practice did not open.
+## Returns to the path and shows [param text] (already translated) as the reason the lesson or practice did not open.
 func _fail_flow(text: String) -> void:
 	_close_flow()
-	_message.text = tr(text)
+	_message.text = text
 
 
 ## Frees the lesson/practice and returns to the path; progress is left as it is.

@@ -1,12 +1,12 @@
 # Story 021: Brazilian Portuguese translation
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-11-05
 
 ## Context
 
@@ -53,12 +53,11 @@
 
 ## Files
 
-- `src/translations/pt_BR.po` (new), `src/translations/en.pot` (template, new)
+- `src/translations/pt_BR.po` (rewritten), `src/translations/en.pot` (new)
 - `docs/glossary-pt_BR.md` (new)
 - `tests/unit/localization/translation_coverage_test.gd` (new)
-- `src/ui/**` and `src/features/**` where a string bypasses `tr()`
-
----
+- `src/ui/path/skill_path_screen.gd` (modified: _fail_flow now takes a tr() literal)
+- `tests/integration/app/app_root_test.gd`, `tests/integration/app/keyboard_play_test.gd`, `tests/integration/path/skill_path_screen_test.gd`, `tests/integration/path/skill_path_touch_test.gd` (modified: pin the locale to en)
 
 ## QA Test Cases
 
@@ -81,3 +80,11 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-019-language-foundation-and-settings-store.md`, `production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-024-daily-challenge.md`, `production/epics/sudoku-apprentice/story-025-puzzle-packs.md`, `production/epics/sudoku-apprentice/story-026-solver-engine-with-step-explanations.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 8/8 passing. Accent rendering is verified on desktop only; Web and Android were not checked.
+**Deviations**: four existing integration suites were edited to pin the locale to English (outside the story's file list); `en.pot` is not registered in `project.godot`; the editor re-saved `project.godot` (dropped the default `locale/fallback="en"`, moved `ui_accept`); `.godot/global_script_class_cache.cfg` changed from imports.
+**Open points (user-reviewed text)**: four lesson strings still say "nu" (lines 201, 204, 225 and 228 of `pt_BR.po`: "Únicos nus", "Um trio nu") while the technique names became "Óbvio"; "Pointing Pair" is "Par Apontador" as a lesson title but "Bloqueio de linha/coluna" as the technique name.
+**Test Evidence**: `tests/unit/localization/translation_coverage_test.gd` (4 tests); full suite 252 cases, 0 failures; screenshots in `production/qa/evidence/story-021-brazilian-portuguese-translation/`
+**Reviewed by**: self, no independent review (the Portuguese was reviewed and corrected by the user)
