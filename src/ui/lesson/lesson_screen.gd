@@ -267,6 +267,10 @@ func _show_text(text: String, color: Color) -> void:
 func _set_button(label: String, enabled: bool) -> void:
 	_button.text = tr(label)
 	_button.disabled = not enabled
+	# A disabled button must not keep (or take) a focus ring.
+	_button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	if not enabled and _button.has_focus():
+		_button.release_focus()
 
 
 func _apply_style() -> void:

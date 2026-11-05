@@ -9,7 +9,9 @@ extends RefCounted
 ## dictionary; absent means 0). Replays and rejected marks award nothing.
 ## Streak: an accepted lesson mark on a new day D extends the streak when the last
 ## played day was D-1, otherwise restarts it at 1; the same day changes nothing, and
-## a clock that moves backwards changes nothing.
+## a clock that moves backwards changes nothing. Replay rule (decided in story 013):
+## a replayed lesson on a new day still counts toward the streak (the player did
+## practise that day) but earns no XP.
 ##
 ## Unlock rule: technique i is available when i is 0 or technique i-1 is completed
 ## (lesson AND practice done). The ordered ids are injected, normally read from

@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: src/app/app_root.gd 2a425eb8daa7c7781960dee73e2cd2f4317e833a
+Reviewed-Content-Hash: src/features/progress/progress_state.gd 2c71c715fdca4f0710b17a84c608b6de1294f893
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 5e67ce8e66d8987776fe30cdd0682f0c3b21a63c
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd ced073cd5a1565d0c3545cc25960c61735806ef0

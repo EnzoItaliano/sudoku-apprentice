@@ -169,12 +169,41 @@ func entry(cell: int) -> int:
 ## The next step the detector finds on the current puzzle plus the player's
 ## correct entries, limited to this technique's ladder level. Same shape as
 ## [method TechniqueDetector.next_step]. Costs nothing.
-func hint() -> Dictionary:
+##
+## Technique rule (story 014): the hint names the EASIEST technique that applies
+## now, not the puzzle's hardest one, so every hint is a step that makes progress.
+##
+## [param notes] is the player's pencil notes (81 masks, bit d-1 = digit d noted;
+## 0 = no notes in that cell). An elimination step is skipped once the player has
+## already removed every candidate it targets from their notes, so the hint moves
+## on to the next step instead of repeating. Only eliminations the detector itself
+## found are ever skipped: a wrong note changes nothing about what is true. With no
+## notes (the default) the result is the plain detector step.
+func hint(notes: PackedInt32Array = PackedInt32Array()) -> Dictionary:
 	var board: BoardState = BoardState.from_string(current_puzzle()["givens"])
 	for cell: int in BoardState.CELLS:
 		if _entries[cell] != 0:
 			board.place(cell, _entries[cell])
-	return _detector.next_step(board, _level)
+	var use_notes: bool = notes.size() == BoardState.CELLS
+	# Each pass either returns or removes at least one candidate, so it is bounded.
+	for _pass: int in BoardState.CELLS * BoardState.SIZE:
+		var step: Dictionary = _detector.next_step(board, _level)
+		if step["stuck"] or not use_notes or not (step["placements"] as Array).is_empty():
+			return step
+		var pending: Array[Dictionary] = []
+		for e: Dictionary in step["eliminations"]:
+			var mask: int = notes[int(e["cell"])]
+			if mask == 0 or (mask & (1 << (int(e["digit"]) - 1))) != 0:
+				pending.append(e)
+		if not pending.is_empty():
+			step["eliminations"] = pending
+			return step
+		var changed: bool = false
+		for e: Dictionary in step["eliminations"]:
+			changed = board.eliminate(int(e["cell"]), int(e["digit"])) or changed
+		if not changed:
+			return step
+	return {"stuck": true}
 
 
 func _finish_puzzle() -> void:

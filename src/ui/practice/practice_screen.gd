@@ -130,6 +130,7 @@ func _show_puzzle() -> void:
 	_view.set_board(BoardState.from_string(session.current_puzzle()["givens"]))
 	_view.set_pencil_mode(false)
 	_hint_button.disabled = false
+	_hint_button.focus_mode = Control.FOCUS_ALL
 	_action_button.visible = false
 	_hint_button.grab_focus()
 	_progress.text = tr("Puzzle %d of %d") % [session.puzzle_index + 1, session.puzzle_count()]
@@ -170,7 +171,7 @@ func _clear_hint() -> void:
 func _on_hint_pressed() -> void:
 	if _locked:
 		return
-	var step: Dictionary = session.hint()
+	var step: Dictionary = session.hint(_view.notes)
 	if step["stuck"]:
 		_show_text(tr("No hint is available for this position."), body_color)
 		return
@@ -198,6 +199,8 @@ func _on_puzzle_solved(_index: int) -> void:
 	_view.input_locked = true
 	_clear_hint()
 	_hint_button.disabled = true
+	_hint_button.focus_mode = Control.FOCUS_NONE
+	_hint_button.release_focus()
 	_action_button.visible = true
 	_action_button.grab_focus()
 	if session.is_complete:

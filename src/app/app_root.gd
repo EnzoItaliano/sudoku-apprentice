@@ -31,7 +31,7 @@ var _testing_unlock: bool = false
 func _ready() -> void:
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
-		push_error("Technique list could not be loaded: %s" % techniques_path)
+		_show_error(tr("The lesson list could not be loaded."), "Technique list could not be loaded: %s" % techniques_path)
 		return
 	var ids: Array[String] = []
 	for entry: Dictionary in detector.techniques:
@@ -42,7 +42,12 @@ func _ready() -> void:
 	if _testing_unlock:
 		progress.unlock_all = true
 		push_warning("Testing mode: every technique is unlocked and nothing is saved.")
-	path_screen = (load(path_scene_path) as PackedScene).instantiate()
+	var path_scene: PackedScene = load(path_scene_path) as PackedScene
+	var screen: SkillPathScreen = path_scene.instantiate() as SkillPathScreen if path_scene != null else null
+	if screen == null:
+		_show_error(tr("The skill path could not be loaded."), "Path scene could not be loaded: %s" % path_scene_path)
+		return
+	path_screen = screen
 	path_screen.setup(progress)
 	path_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(path_screen)
@@ -60,9 +65,25 @@ func _save() -> void:
 		store.save(progress)
 
 
+# Logs the problem and shows the player a message instead of a blank screen.
+func _show_error(message: String, log_text: String) -> void:
+	push_error(log_text)
+	var label := Label.new()
+	label.text = message
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(label)
+
+
 # Rewards file: whole numbers >= 0, else that key is ignored (0 XP) with a warning.
 func _load_rewards() -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(rewards_path))
+	var parsed: Variant = null
+	if FileAccess.file_exists(rewards_path):
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(rewards_path)) == OK:
+			parsed = json.data
 	var rewards: Dictionary = {}
 	if not (parsed is Dictionary):
 		push_warning("Rewards file missing or invalid: %s" % rewards_path)
