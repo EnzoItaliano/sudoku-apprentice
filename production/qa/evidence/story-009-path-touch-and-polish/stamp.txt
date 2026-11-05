@@ -1,0 +1,1 @@
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 5b185b2dd4e8386d53e5f6ee4a5a536721ebcf86

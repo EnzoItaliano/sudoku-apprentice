@@ -28,6 +28,8 @@ func _ready() -> void:
 			p.mark_lesson_completed(_ids[i])
 			p.mark_practice_completed(_ids[i])
 		_screen.setup(p)
+	if state == "unlocked":
+		_screen.setup(ProgressState.new(_ids, {"xp_per_lesson": 10, "xp_per_practice": 20}))
 	add_child(_screen)
 	await _settle()
 	print("viewport ", get_viewport().get_visible_rect().size)
@@ -35,6 +37,9 @@ func _ready() -> void:
 	match state:
 		"locked":
 			await _click_until(_screen.node_button(_ids[1]), func() -> bool: return _msg() != "")
+		"failed":
+			_screen._names["bogus"] = "Bogus"
+			_screen._open_flow("bogus")
 		"lesson":
 			await _open_first()
 		"unlocked":

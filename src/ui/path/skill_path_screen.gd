@@ -44,12 +44,18 @@ extends Control
 @export var message_color: Color = Color("#D93636")
 ## Background of the lesson/practice header bar.
 @export var header_color: Color = Color("#FFFFFF")
+## Outline of a button while it has keyboard focus.
+@export var focus_color: Color = Color("#2B3A67")
 ## Back button fill.
 @export var back_button_color: Color = Color("#1CB0F6")
 ## Title font size.
 @export var title_font_size: int = 28
 ## Message font size.
 @export var message_font_size: int = 18
+## XP and streak line font size.
+@export var stats_font_size: int = 22
+## Height of the XP and streak line, in pixels.
+@export var stats_min_height: float = 36.0
 ## Node name font size.
 @export var node_font_size: int = 20
 ## Back button font size.
@@ -60,7 +66,9 @@ extends Control
 @export var node_width: float = 420.0
 ## Vertical gap between nodes, in pixels.
 @export var node_gap: int = 16
-## Horizontal zigzag offset of every other node, in pixels.
+## Horizontal zigzag: nodes alternate this many pixels left and right of centre
+## (so neighbours differ by twice this). 0 = a straight column. The node width plus
+## twice this must fit the screen width.
 @export var zigzag_offset: int = 24
 ## Corner radius of nodes and buttons, in pixels.
 @export var corner_radius: int = 18
@@ -69,7 +77,17 @@ extends Control
 ## Width of the Back button, in pixels.
 @export var back_button_width: float = 110.0
 ## Height of the message line so the list does not jump, in pixels.
-@export var message_min_height: float = 52.0
+@export var message_min_height: float = 40.0
+## Height of the title label, in pixels.
+@export var title_height: float = 48.0
+## Gap between the Back button and the technique name in the flow header, in pixels.
+@export var header_gap: int = 14
+
+@export_group("Touch")
+## Pixels a touch or mouse drag must move before the list scrolls instead of tapping.
+@export var scroll_deadzone: int = 12
+## A press that scrolled the list by more than this many pixels is a scroll, not a tap.
+@export var tap_scroll_tolerance: int = 4
 
 ## The progress being displayed. Null before ready unless set via [method setup].
 var progress: ProgressState
@@ -78,10 +96,18 @@ var _ids: Array[String] = []
 var _names: Dictionary = {}
 var _buttons: Dictionary = {}
 var _child: Node
+var _last_id: String = ""
+var _press_scroll: int = 0
+## Which flow step is live: ignores completions that arrive twice or after Back.
+var _stage: Stage = Stage.NONE
+
+enum Stage { NONE, LESSON, PRACTICE }
 
 @onready var _page: VBoxContainer = %Page
 @onready var _title: Label = %Title
+@onready var _stats: Label = %Stats
 @onready var _message: Label = %Message
+@onready var _scroll: ScrollContainer = %Scroll
 @onready var _margin: MarginContainer = %Margin
 @onready var _nodes: VBoxContainer = %Nodes
 @onready var _flow: VBoxContainer = %Flow
@@ -94,6 +120,8 @@ var _child: Node
 ## Supplies the progress to display (for tests and the save story). Call before
 ## the screen enters the tree, or any time to swap it and refresh.
 func setup(new_progress: ProgressState) -> void:
+	if progress != null and progress.progress_changed.is_connected(_refresh):
+		progress.progress_changed.disconnect(_refresh)
 	progress = new_progress
 	if is_node_ready():
 		_connect_progress()
@@ -106,6 +134,7 @@ func node_button(technique_id: String) -> Button:
 
 
 func _ready() -> void:
+	_back_button.pressed.connect(_close_flow)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -119,7 +148,25 @@ func _ready() -> void:
 	_build_nodes()
 	_connect_progress()
 	_refresh()
-	_back_button.pressed.connect(_close_flow)
+	_focus_path()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _flow.visible and event.is_action_pressed(&"back"):
+		_close_flow()
+		get_viewport().set_input_as_handled()
+
+
+## Gives keyboard focus to the node last opened, else the first available one.
+func _focus_path() -> void:
+	var target: String = _last_id
+	if target.is_empty():
+		for id: String in _ids:
+			if progress.status(id) == ProgressState.Status.AVAILABLE:
+				target = id
+				break
+	if _buttons.has(target):
+		(_buttons[target] as Button).grab_focus()
 
 
 func _connect_progress() -> void:
@@ -133,30 +180,34 @@ func _build_nodes() -> void:
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		var button := Button.new()
-		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(node_width, maxf(node_height, BoardView.MIN_TAP_SIZE))
 		button.add_theme_font_size_override(&"font_size", node_font_size)
 		button.clip_text = true
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
+		button.button_down.connect(_on_node_down)
 		button.pressed.connect(_on_node_pressed.bind(id))
-		row.add_child(button)
-		# Zigzag: shift every other node sideways with an invisible spacer.
+		var focus := _flat_box(focus_color, corner_radius)
+		focus.draw_center = false
+		focus.set_border_width_all(4)
+		focus.border_color = focus_color
+		button.add_theme_stylebox_override(&"focus", focus)
+		# Zigzag: an empty spacer of twice the offset on one side moves the centred
+		# node by the offset to the other side.
 		var spacer := Control.new()
 		spacer.custom_minimum_size.x = zigzag_offset * 2
 		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if i % 2 == 0:
-			row.add_child(spacer)
+		row.add_child(button)
+		row.add_child(spacer)
+		if i % 2 == 1:
 			row.move_child(spacer, 0)
-			spacer.custom_minimum_size.x = 0
-		else:
-			row.add_child(spacer)
-			spacer.custom_minimum_size.x = 0
-			button.custom_minimum_size.x = node_width - zigzag_offset
 		_nodes.add_child(row)
 		_buttons[id] = button
 		i += 1
 
 
 func _refresh() -> void:
+	# Streak comes from current_streak() so a missed day reads 0 (the progress clock).
+	_stats.text = tr("XP: %d   Streak: %d") % [progress.xp, progress.current_streak()]
 	var i: int = 1
 	for id: String in _ids:
 		var button: Button = _buttons[id]
@@ -186,7 +237,13 @@ func _refresh() -> void:
 		i += 1
 
 
+func _on_node_down() -> void:
+	_press_scroll = _scroll.scroll_vertical
+
+
 func _on_node_pressed(id: String) -> void:
+	if absi(_scroll.scroll_vertical - _press_scroll) > tap_scroll_tolerance:
+		return
 	if progress.status(id) == ProgressState.Status.LOCKED:
 		var index: int = _ids.find(id)
 		_message.text = tr("Locked. Finish \"%s\" first.") % tr(_names[_ids[maxi(index - 1, 0)]])
@@ -196,13 +253,16 @@ func _on_node_pressed(id: String) -> void:
 
 
 func _open_flow(id: String) -> void:
+	_last_id = id
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr(_names[id])
 	_show_child(lesson_scene_path)
+	_stage = Stage.LESSON
 	var lesson: LessonScreen = _child as LessonScreen
 	lesson.lesson_completed.connect(_on_lesson_completed)
-	lesson.start_lesson(id)
+	if not lesson.start_lesson(id):
+		_fail_flow("The lesson could not be started.")
 
 
 func _show_child(scene_path: String) -> void:
@@ -213,26 +273,40 @@ func _show_child(scene_path: String) -> void:
 
 
 func _on_lesson_completed(id: String) -> void:
+	if _stage != Stage.LESSON:
+		return
+	_stage = Stage.PRACTICE
 	progress.mark_lesson_completed(id)
 	_show_child(practice_scene_path)
 	var practice: PracticeScreen = _child as PracticeScreen
 	practice.practice_completed.connect(_on_practice_completed)
-	practice.start_practice(id)
+	if not practice.start_practice(id):
+		_fail_flow("The practice could not be started.")
 
 
 func _on_practice_completed(id: String) -> void:
+	if _stage != Stage.PRACTICE:
+		return
 	progress.mark_practice_completed(id)
 	_close_flow()
 
 
+## Returns to the path and says why the lesson or practice did not open.
+func _fail_flow(text: String) -> void:
+	_close_flow()
+	_message.text = tr(text)
+
+
 ## Frees the lesson/practice and returns to the path; progress is left as it is.
 func _close_flow() -> void:
+	_stage = Stage.NONE
 	if _child != null:
 		_child.queue_free()
 		_child = null
 	_flow.visible = false
 	_page.visible = true
 	_refresh()
+	_focus_path()
 
 
 func _apply_style() -> void:
@@ -240,24 +314,33 @@ func _apply_style() -> void:
 	_title.text = tr("Sudoku Apprentice")
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
 	_title.add_theme_color_override(&"font_color", body_color)
-	_title.custom_minimum_size.y = 64
+	_title.custom_minimum_size.y = title_height
+	_stats.add_theme_font_size_override(&"font_size", stats_font_size)
+	_stats.add_theme_color_override(&"font_color", body_color)
+	_stats.custom_minimum_size.y = stats_min_height
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
 	_message.add_theme_color_override(&"font_color", message_color)
 	_message.custom_minimum_size.y = message_min_height
-	for side: StringName in [&"margin_top", &"margin_bottom"]:
-		_margin.add_theme_constant_override(side, node_gap)
+	_scroll.scroll_deadzone = scroll_deadzone
+	_scroll.follow_focus = true
+	_margin.add_theme_constant_override(&"margin_bottom", node_gap)
 	_nodes.add_theme_constant_override(&"separation", node_gap)
 	var header := _flat_box(header_color, 0)
 	_header.add_theme_stylebox_override(&"panel", header)
 	_back_button.text = tr("Back")
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", back_font_size)
+	var back_focus := _flat_box(focus_color, corner_radius)
+	back_focus.draw_center = false
+	back_focus.set_border_width_all(4)
+	back_focus.border_color = focus_color
+	_back_button.add_theme_stylebox_override(&"focus", back_focus)
 	var back := _flat_box(back_button_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		_back_button.add_theme_color_override(color_name, Color("#FFFFFF"))
-	%HeaderRow.add_theme_constant_override(&"separation", 14)
+	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
 	_flow_title.add_theme_color_override(&"font_color", body_color)
 
