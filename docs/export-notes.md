@@ -131,5 +131,37 @@ Firefox only: no Chrome, Safari or phone browser was tried.
 - Web local day number: indirect only. A first lesson gave Streak 1, so the day number was
   accepted as valid; its exact value was not read. This machine's time zone is UTC (WET), so a
   zone far from UTC was not tried.
-- Android export: not tried (no JDK / Android SDK installed); see story 018.
-- Portrait lock on device: not tried (needs an Android build).
+- Android export (story 018, 2026-11-05): `godot --headless --path . --export-debug "Android" build/android/sudoku-apprentice.apk`
+  exits 0; the APK (28 MB, arm64-v8a) is aligned and signed (apksigner: v2 and v3 verify). Its manifest
+  has package `io.github.enzoitaliano.sudokuapprentice`, portrait orientation (`screenOrientation=1`),
+  targetSdk 36 and no permissions. It holds all 23 data files. The export prints
+  "ERROR: No project icon specified" and still finishes: the app has no launcher icon of its own.
+- Tried on an **emulator only** (Android 35, x86_64, Google APIs, run with the host GPU), never on a real
+  phone. A separate emulator build also needed `architectures/x86_64` on (the shipping preset stays
+  arm64 only). Results in `production/qa/evidence/story-018-android-export-and-lifecycle-check/`:
+  - Starts in portrait on the path screen with all ten techniques; data loaded (`01`).
+  - A keyboard-driven lesson gives XP 10 / Streak 1 and writes `files/progress.json` on the device (`02`-`04`).
+  - The saved local day is 20762, which is 2026-11-05 (emulator time zone UTC; other zones not tried).
+  - After `am force-stop` and a relaunch (new process) the path still shows XP 10 / Streak 1 (`05`).
+  - Pause: pressing HOME rewrote the save (file time 15:09:33 -> 15:10:43), so the pause or focus-out
+    handler runs and saves. Resuming did not save.
+  - Back button: closed the app (process gone) without a save. Nothing was lost in that test because
+    the state had not changed since the last save, and every change already saves.
+  - Focus-out alone (without a pause) could not be produced on the emulator; the notification shade and the
+    overview screen both paused the app instead. Close-request was not observed separately.
+- Portrait lock: the manifest sets it and the running app was portrait (`requestedOrientation=PORTRAIT`).
+  Rotating a real device was not tried.
+
+### Export settings found while doing this (local `export_presets.cfg`, which is gitignored)
+
+- **Exclude filter on both presets**: `addons/*, tests/*, prototypes/*, reports/*, build/*, docs/*,
+  production/*, design/*`. Without it the Android APK shipped the gdUnit4 addon (496 files), `tests`,
+  `prototypes`, `reports` and even the previous `build` output. The Web pack was shrunk the same way
+  (about 2 MB to 133 KB) and still starts (`06-web-start-after-exclude-filter.png`).
+- **Mobile renderer**: `project.godot` now sets `renderer/rendering_method.mobile="gl_compatibility"`.
+  Before, Android used the Vulkan mobile renderer (the project only set the desktop one), which showed a
+  black screen on the emulator.
+- **ETC2/ASTC import** must be on for Android (`textures/vram_compression/import_etc2_astc=true`).
+- **Emulator GPU**: with the software renderer (SwiftShader) the canvas shader fails to link
+  ("active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)") and the screen stays grey. The host GPU
+  (`-gpu host`) works. Real phones were not tried, so this is not known to affect them.

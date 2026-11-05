@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: project.godot c1631fd846447f45379a0b113a8c8630bfaba61a
+Reviewed-Content-Hash: docs/export-notes.md 5eb49794764addeff42484a8d6d96ec9ac8b0296
