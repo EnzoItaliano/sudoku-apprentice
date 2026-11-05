@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: project.godot 6f84c88780340ece52303bfec1d2325c8416a7ce
+Reviewed-Content-Hash: src/ui/board/board_view.gd e5f946604e34671dfc8167b5f89945fda2fc58b9

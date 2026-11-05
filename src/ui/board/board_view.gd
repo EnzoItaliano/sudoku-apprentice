@@ -48,6 +48,8 @@ const CELL_GAP: int = 1
 @export var pad_color: Color = Color("#58CC02")
 ## Digit pad button colour while pressed.
 @export var pad_pressed_color: Color = Color("#46A302")
+## Ring around the digit a gamepad will place.
+@export var pad_cursor_color: Color = Color("#2B3A67")
 ## Digit pad digit colour.
 @export var pad_text_color: Color = Color("#FFFFFF")
 ## Pencil toggle colour when notes mode is off.
@@ -69,11 +71,16 @@ var notes: PackedInt32Array = PackedInt32Array()
 var selected_cell: int = -1
 ## True while digit taps toggle notes instead of placing digits.
 var pencil_mode: bool = false
+## The digit a gamepad places with its place button (1-9). Choose it with the
+## shoulder buttons; the pad shows a ring on it once a gamepad has been used.
+var pad_digit: int = 1
 ## While true, digit-pad taps change nothing (a finished puzzle stays as it is).
 ## Cell selection still works. [method set_board] does not reset it.
 var input_locked: bool = false
 
 var _board: BoardState
+var _pad_buttons: Array[Button] = []
+var _pad_cursor_shown: bool = false
 var _cells: Array[CellView] = []
 var _cell_highlight: PackedByteArray = PackedByteArray()
 var _candidate_highlight: PackedInt32Array = PackedInt32Array()
@@ -87,21 +94,28 @@ var _candidate_highlight: PackedInt32Array = PackedInt32Array()
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not (event is InputEventKey):
+	var is_pad: bool = event is InputEventJoypadButton or event is InputEventJoypadMotion
+	if not is_visible_in_tree() or not (event is InputEventKey or is_pad):
 		return
 	var handled: bool = true
-	if event.is_action_pressed(&"board_left", true):
+	if _started(event, &"board_left"):
 		_move_selection(0, -1)
-	elif event.is_action_pressed(&"board_right", true):
+	elif _started(event, &"board_right"):
 		_move_selection(0, 1)
-	elif event.is_action_pressed(&"board_up", true):
+	elif _started(event, &"board_up"):
 		_move_selection(-1, 0)
-	elif event.is_action_pressed(&"board_down", true):
+	elif _started(event, &"board_down"):
 		_move_selection(1, 0)
-	elif event.is_action_pressed(&"board_clear"):
+	elif _started(event, &"board_clear"):
 		clear_selected_entry()
-	elif event.is_action_pressed(&"board_pencil"):
+	elif _started(event, &"board_pencil"):
 		set_pencil_mode(not pencil_mode)
+	elif _started(event, &"board_digit_prev"):
+		_step_pad_digit(-1)
+	elif _started(event, &"board_digit_next"):
+		_step_pad_digit(1)
+	elif _started(event, &"board_place"):
+		enter_digit(pad_digit)
 	else:
 		handled = false
 		for digit: int in range(1, 10):
@@ -110,7 +124,17 @@ func _input(event: InputEvent) -> void:
 				handled = true
 				break
 	if handled:
+		if is_pad:
+			_show_pad_cursor()
 		get_viewport().set_input_as_handled()
+
+
+# True when [param event] starts [param action]. Keys and buttons repeat while held;
+# a stick fires once per push (not on every motion event), so it steps one cell.
+func _started(event: InputEvent, action: StringName) -> bool:
+	if event is InputEventJoypadMotion:
+		return event.is_action(action) and Input.is_action_just_pressed(action)
+	return event.is_action_pressed(action, true)
 
 
 func _ready() -> void:
@@ -301,6 +325,7 @@ func _build_pad() -> void:
 		_style_button(button, pad_color, pad_pressed_color, pad_text_color)
 		button.pressed.connect(enter_digit.bind(digit))
 		_digit_pad.add_child(button)
+		_pad_buttons.append(button)
 
 	_pencil_toggle.text = tr("Pencil")
 	_pencil_toggle.custom_minimum_size = Vector2(180.0, maxf(pad_button_height, MIN_TAP_SIZE))
@@ -308,6 +333,26 @@ func _build_pad() -> void:
 	_pencil_toggle.add_theme_font_size_override(&"font_size", 24)
 	_style_button(_pencil_toggle, pencil_off_color, pencil_on_color, pencil_text_color)
 	_pencil_toggle.toggled.connect(set_pencil_mode)
+
+
+# Moves the gamepad digit by [param step] (wraps 1..9) and shows the pad ring.
+func _step_pad_digit(step: int) -> void:
+	pad_digit = (pad_digit - 1 + step + 9) % 9 + 1
+	_show_pad_cursor()
+
+
+# Rings the gamepad digit on the pad. Hidden until a gamepad is used, so touch
+# and keyboard players see no change.
+func _show_pad_cursor() -> void:
+	_pad_cursor_shown = true
+	for i: int in _pad_buttons.size():
+		var button: Button = _pad_buttons[i]
+		var ring := _flat_box(pad_color, 14)
+		if i == pad_digit - 1:
+			ring.set_border_width_all(5)
+			ring.border_color = pad_cursor_color
+		button.add_theme_stylebox_override(&"normal", ring)
+		button.add_theme_stylebox_override(&"hover", ring)
 
 
 ## Same look for normal and hover (nothing depends on hover); [param pressed_color]
