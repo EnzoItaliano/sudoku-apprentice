@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 2ee8fba235b075d0e8b0af0d1eb82a4fca1ea651
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn 636a3e44e59fee1bd103dc2eae5175d86eae4736
