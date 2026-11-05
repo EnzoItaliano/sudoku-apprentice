@@ -20,13 +20,17 @@
 5. Practice mode: drill puzzles with technique-naming hints and hearts
 6. Skill path of about 10 techniques, basic to advanced, with unlocks
 7. Local progress save: XP, streak, completed lessons
+8. Settings page to choose the language (English, Brazilian Portuguese); the choice is remembered
+9. Daily challenge: one puzzle per day at the player's current level; solving it gives XP and counts toward the streak
+10. Puzzle packs: themed sets of puzzles, playable any time and unlocked by progress
+11. Offline solver: enter a puzzle (typed, pasted, or from a picture if feasible offline) and see the solution step by step, with an explanation for each step
 
 ## Out of scope — not building this
 - Accounts, cloud sync, multiplayer, leaderboards
 - Ads and monetization
-- Daily challenges and puzzle packs
 - Sudoku variants (killer, 16x16, etc.)
-- Localization
+- Languages other than English and Brazilian Portuguese (more can be added later)
+- Cloud-based picture recognition (everything stays offline)
 
 ## Build order
 1. Technique detector (the riskiest part: if it can't grade a puzzle by required technique, nothing else works)
@@ -35,6 +39,9 @@
 4. Lesson flow, then practice mode
 5. Skill path and unlocks
 6. Progress save
+7. Settings and language (English, Brazilian Portuguese)
+8. More puzzles through an offline generator, then daily challenge and puzzle packs
+9. Offline solver with step-by-step explanations; picture import as a prototype first
 
 ---
 **Who it's for / what they feel:** casual sudoku players stuck at "medium" who want to feel themselves getting smarter in 5-minute sittings.

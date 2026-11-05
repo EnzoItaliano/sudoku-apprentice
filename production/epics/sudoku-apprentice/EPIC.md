@@ -42,3 +42,13 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 016 | Test suite cleanup | Logic | Complete | N/A |
 | 017 | Prototype docs and web evidence | Config/Data | Complete | N/A |
 | 018 | Android export and app-lifecycle check | Integration | Complete | N/A |
+| 019 | Language foundation and settings store | Integration | Ready | N/A |
+| 020 | Settings page with language selector | UI | Ready | N/A |
+| 021 | Brazilian Portuguese translation | UI | Ready | N/A |
+| 022 | Puzzle generator and grader (offline tool) | Logic | Ready | N/A |
+| 023 | Expanded puzzle pool | Config/Data | Ready | N/A |
+| 024 | Daily challenge | Integration | Ready | N/A |
+| 025 | Puzzle packs | Integration | Ready | N/A |
+| 026 | Solver engine with step explanations | Logic | Ready | N/A |
+| 027 | Solver screen | UI | Ready | N/A |
+| 028 | Picture import — prototype and go/no-go | Integration | Ready | N/A |
