@@ -229,11 +229,15 @@ func test_place_solving_all_puzzles_completes_session_once() -> void:
 
 
 func test_create_puzzles_per_session_capped_at_library_size() -> void:
-	# Arrange / Act
+	# Arrange
+	var available: int = PuzzleLibrary.from_directory().puzzles_for(TECHNIQUE).size()
+
+	# Act
 	var capped: PracticeSession = _session({"hearts": 5, "puzzles_per_session": 99})
 
 	# Assert
-	assert_int(capped.puzzle_count()).is_equal(5)
+	assert_int(available).is_less(99)
+	assert_int(capped.puzzle_count()).is_equal(available)
 
 
 func test_create_unknown_technique_returns_null_and_pushes_error() -> void:

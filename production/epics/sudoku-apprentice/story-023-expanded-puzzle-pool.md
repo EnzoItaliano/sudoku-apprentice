@@ -1,12 +1,12 @@
 # Story 023: Expanded puzzle pool
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**: 2026-11-05
 
 ## Context
 
@@ -50,11 +50,10 @@
 
 ## Files
 
-- `src/data/puzzles/*.json`
+- `src/data/puzzles/*.json` (10 files, 15 generated puzzles appended to each)
 - `src/data/puzzles/README.md` (new)
 - `tests/integration/practice/puzzle_pool_test.gd` (new)
-
----
+- `tests/integration/practice/practice_session_test.gd` (library-size cap test reads the real size instead of 5)
 
 ## QA Test Cases
 
@@ -77,3 +76,11 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-022-puzzle-generator-and-grader.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-024-daily-challenge.md`, `production/epics/sudoku-apprentice/story-025-puzzle-packs.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 5/6 passing; AC-6 fails, closed with the risk accepted by the user
+**Generation run** (seed 1, `--count=15 --attempts=10000`, headless, Godot 4.7.2): 15/15 for every technique, no shortfall. Attempts: naked_single 15, hidden_single 15, naked_pair 65, hidden_pair 151, pointing_pair 253, naked_triple 3113, x_wing 2852, xy_wing 105, swordfish 6346 (24 min), simple_chains 103. Full table in `src/data/puzzles/README.md`.
+**Deviations**: AC-6 not met: the origin of the story 002 puzzles (`-001` to `-005`, 50 in total) is unrecorded, so the pool is not fully tool-generated; the README states this; risk accepted by the user, no tech debt logged. AC-2 was verified by a one-off comparison with git HEAD, not an automated test. `tests/integration/practice/practice_session_test.gd` (outside the original file list) now reads the library size instead of a hard-coded 5. Only one puzzle (`swordfish-013`) was reviewed by eye.
+**Test Evidence**: smoke report waived at qa.level minimal; `tests/integration/practice/puzzle_pool_test.gd` (4 tests, 22 cases; each check seen failing on broken data); full suite 290 cases, 0 failures, 5 skipped (the existing headless-skipped mouse and touch tests)
+**Reviewed by**: self, no independent review
