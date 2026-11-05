@@ -101,6 +101,10 @@ func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
 		_box.bg_color = highlight_color
 		_box.set_border_width_all(3)
 		_box.border_color = highlight_border_color
+		if is_selected:
+			# Keep the keyboard cursor visible on a highlighted cell.
+			_box.set_border_width_all(5)
+			_box.border_color = selected_border_color
 	elif is_selected:
 		_box.bg_color = selected_color
 		_box.set_border_width_all(3)

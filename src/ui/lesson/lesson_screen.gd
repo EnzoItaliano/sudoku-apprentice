@@ -77,6 +77,8 @@ enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 @export var error_color: Color = Color("#D93636")
 ## Colour of the "correct move" message.
 @export var success_color: Color = Color("#3C8F00")
+## Outline of the primary button while it has keyboard focus.
+@export var focus_color: Color = Color("#2B3A67")
 ## Primary button colour.
 @export var button_color: Color = Color("#58CC02")
 ## Primary button colour while disabled.
@@ -197,6 +199,9 @@ func _enter_phase(phase: _Phase) -> void:
 		_Phase.DONE:
 			_show_text(_lesson["success"], success_color)
 			_set_button(finish_label, true)
+	# Keep Enter / Space working: the primary button takes keyboard focus whenever it can be pressed.
+	if not _button.disabled:
+		_button.grab_focus()
 
 
 func _on_primary_pressed() -> void:
@@ -282,6 +287,11 @@ func _apply_style() -> void:
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_button.add_theme_stylebox_override(state, normal)
 	_button.add_theme_stylebox_override(&"disabled", disabled)
+	var focus := _flat_box(focus_color, button_radius)
+	focus.draw_center = false
+	focus.set_border_width_all(4)
+	focus.border_color = focus_color
+	_button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		_button.add_theme_color_override(color_name, button_text_color)
 	_button.add_theme_color_override(&"font_disabled_color", button_disabled_text_color)

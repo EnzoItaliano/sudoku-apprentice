@@ -1,0 +1,9 @@
+Reviewed-Content-Hash: project.godot db3598bab4346db759805fa42cf29fd0f72d1321
+Reviewed-Content-Hash: src/ui/board/board_view.gd b78b8069dd1805c0401511b360ee571327b4f1fc
+Reviewed-Content-Hash: src/ui/board/cell_view.gd 0c897cb72814471ebad7ad4bbb7a7e9234b60ff1
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 85dc88e3ff65518abc506ec31f4685b4a2e7025f
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.tscn 2b3df046eb367bc64bcb32d72cb19609be9d38b1
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd a05078792cfabc660c8b832c849df53e0ba11124
+Reviewed-Content-Hash: src/ui/practice/practice_screen.tscn 54172372af60f68128f4d8b1b9bd5aec61907fb5
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd a9bceb125f6da3d43c1625ac445627b7237c3817
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn e5bda721699434d98d27295f4bf4ae78cc10f052

@@ -51,7 +51,6 @@ horizontal_alignment = 1
 [node name="HintButton" type="Button" parent="Layout/TopPanel/Margin/Content/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
 
 [node name="Message" type="Label" parent="Layout/TopPanel/Margin/Content"]
 unique_name_in_owner = true
@@ -61,7 +60,6 @@ autowrap_mode = 3
 [node name="ActionButton" type="Button" parent="Layout/TopPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
 
 [node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
 unique_name_in_owner = true
