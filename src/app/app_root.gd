@@ -14,6 +14,8 @@ extends Control
 @export_file("*.json") var languages_path: String = "res://src/data/languages.json"
 ## Technique ladder data file.
 @export_file("*.json") var techniques_path: String = "res://src/data/techniques.json"
+## Folder with one puzzle file per technique (its ids are the pack puzzles a save may hold).
+@export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 ## XP reward amounts data file.
 @export_file("*.json") var rewards_path: String = "res://src/data/progress_rewards.json"
 ## Scene shown as the skill path.
@@ -52,8 +54,17 @@ func _ready() -> void:
 	var ids: Array[String] = []
 	for entry: Dictionary in detector.techniques:
 		ids.append(entry["id"])
+	# Known pack puzzle ids; left empty (keep every saved id) when the puzzles fail to load.
+	var library: PuzzleLibrary = PuzzleLibrary.from_directory(puzzles_dir)
+	var puzzle_ids: Array[String] = []
+	if library == null:
+		push_error("Puzzle library could not be loaded: %s" % puzzles_dir)
+	else:
+		for id: String in ids:
+			for puzzle: Dictionary in library.puzzles_for(id):
+				puzzle_ids.append(puzzle["id"])
 	store = ProgressStore.new(save_path)
-	progress = store.load_progress(ids, _load_rewards())
+	progress = store.load_progress(ids, _load_rewards(), Callable(), puzzle_ids)
 	_testing_unlock = unlock_all_for_testing or OS.get_cmdline_user_args().has("--unlock-all")
 	if _testing_unlock:
 		progress.unlock_all = true

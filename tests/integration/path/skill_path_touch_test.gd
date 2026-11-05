@@ -193,3 +193,42 @@ func test_mouse_tap_on_available_node_opens_the_flow(_do_skip := DisplayServer.g
 
 	# Assert
 	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+
+
+## Opens the Packs screen from the path (story 025) with the first technique completed,
+## so the Naked Single pack is unlocked and the Beginner pack is still locked.
+func _open_packs() -> PacksScreen:
+	var progress := ProgressState.new(_ids())
+	progress.mark_lesson_completed(_ids()[0])
+	progress.mark_practice_completed(_ids()[0])
+	var screen: SkillPathScreen = auto_free((load(SCREEN_SCENE) as PackedScene).instantiate())
+	screen.setup(progress)
+	add_child(screen)
+	await _frames()
+	await _touch_tap(screen.packs_button().get_global_rect().get_center())
+	return screen.get_node("%Content").get_child(0) as PacksScreen
+
+
+func test_touch_tap_on_unlocked_pack_opens_it(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+	# Arrange
+	var packs: PacksScreen = await _open_packs()
+	var center: Vector2 = packs.pack_button(_ids()[0]).get_global_rect().get_center()
+
+	# Act
+	await _touch_tap(center)
+
+	# Assert
+	assert_bool(packs.is_playing()).is_true()
+
+
+func test_touch_tap_on_locked_pack_shows_message(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+	# Arrange
+	var packs: PacksScreen = await _open_packs()
+	var center: Vector2 = packs.pack_button(_ids()[1]).get_global_rect().get_center()
+
+	# Act
+	await _touch_tap(center)
+
+	# Assert
+	assert_str((packs.get_node("%Message") as Label).text).is_equal("Locked. Finish \"Hidden Single\" first.")
+	assert_bool(packs.is_playing()).is_false()

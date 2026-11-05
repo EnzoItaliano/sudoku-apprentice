@@ -13,7 +13,7 @@ extends RefCounted
 ## Default save location (engine user storage).
 const DEFAULT_SAVE_PATH: String = "user://progress.json"
 ## Save format version written by [method save]. Version 2 (story 024) adds
-## daily_completed_day.
+## daily_completed_day; packs_solved (story 025) is an optional version-2 field.
 const SAVE_VERSION: int = 2
 ## Oldest version still loaded; a file with a version outside
 ## [constant OLDEST_LOADABLE_VERSION]..[constant SAVE_VERSION] is ignored (fresh progress).
@@ -73,15 +73,20 @@ func save(progress: ProgressState) -> bool:
 ## the [ProgressState] MAX_* constants and a last_played_day more than one day after today. Unknown technique ids are dropped.
 ## A version-1 file has no daily_completed_day (not done); a daily_completed_day more
 ## than one day after today (the last_played_day rule) is treated as absent.
+## An absent packs_solved means none solved, and one that is not a list of strings makes
+## the file corrupt. Puzzle ids not in [param puzzle_ids] (the known pack puzzles) are
+## dropped; an empty [param puzzle_ids] means the set is unknown, so every saved id is
+## kept (a puzzle library that failed to load must not wipe the packs progress).
 ## [param order] technique ids, [param rewards] and [param clock] go to the new state.
-func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callable = Callable()) -> ProgressState:
+func load_progress(order: Array[String], rewards: Dictionary = {}, clock: Callable = Callable(),
+		puzzle_ids: Array[String] = []) -> ProgressState:
 	var progress := ProgressState.new(order, rewards, clock)
 	if not exists():
 		return progress
 	var json := JSON.new()  # JSON.parse returns an error code instead of logging an engine error
 	var parsed: Variant = json.data if json.parse(FileAccess.get_file_as_string(_path)) == OK else null
 	var now: int = clock.call() if clock.is_valid() else ProgressState.default_clock()
-	var data: Variant = _validate(parsed, order, now)
+	var data: Variant = _validate(parsed, order, now, puzzle_ids)
 	if data == null:
 		push_warning("Progress save ignored (corrupt or unsupported): starting fresh")
 		return progress
@@ -97,7 +102,8 @@ func _temp_path() -> String:
 
 # Returns a clean dictionary for ProgressState.restore, or null when invalid.
 # [param today] is the current day number; last_played_day may be at most today + 1.
-func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
+# [param puzzle_ids] are the known pack puzzles kept in packs_solved.
+func _validate(parsed: Variant, order: Array[String], today: int, puzzle_ids: Array[String]) -> Variant:
 	if not (parsed is Dictionary):
 		return null
 	var d: Dictionary = parsed
@@ -117,14 +123,18 @@ func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 		return null
 	var daily_day: int = int(daily) if int(daily) <= mini(ProgressState.MAX_DAY, today + 1) else -1
 	var lists: Dictionary = {}
-	for key: String in ["lessons_completed", "practices_completed"]:
-		if not (d.get(key) is Array):
+	var known: Dictionary = {"lessons_completed": order, "practices_completed": order, "packs_solved": puzzle_ids}
+	for key: String in known:
+		var value: Variant = d.get(key, [] if key == "packs_solved" else null)
+		if not (value is Array):
 			return null
 		var kept: Array[String] = []
-		for item: Variant in d[key]:
+		for item: Variant in value:
 			if not (item is String):
 				return null
-			if order.has(item) and not kept.has(item):
+			var filter: Array[String] = known[key]
+			var is_known: bool = filter.has(item) or (key == "packs_solved" and filter.is_empty())
+			if is_known and not kept.has(item):
 				kept.append(item)
 		lists[key] = kept
 	return {
@@ -134,6 +144,7 @@ func _validate(parsed: Variant, order: Array[String], today: int) -> Variant:
 		"streak": int(d["streak"]),
 		"last_played_day": int(d["last_played_day"]),
 		"daily_completed_day": daily_day,
+		"packs_solved": lists["packs_solved"],
 	}
 
 

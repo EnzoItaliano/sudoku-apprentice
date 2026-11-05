@@ -52,6 +52,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 
+[node name="PacksButton" type="Button" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
 [node name="Message" type="Label" parent="Page"]
 unique_name_in_owner = true
 layout_mode = 2

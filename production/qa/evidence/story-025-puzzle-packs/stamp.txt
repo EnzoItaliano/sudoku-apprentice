@@ -1,0 +1,10 @@
+Reviewed-Content-Hash: src/data/packs.json 23ece6d9a056eaaa4a94a709c9d153a5f15dad00
+Reviewed-Content-Hash: src/features/packs/pack_library.gd eb5dd5d1030c165359bbd8606c011590f37743c9
+Reviewed-Content-Hash: src/features/progress/progress_state.gd fa2e693736f287bc5afea96fea07c7eb531a298f
+Reviewed-Content-Hash: src/features/progress/progress_store.gd 67e0caae90665b5dd11fe67ebb75af09a74570bb
+Reviewed-Content-Hash: src/ui/packs/packs_screen.gd 8a6ada34facc462c6dc18dd31384a3c4341ccfc8
+Reviewed-Content-Hash: src/ui/packs/packs_screen.tscn b4fcbc4e1cf6df3397741fa96b03c7ea4c0ac858
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 2f4f464bb8fe3d415ab465768493a3c19b4e1c7d
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.tscn a2aa6d57767ab4f2d2662ed4aa158dc45be880c9
+Reviewed-Content-Hash: src/app/app_root.gd e0a642ae07130dc3a5e7d080109168840c46f86b
+Reviewed-Content-Hash: src/translations/pt_BR.po 96b6d3747f3f6ea3ef7598ee8c556fbaefb8bdcc

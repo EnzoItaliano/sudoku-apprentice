@@ -390,3 +390,45 @@ msgstr "Quebra-cabeça resolvido. Muito bem!"
 
 msgid "Out of hearts. The same puzzle starts again."
 msgstr "Sem corações. O mesmo quebra-cabeça recomeça."
+
+msgid "Puzzle packs"
+msgstr "Pacotes de quebra-cabeças"
+
+msgid "Beginner"
+msgstr "Iniciante"
+
+msgid "Intermediate"
+msgstr "Intermediário"
+
+msgid "Expert"
+msgstr "Avançado"
+
+#, c-format
+msgid "Open: %d of %d solved"
+msgstr "Aberto: %d de %d resolvidos"
+
+#, c-format
+msgid "Locked: %d of %d solved"
+msgstr "Bloqueado: %d de %d resolvidos"
+
+#, c-format
+msgid "Complete: %d of %d solved"
+msgstr "Concluído: %d de %d resolvidos"
+
+#, c-format
+msgid "Finish \"%s\" first to unlock."
+msgstr "Conclua \"%s\" para desbloquear."
+
+#, c-format
+msgid "%s: %d of %d solved"
+msgstr "%s: %d de %d resolvidos"
+
+#, c-format
+msgid "Pack complete! You solved all %d puzzles."
+msgstr "Pacote concluído! Você resolveu todos os %d quebra-cabeças."
+
+msgid "The puzzle packs could not be loaded."
+msgstr "Não foi possível carregar os pacotes de quebra-cabeças."
+
+msgid "The puzzle could not be started."
+msgstr "Não foi possível iniciar o quebra-cabeça."

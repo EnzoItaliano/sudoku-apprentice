@@ -18,6 +18,9 @@ extends RefCounted
 ## that day. A day already done, or earlier than the last done daily or the last played
 ## day (clock moved backwards), changes nothing.
 ##
+## Puzzle packs (story 025): [method mark_pack_puzzle_solved] remembers a solved pack
+## puzzle id in [member packs_solved]. Packs award no XP and never change the streak.
+##
 ## Unlock rule: technique i is available when i is 0 or technique i-1 is completed
 ## (lesson AND practice done). The ordered ids are injected, normally read from
 ## the technique data file by the caller.
@@ -62,6 +65,8 @@ var streak: int = 0
 var last_played_day: int = -1
 ## Integer calendar day of the last rewarded daily challenge; -1 means never.
 var daily_completed_day: int = -1
+## Ids of pack puzzles the player has solved (serializable; story 025).
+var packs_solved: Array[String] = []
 ## Testing aid, never saved: when true every known technique is available (completed
 ## ones stay completed). The normal unlock rule is untouched when this is false.
 var unlock_all: bool = false
@@ -182,8 +187,24 @@ func mark_daily_completed(day: int) -> bool:
 	return true
 
 
+## True when the pack puzzle [param puzzle_id] was solved before.
+func is_pack_puzzle_solved(puzzle_id: String) -> bool:
+	return packs_solved.has(puzzle_id)
+
+
+## Records a solved pack puzzle. Returns true when [param puzzle_id] is new (and emits
+## [signal progress_changed]); a replayed puzzle returns false and changes nothing.
+## Awards no XP and leaves the streak alone.
+func mark_pack_puzzle_solved(puzzle_id: String) -> bool:
+	if packs_solved.has(puzzle_id):
+		return false
+	packs_solved.append(puzzle_id)
+	progress_changed.emit()
+	return true
+
+
 ## Plain JSON-safe snapshot: lessons_completed, practices_completed, xp, streak,
-## last_played_day, daily_completed_day.
+## last_played_day, daily_completed_day, packs_solved.
 func to_dict() -> Dictionary:
 	return {
 		"lessons_completed": lessons_completed.duplicate(),
@@ -192,6 +213,7 @@ func to_dict() -> Dictionary:
 		"streak": streak,
 		"last_played_day": last_played_day,
 		"daily_completed_day": daily_completed_day,
+		"packs_solved": packs_solved.duplicate(),
 	}
 
 
@@ -204,6 +226,7 @@ func restore(data: Dictionary) -> void:
 	streak = int(data["streak"])
 	last_played_day = int(data["last_played_day"])
 	daily_completed_day = int(data.get("daily_completed_day", -1))
+	packs_solved.assign(data.get("packs_solved", []))
 
 
 # Streak rule: a new day D extends the streak when the last played day was D-1, else

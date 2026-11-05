@@ -12,6 +12,9 @@ extends Control
 ## today", and opens the day's [DailyChallenge] puzzle in the practice screen (one
 ## puzzle). Solving it reports to the challenge, which applies the once-a-day reward.
 ##
+## Puzzle packs entry (story 025): opens the [PacksScreen] in the same flow. While a
+## pack is being played, Back returns to the pack list; from the list it returns here.
+##
 ## Example:
 ## [codeblock]
 ## var screen: SkillPathScreen = preload("res://src/ui/path/skill_path_screen.tscn").instantiate()
@@ -26,6 +29,8 @@ extends Control
 @export_file("*.tscn") var lesson_scene_path: String = "res://src/ui/lesson/lesson_screen.tscn"
 ## Scene opened for a technique's practice.
 @export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
+## Scene opened by the Puzzle packs entry.
+@export_file("*.tscn") var packs_scene_path: String = "res://src/ui/packs/packs_screen.tscn"
 ## Folder with one puzzle file per technique (the daily challenge picks from it).
 @export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 
@@ -56,6 +61,12 @@ extends Control
 @export var daily_done_text_color: Color = Color("#1F2A44")
 ## Height of the daily challenge entry; at least [constant BoardView.MIN_TAP_SIZE].
 @export var daily_height: float = 72.0
+## Fill of the Puzzle packs entry.
+@export var packs_color: Color = Color("#CE82FF")
+## Text colour of the Puzzle packs entry.
+@export var packs_text_color: Color = Color("#FFFFFF")
+## Height of the Puzzle packs entry; at least [constant BoardView.MIN_TAP_SIZE].
+@export var packs_height: float = 56.0
 ## Colour of the "locked" message.
 @export var message_color: Color = Color("#D93636")
 ## Background of the lesson/practice header bar.
@@ -123,10 +134,12 @@ var _press_scroll: int = 0
 var _daily: DailyChallenge
 ## True when the last flow opened was the daily challenge (focus returns to its entry).
 var _last_was_daily: bool = false
+## True when the last flow opened was the Packs screen (focus returns to its entry).
+var _last_was_packs: bool = false
 ## Which flow step is live: ignores completions that arrive twice or after Back.
 var _stage: Stage = Stage.NONE
 
-enum Stage { NONE, LESSON, PRACTICE, DAILY }
+enum Stage { NONE, LESSON, PRACTICE, DAILY, PACKS }
 
 @onready var _page: VBoxContainer = %Page
 @onready var _title: Label = %Title
@@ -140,6 +153,7 @@ enum Stage { NONE, LESSON, PRACTICE, DAILY }
 @onready var _back_button: Button = %BackButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _daily_button: Button = %DailyButton
+@onready var _packs_button: Button = %PacksButton
 @onready var _flow_title: Label = %FlowTitle
 @onready var _content: Control = %Content
 
@@ -166,15 +180,21 @@ func daily_button() -> Button:
 	return _daily_button
 
 
+## The Puzzle packs entry button.
+func packs_button() -> Button:
+	return _packs_button
+
+
 ## The path node button for [param technique_id] (null if unknown).
 func node_button(technique_id: String) -> Button:
 	return _buttons.get(technique_id) as Button
 
 
 func _ready() -> void:
-	_back_button.pressed.connect(_close_flow)
+	_back_button.pressed.connect(_on_back)
 	_settings_button.pressed.connect(settings_requested.emit)
 	_daily_button.pressed.connect(_open_daily)
+	_packs_button.pressed.connect(_open_packs)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -198,6 +218,8 @@ func _notification(what: int) -> void:
 		_message.text = ""  # a shown message is in the old language
 		if _flow.visible and _last_was_daily:
 			_flow_title.text = tr("Daily challenge")
+		elif _flow.visible and _last_was_packs:
+			_flow_title.text = tr("Puzzle packs")
 		elif _flow.visible and _names.has(_last_id):
 			_flow_title.text = tr(_names[_last_id])
 		_refresh()
@@ -205,14 +227,24 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _flow.visible and event.is_action_pressed(&"back"):
-		_close_flow()
+		_on_back()
 		get_viewport().set_input_as_handled()
 
 
-## Gives keyboard focus to the node or daily entry last opened, else the first available node.
+# Back from a pack being played returns to the pack list; otherwise to the path.
+func _on_back() -> void:
+	if _stage == Stage.PACKS and (_child as PacksScreen).close_pack():
+		return
+	_close_flow()
+
+
+## Gives keyboard focus to the node or entry last opened, else the first available node.
 func _focus_path() -> void:
 	if _last_was_daily:
 		_daily_button.grab_focus.call_deferred()
+		return
+	if _last_was_packs:
+		_packs_button.grab_focus.call_deferred()
 		return
 	var target: String = _last_id
 	if target.is_empty():
@@ -322,6 +354,7 @@ func _on_node_pressed(id: String) -> void:
 func _open_flow(id: String) -> void:
 	_last_id = id
 	_last_was_daily = false
+	_last_was_packs = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr(_names[id])
@@ -344,6 +377,7 @@ func _open_daily() -> void:
 	_message.text = ""
 	_daily = challenge
 	_last_was_daily = true
+	_last_was_packs = false
 	_page.visible = false
 	_flow.visible = true
 	_flow_title.text = tr("Daily challenge")
@@ -353,6 +387,23 @@ func _open_daily() -> void:
 	practice.practice_completed.connect(_on_daily_completed.unbind(1))
 	if not practice.start_single(challenge.puzzle):
 		_fail_flow(tr("The daily challenge could not be started."))
+
+
+## Opens the Packs screen in the flow; it records solved pack puzzles on [member progress].
+func _open_packs() -> void:
+	_message.text = ""
+	_last_was_daily = false
+	_last_was_packs = true
+	_page.visible = false
+	_flow.visible = true
+	_flow_title.text = tr("Puzzle packs")
+	if _child != null:
+		_child.queue_free()
+	var packs: PacksScreen = (load(packs_scene_path) as PackedScene).instantiate() as PacksScreen
+	packs.setup(progress)
+	_child = packs
+	_content.add_child(packs)
+	_stage = Stage.PACKS
 
 
 func _on_daily_completed() -> void:
@@ -448,6 +499,15 @@ func _apply_style() -> void:
 	_daily_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_daily_button.clip_text = true
 	_daily_button.add_theme_stylebox_override(&"focus", back_focus)
+	_packs_button.custom_minimum_size = Vector2(node_width, maxf(packs_height, BoardView.MIN_TAP_SIZE))
+	_packs_button.add_theme_font_size_override(&"font_size", node_font_size)
+	_packs_button.clip_text = true
+	_packs_button.add_theme_stylebox_override(&"focus", back_focus)
+	var packs_box := _flat_box(packs_color, corner_radius)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_packs_button.add_theme_stylebox_override(state, packs_box)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_packs_button.add_theme_color_override(color_name, packs_text_color)
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
 	_flow_title.add_theme_color_override(&"font_color", body_color)
@@ -458,6 +518,7 @@ func _apply_texts() -> void:
 	_title.text = tr("Sudoku Apprentice")
 	_back_button.text = tr("Back")
 	_settings_button.text = tr("Settings")
+	_packs_button.text = tr("Puzzle packs")
 
 
 func _flat_box(color: Color, radius: int) -> StyleBoxFlat:

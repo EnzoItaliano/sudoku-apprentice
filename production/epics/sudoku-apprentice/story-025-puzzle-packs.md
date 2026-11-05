@@ -1,12 +1,12 @@
 # Story 025: Puzzle packs
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:  2026-11-05
 
 ## Context
 
@@ -54,15 +54,17 @@
 
 ## Files
 
-- `src/data/packs.json` (new)
-- `src/features/packs/pack_library.gd` (new)
-- `src/features/progress/progress_state.gd`, `src/features/progress/progress_store.gd`
-- `src/ui/packs/packs_screen.gd`, `src/ui/packs/packs_screen.tscn` (new)
-- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn`
-- `src/translations/pt_BR.po`
+- `src/data/packs.json` (new: 13 packs, technique lists only)
+- `src/features/packs/pack_library.gd` (new: `PackLibrary`)
+- `src/features/progress/progress_state.gd`, `src/features/progress/progress_store.gd` (`packs_solved` in the v2 save)
+- `src/ui/packs/packs_screen.gd`, `src/ui/packs/packs_screen.tscn` (new: `PacksScreen`)
+- `src/ui/path/skill_path_screen.gd`, `src/ui/path/skill_path_screen.tscn` (Puzzle packs entry)
+- `src/translations/pt_BR.po`, `src/translations/en.pot` (12 msgids)
+- `src/app/app_root.gd` (outside the original list: passes the known puzzle ids to `load_progress`; errors when the puzzle library fails to load)
 - `tests/integration/packs/puzzle_packs_test.gd` (new)
-
----
+- `tests/integration/path/skill_path_touch_test.gd` (outside the original list: 2 touch tests for packs)
+- `tests/unit/localization/translation_coverage_test.gd` (outside the original list: also checks pack names)
+- `production/qa/evidence/story-025-puzzle-packs/` (8 screenshots, stamp)
 
 ## QA Test Cases
 
@@ -85,3 +87,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-021-brazilian-portuguese-translation.md`, `production/epics/sudoku-apprentice/story-023-expanded-puzzle-pool.md`, `production/epics/sudoku-apprentice/story-024-daily-challenge.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 9/9 passing (AC-6's completion message is covered by tests only, not seen on screen)
+**Deviations**: files outside the original list, accepted on close: `src/app/app_root.gd` (passes the known puzzle ids to `load_progress`; logs an error when the puzzle library fails to load), `tests/integration/path/skill_path_touch_test.gd` (2 pack touch tests), `tests/unit/localization/translation_coverage_test.gd` (also checks pack names). Advisory items logged as TD-029 to TD-032: draft pt_BR wording ("Avançado" for Expert; "Bloqueada" vs "Bloqueado"), the "Puzzle 1 of 1" label inside a pack, the completion message and the save round trip not seen in the running app, and `en.pot` lacking the story 024 strings. A save with no known puzzle-id set keeps every `packs_solved` id (found in review; regression test seen failing first). Engine check (godot-gdscript-specialist) found no 4.7 API problems.
+**Test Evidence**: `tests/integration/packs/puzzle_packs_test.gd` (24 tests) and 2 windowed touch tests in `tests/integration/path/skill_path_touch_test.gd`; full suite 350 cases, 0 failures, 8 skipped (headless touch tests, all pass windowed); screenshots `production/qa/evidence/story-025-puzzle-packs/01-08*.png` with stamp
+**Reviewed by**: self, no independent review

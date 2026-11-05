@@ -370,3 +370,45 @@ msgstr ""
 
 msgid "Not quite. Find the cell in the lower wing's row and the upper wing's column, then tap 8 to erase it."
 msgstr ""
+
+msgid "Puzzle packs"
+msgstr ""
+
+msgid "Beginner"
+msgstr ""
+
+msgid "Intermediate"
+msgstr ""
+
+msgid "Expert"
+msgstr ""
+
+#, c-format
+msgid "Open: %d of %d solved"
+msgstr ""
+
+#, c-format
+msgid "Locked: %d of %d solved"
+msgstr ""
+
+#, c-format
+msgid "Complete: %d of %d solved"
+msgstr ""
+
+#, c-format
+msgid "Finish \"%s\" first to unlock."
+msgstr ""
+
+#, c-format
+msgid "%s: %d of %d solved"
+msgstr ""
+
+#, c-format
+msgid "Pack complete! You solved all %d puzzles."
+msgstr ""
+
+msgid "The puzzle packs could not be loaded."
+msgstr ""
+
+msgid "The puzzle could not be started."
+msgstr ""

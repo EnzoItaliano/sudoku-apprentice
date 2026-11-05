@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Translation coverage (story 021). Collects every player-facing English string
 ## (tr() literals and exported label/message defaults in src/*.gd, technique names
-## and lesson texts in the JSON data) and checks the pt_BR catalogue has a
+## lesson texts and pack names in the JSON data) and checks the pt_BR catalogue has a
 ## non-empty entry with the same %d/%s placeholders. Read-only file access.
 ## New screens add their entries to pt_BR.po and must keep this suite green.
 
@@ -9,6 +9,7 @@ const SRC_DIR: String = "res://src"
 const PT_BR_PATH: String = "res://src/translations/pt_BR.po"
 const TECHNIQUES_PATH: String = "res://src/data/techniques.json"
 const LESSONS_DIR: String = "res://src/data/lessons"
+const PACKS_PATH: String = "res://src/data/packs.json"
 const LESSON_KEYS: Array[String] = ["title", "pattern_caption", "prompt", "success", "wrong_cell", "wrong_digit", "wrong_generic"]
 ## Finds tr("literal") calls; a literal may hold \" escapes.
 const TR_PATTERN: String = "\\btr\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)"
@@ -50,7 +51,7 @@ func test_collector_finds_tr_calls_lessons_and_techniques() -> void:
 	var sources: Array[String] = _collect_strings()
 
 	# Assert: one sample per source kind, so a broken collector cannot pass vacuously
-	assert_array(sources).contains(["Hint", "Naked Single", "Locked. Finish \"%s\" first.", "Next"])
+	assert_array(sources).contains(["Hint", "Naked Single", "Locked. Finish \"%s\" first.", "Next", "Beginner"])
 	assert_bool(sources.size() >= 100).is_true()
 
 
@@ -71,6 +72,9 @@ func _collect_strings() -> Array[String]:
 				_add(found, hit.get_string(1).replace("\\\"", "\""))
 	var techniques: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TECHNIQUES_PATH))
 	for entry: Dictionary in techniques["techniques"]:
+		_add(found, entry["name"])
+	var packs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACKS_PATH))
+	for entry: Dictionary in packs["packs"]:
 		_add(found, entry["name"])
 	for file_name: String in DirAccess.get_files_at(LESSONS_DIR):
 		if file_name.ends_with(".json"):

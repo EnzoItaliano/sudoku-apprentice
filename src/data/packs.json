@@ -1,0 +1,17 @@
+{
+	"packs": [
+		{ "id": "naked_single", "name": "Naked Single", "techniques": ["naked_single"] },
+		{ "id": "hidden_single", "name": "Hidden Single", "techniques": ["hidden_single"] },
+		{ "id": "naked_pair", "name": "Naked Pair", "techniques": ["naked_pair"] },
+		{ "id": "hidden_pair", "name": "Hidden Pair", "techniques": ["hidden_pair"] },
+		{ "id": "pointing_pair", "name": "Pointing Pair / Box-Line Reduction", "techniques": ["pointing_pair"] },
+		{ "id": "naked_triple", "name": "Naked Triple", "techniques": ["naked_triple"] },
+		{ "id": "x_wing", "name": "X-Wing", "techniques": ["x_wing"] },
+		{ "id": "xy_wing", "name": "XY-Wing", "techniques": ["xy_wing"] },
+		{ "id": "swordfish", "name": "Swordfish", "techniques": ["swordfish"] },
+		{ "id": "simple_chains", "name": "Simple Chains (Simple Coloring)", "techniques": ["simple_chains"] },
+		{ "id": "beginner", "name": "Beginner", "techniques": ["naked_single", "hidden_single", "naked_pair"] },
+		{ "id": "intermediate", "name": "Intermediate", "techniques": ["hidden_pair", "pointing_pair", "naked_triple", "x_wing"] },
+		{ "id": "expert", "name": "Expert", "techniques": ["xy_wing", "swordfish", "simple_chains"] }
+	]
+}
