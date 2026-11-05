@@ -1,12 +1,12 @@
 # Story 026: Solver engine with step explanations
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**: 2026-11-05
 
 ## Context
 
@@ -54,11 +54,12 @@
 
 ## Files
 
-- `src/features/solver/solver.gd`, `src/features/solver/solver_session.gd`, `src/features/solver/step_explainer.gd` (new)
-- `src/translations/pt_BR.po`
-- `tests/unit/solver/solver_test.gd` (new)
-
----
+- `src/features/solver/solver.gd` (new: `Solver`, validation, technique steps, `fill_rest`)
+- `src/features/solver/solver_session.gd` (new: `SolverSession`, navigation, board at any step, `show_rest`)
+- `src/features/solver/step_explainer.gd` (new: `StepExplainer`, explanation templates)
+- `src/translations/pt_BR.po` (16 entries)
+- `src/translations/en.pot` (outside the original list: the same 16 msgids)
+- `tests/unit/solver/solver_test.gd` (new: 15 tests)
 
 ## QA Test Cases
 
@@ -81,3 +82,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-021-brazilian-portuguese-translation.md`, `production/epics/sudoku-apprentice/story-022-puzzle-generator-and-grader.md`
 - Unlocks: `production/epics/sudoku-apprentice/story-027-solver-screen.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 8/8 passing (none deferred)
+**Deviations**: `src/translations/en.pot` (outside the original list) holds the same 16 new msgids. Stuck behaviour as the user confirmed it: the result is marked stuck, keeps the steps found, and the rest is filled only on request (`Solver.fill_rest`, `SolverSession.show_rest`), marked "Found by trial, no explanation." Result shape: a Dictionary with `status` (SOLVED, STUCK, MALFORMED, CONFLICT, NO_SOLUTION, MULTIPLE_SOLUTIONS), `givens`, `conflicts`, `steps`, `grid`; MALFORMED is a fourth invalid status for bad input. Cells are named "R3C5" ("L3C5" in pt_BR). Stuck test puzzle: AI Escargot (Arto Inkala, 2006), source noted in the test. Advisory items logged as TD-033 to TD-037: draft pt_BR wording, explanations translated at solve time, `show_rest()` changing the caller's result, fill-by-search speed not measured independently, and test gaps (one stuck puzzle, file name, no check of the reason wording). Engine check (godot-gdscript-specialist) found no 4.7 API problems and no placeholder mismatches in pt_BR.
+**Test Evidence**: `tests/unit/solver/solver_test.gd` (15 tests; the pool sweep was seen failing with a corrupted stored solution); full suite 365 cases, 0 failures, 8 skipped (headless touch tests). Run result: N/A, engine only, no screen until story 027.
+**Reviewed by**: self, no independent review

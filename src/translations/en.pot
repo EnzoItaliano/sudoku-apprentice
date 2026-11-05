@@ -412,3 +412,68 @@ msgstr ""
 
 msgid "The puzzle could not be started."
 msgstr ""
+
+# Solver step explanations (story 026)
+
+#, c-format
+msgid "%s has only one candidate left, %d, so it goes there."
+msgstr ""
+
+#, c-format
+msgid "In %s, %d fits in only one cell, %s, so it goes there."
+msgstr ""
+
+#, c-format
+msgid "%s can only hold %s, so in %s those two digits belong to these two cells. Remove them from the other cells: %s."
+msgstr ""
+
+#, c-format
+msgid "%s together can only hold %s, so in %s those three digits belong to these three cells. Remove them from the other cells: %s."
+msgstr ""
+
+#, c-format
+msgid "In %s, %s can only go in %s, so those two cells hold no other digit. Remove: %s."
+msgstr ""
+
+#, c-format
+msgid "In %s, %d can only go in %s, all inside %s. So %d cannot be anywhere else in %s: remove it from %s."
+msgstr ""
+
+#, c-format
+msgid "In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for both lines, so remove it from the other cells of %s: %s."
+msgstr ""
+
+#, c-format
+msgid "In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for all three lines, so remove it from the other cells of %s: %s."
+msgstr ""
+
+#, c-format
+msgid "The pivot %s holds %s. Its wings %s (%s) and %s (%s) each share one digit with it and both hold %d. Whatever the pivot is, one wing must be %d, so the cells that see both wings cannot hold it: %s."
+msgstr ""
+
+#, c-format
+msgid "Link the cells where %d has only two places in a row, column or box: %s. Colour them in two alternating colours. Two cells of the same colour see each other, so that colour cannot be %d: remove it from %s."
+msgstr ""
+
+#, c-format
+msgid "Link the cells where %d has only two places in a row, column or box: %s. Colour them in two alternating colours; one colour holds %d. Cells that see both colours cannot hold %d: remove it from %s."
+msgstr ""
+
+msgid "Found by trial, no explanation."
+msgstr ""
+
+#, c-format
+msgid "R%dC%d"
+msgstr ""
+
+#, c-format
+msgid "row %d"
+msgstr ""
+
+#, c-format
+msgid "column %d"
+msgstr ""
+
+#, c-format
+msgid "box %d"
+msgstr ""
