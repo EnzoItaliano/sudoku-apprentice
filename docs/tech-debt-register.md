@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-05
 
-Total items: 26 (8 open, 18 resolved) | Estimated total effort: 8 S (open items only)
+Total items: 28 (10 open, 18 resolved) | Estimated total effort: 10 S (open items only)
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -32,3 +32,5 @@ Total items: 26 (8 open, 18 resolved) | Estimated total effort: 8 S (open items 
 | TD-024 | Documentation | The project has no icon (`application/config/icon` unset): every export logs "ERROR: No project icon specified" and the Android app uses the engine's default launcher icon, the Web page its default favicon. Needs an icon asset (design input) — from production/epics/sudoku-apprentice/story-018-android-export-and-lifecycle-check.md | project.godot | S | Low | — | Open | 2026-11-05 | Backlog |
 | TD-025 | Code Quality | `_flat_box` and the focus-box code are duplicated in settings_screen.gd because the path screen's versions are private; share one helper if a third screen needs them — from production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md | src/ui/settings/settings_screen.gd, src/ui/path/skill_path_screen.gd | S | Low | — | Open | 2026-11-05 | Backlog |
 | TD-026 | Code Quality | The "Language" label on the settings page sits flush against the left edge with no side margin, unlike the language buttons (24 px) — from production/epics/sudoku-apprentice/story-020-settings-page-with-language-selector.md | src/ui/settings/settings_screen.tscn | S | Low | — | Open | 2026-11-05 | Backlog |
+| TD-027 | Code Quality | Generator tool robustness: the result of `file.store_string` is ignored (a failed write still reports success), a missing output directory fails without saying why, `_init()` should be `_initialize()` in the `-s` SceneTree script, and `int("abc")` silently gives 0 for a bad `--count` or `--seed` (use `is_valid_int()`) — from production/epics/sudoku-apprentice/story-022-puzzle-generator-and-grader.md | tools/puzzles/generate_puzzles.gd | S | Low | — | Open | 2026-11-05 | Backlog |
+| TD-028 | Code Quality | The generator and its tests preload `solution_counter.gd` instead of using the `SolutionCounter` class name because the global class cache was stale; switch to the class name once the editor has registered it, which also restores static typing on the `count` calls — from production/epics/sudoku-apprentice/story-022-puzzle-generator-and-grader.md | tools/puzzles/generate_puzzles.gd, tests/unit/tools/puzzle_generator_test.gd | S | Low | — | Open | 2026-11-05 | Backlog |

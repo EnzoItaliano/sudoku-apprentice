@@ -1,12 +1,12 @@
 # Story 022: Puzzle generator and grader (offline tool)
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-11-05
 
 ## Context
 
@@ -58,8 +58,6 @@
 - `src/core/solution_counter.gd` (new)
 - `tests/unit/tools/puzzle_generator_test.gd` (new)
 
----
-
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
@@ -81,3 +79,11 @@
 
 - Depends on: None
 - Unlocks: `production/epics/sudoku-apprentice/story-023-expanded-puzzle-pool.md`, `production/epics/sudoku-apprentice/story-026-solver-engine-with-step-explanations.md`
+
+## Completion Notes
+**Completed**: 2026-11-05
+**Criteria**: 9/9 passing
+**Documented run** (seed 1, headless): 3 puzzles for each of the 10 techniques, written to the scratchpad dir `.../scratchpad/generated/` (not in the repo; story 023 adds them to the pool). Attempts: naked_single 3, hidden_single 3, naked_pair 14, hidden_pair 28, pointing_pair 31, naked_triple 292, x_wing 745 (limit 3000), xy_wing 11, swordfish 433 (limit 3000), simple_chains 46. No technique was out of reach and no pattern-seeded approach was needed. The timings are the programmer's console figures; only the X-Wing and Swordfish logs survive.
+**Deviations**: each pool file has 5 puzzles, so new ids start at `-006`, not the story's `-021` (first number is a parameter); the tool preloads `solution_counter.gd` because the class cache was stale (TD-028); generator robustness gaps (TD-027)
+**Test Evidence**: `tests/unit/tools/puzzle_generator_test.gd` (16 tests); full suite 268 cases, 0 failures
+**Reviewed by**: self, no independent review
