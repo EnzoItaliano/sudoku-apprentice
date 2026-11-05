@@ -85,7 +85,7 @@ The `unique_name` is a placeholder; change it before any real release (out of sc
   the app starts fresh. One day of slack allows for time-zone changes while travelling.
 - Day number: `ProgressState.default_clock()` now builds the day from the local calendar date
   (`Time.get_date_dict_from_system(false)` converted with `Time.get_unix_time_from_datetime_dict`)
-  instead of unix time plus the time-zone bias. Same value on desktop (checked in `verify_save.gd`),
+  instead of unix time plus the time-zone bias. Same value on desktop (checked in `tests/integration/progress/progress_store_test.gd`),
   and it no longer depends on `Time.get_time_zone_from_system()` being supported on every target. It
   still relies on the platform returning the correct local date; that is checked in the Web build only
   where recorded below.
@@ -95,20 +95,41 @@ The `unique_name` is a placeholder; change it before any real release (out of sc
 
 ## What was verified and what was not
 
-Verified (headless, desktop): `prototypes/progress-save/verify_save.gd` and
-`prototypes/path-capture/verify_progress.gd` pass, including failed temp write keeps the old save,
-over-bound values rejected, future day rejected. Run with
-`godot --headless --path . -s res://prototypes/progress-save/verify_save.gd`.
+Verified (headless, desktop): the GdUnit4 suites `tests/integration/progress/progress_store_test.gd` and
+`tests/unit/progress/` pass, including failed temp write keeps the old save, over-bound values
+rejected, future day rejected (they replaced the old `verify_save.gd` / `verify_progress.gd` scripts in
+story 016). Run the whole suite with the CI command in `.claude/docs/coding-standards.md`.
 
 Not verified by code changes alone: any export, the Web build, Android, orientation lock on a device,
 reload persistence, private browsing.
 
-## Verification results (to be filled in)
+## Verification results
 
-- Web export command result: TBD
-- Web build starts on path screen, data loaded (techniques, lessons, puzzles, practice settings, rewards): TBD
-- Web progress survives page reload: TBD
-- Web private-browsing behaviour: TBD
-- Web local day number correct: TBD
-- Android export: not tried (no JDK / Android SDK installed); TBD if that changes
-- Portrait lock on device: TBD
+Checked 2026-11-05 on Linux with Firefox 159 (headless, driven through Marionette) against a
+local `python3 -m http.server`. Screenshots: `production/qa/evidence/story-017-prototype-docs-and-web-evidence/`.
+Firefox only: no Chrome, Safari or phone browser was tried.
+
+- Web export command: `godot --headless --path . --export-debug "Web" build/web/index.html` wrote
+  `index.pck` and `index.wasm`; the Godot process then aborted with a core dump (exit 134) at
+  shutdown, after packing finished. The files were written and the build ran, but the abort is
+  unexplained.
+- Web build starts on the path screen, data loaded: the pack holds all 23 data files (techniques,
+  practice, rewards, 10 lessons, 10 puzzles); the build opened on the path screen with all ten
+  techniques listed and XP 0 / Streak 0 (`01-web-start.png`). Practice settings and rewards were
+  only seen indirectly: practice opened after the lesson, and the lesson awarded 10 XP.
+- Lesson played by keyboard in the browser: Naked Single guided move, Finish, then back to the path
+  showed XP 10 / Streak 1 (`02`-`05` normal run).
+- Web progress survives a page reload: after the reload the path still showed XP 10 / Streak 1
+  (`06-web-normal-after-reload.png`). It also survived closing and reopening the browser on the
+  same profile (`08-web-normal-after-browser-restart.png`).
+- Web private browsing: with Firefox set to always-private, the build starts, plays and saves
+  without errors; progress survives a page reload inside the same private session (`06-web-private-after-reload.png`)
+  and is gone after the browser restarts, XP 0 / Streak 0 (`08-web-private-after-browser-restart.png`).
+  That is the browser discarding private data, not a bug. Other browsers' private modes were not tried.
+  (A first "private" run was discarded: the `-private` flag was ignored in headless mode and the
+  progress persisted, so it was not private.)
+- Web local day number: indirect only. A first lesson gave Streak 1, so the day number was
+  accepted as valid; its exact value was not read. This machine's time zone is UTC (WET), so a
+  zone far from UTC was not tried.
+- Android export: not tried (no JDK / Android SDK installed); see story 018.
+- Portrait lock on device: not tried (needs an Android build).
