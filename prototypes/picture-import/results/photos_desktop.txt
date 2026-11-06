@@ -1,0 +1,42 @@
+platform Linux | 4.7.2-stable (official) | assets loaded in 39 ms
+manifest res://prototypes/picture-import/samples/photos/manifest.json: 8 pictures
+
+## Method: template (split: all)
+| picture | category | split | cells | all 81 | ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|
+| puzzle_1.jpg | photo-rotated-small | photos | 0/81 | NO GRID | 468 | 81 | 0 | 0 | 0/20 |
+| puzzle_2.jpg | photo-straight | photos | 80/81 | no | 377 | 1 | 0 | 1 | 20/20 |
+| puzzle_3.jpg | photo-rotated-small | photos | 74/81 | no | 373 | 7 | 0 | 1 | 20/20 |
+| puzzle_4.jpg | photo-straight | photos | 81/81 | yes | 348 | 0 | 0 | 1 | 20/20 |
+| puzzle_5.jpg | photo-straight | photos | 77/81 | no | 441 | 4 | 0 | 1 | 21/21 |
+| puzzle_6.jpg | photo-straight | photos | 75/81 | no | 364 | 6 | 0 | 4 | 21/21 |
+| puzzle_7.jpg | photo-straight | photos | 81/81 | yes | 339 | 0 | 0 | 1 | 20/20 |
+| puzzle_8.jpg | photo-straight | photos | 78/81 | no | 372 | 3 | 0 | 4 | 20/20 |
+
+| group (%s) | pictures | cells correct | %% | pictures all correct | no grid | mean ms | max ms | total ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read | digits % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TOTAL | 8 | 546/648 | 84.26 | 2 | 1 | 385 | 468 | 3081 | 102 | 0 | 13 | 142/162 | 87.65 |
+| all photos | 8 | 546/648 | 84.26 | 2 | 1 | 385 | 468 | 3081 | 102 | 0 | 13 | 142/162 | 87.65 |
+| all photos / photos | 8 | 546/648 | 84.26 | 2 | 1 | 385 | 468 | 3081 | 102 | 0 | 13 | 142/162 | 87.65 |
+| photo-rotated-small | 2 | 74/162 | 45.68 | 0 | 1 | 421 | 468 | 841 | 88 | 0 | 1 | 20/40 | 50.00 |
+| photo-straight | 6 | 472/486 | 97.12 | 2 | 0 | 373 | 441 | 2240 | 14 | 0 | 12 | 122/122 | 100.00 |
+
+## Method: classifier (split: all)
+| picture | category | split | cells | all 81 | ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|
+| puzzle_1.jpg | photo-rotated-small | photos | 0/81 | NO GRID | 502 | 81 | 0 | 0 | 0/20 |
+| puzzle_2.jpg | photo-straight | photos | 80/81 | no | 358 | 1 | 0 | 0 | 20/20 |
+| puzzle_3.jpg | photo-rotated-small | photos | 74/81 | no | 344 | 7 | 0 | 2 | 20/20 |
+| puzzle_4.jpg | photo-straight | photos | 81/81 | yes | 327 | 0 | 0 | 0 | 20/20 |
+| puzzle_5.jpg | photo-straight | photos | 77/81 | no | 389 | 4 | 0 | 2 | 21/21 |
+| puzzle_6.jpg | photo-straight | photos | 75/81 | no | 328 | 6 | 0 | 4 | 21/21 |
+| puzzle_7.jpg | photo-straight | photos | 81/81 | yes | 323 | 0 | 0 | 0 | 20/20 |
+| puzzle_8.jpg | photo-straight | photos | 78/81 | no | 336 | 3 | 0 | 1 | 20/20 |
+
+| group (%s) | pictures | cells correct | %% | pictures all correct | no grid | mean ms | max ms | total ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read | digits % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TOTAL | 8 | 546/648 | 84.26 | 2 | 1 | 363 | 502 | 2907 | 102 | 0 | 9 | 142/162 | 87.65 |
+| all photos | 8 | 546/648 | 84.26 | 2 | 1 | 363 | 502 | 2907 | 102 | 0 | 9 | 142/162 | 87.65 |
+| all photos / photos | 8 | 546/648 | 84.26 | 2 | 1 | 363 | 502 | 2907 | 102 | 0 | 9 | 142/162 | 87.65 |
+| photo-rotated-small | 2 | 74/162 | 45.68 | 0 | 1 | 423 | 502 | 846 | 88 | 0 | 2 | 20/40 | 50.00 |
+| photo-straight | 6 | 472/486 | 97.12 | 2 | 0 | 344 | 389 | 2061 | 14 | 0 | 7 | 122/122 | 100.00 |

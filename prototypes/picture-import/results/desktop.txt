@@ -1,0 +1,194 @@
+platform Linux | 4.7.2-stable (official) | assets loaded in 39 ms
+manifest res://prototypes/picture-import/samples/manifest.json: 70 pictures
+
+## Method: template (split: all)
+| picture | category | split | cells | all 81 | ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|
+| clean-01.png | clean | tune | 81/81 | yes | 203 | 0 | 0 | 1 | 30/30 |
+| clean-02.png | clean | tune | 81/81 | yes | 206 | 0 | 0 | 1 | 32/32 |
+| clean-03.png | clean | tune | 81/81 | yes | 235 | 0 | 0 | 1 | 30/30 |
+| clean-04.png | clean | holdout | 81/81 | yes | 194 | 0 | 0 | 1 | 24/24 |
+| clean-05.png | clean | holdout | 81/81 | yes | 198 | 0 | 0 | 0 | 24/24 |
+| clean-06.png | clean | holdout | 81/81 | yes | 203 | 0 | 0 | 2 | 30/30 |
+| clean-07.png | clean | holdout | 81/81 | yes | 201 | 0 | 0 | 2 | 24/24 |
+| clean-08.png | clean | holdout | 81/81 | yes | 204 | 0 | 0 | 2 | 24/24 |
+| clean-09.png | clean | holdout | 81/81 | yes | 217 | 0 | 0 | 1 | 29/29 |
+| clean-10.png | clean | holdout | 81/81 | yes | 225 | 0 | 0 | 1 | 25/25 |
+| clean-11.png | clean | holdout | 81/81 | yes | 243 | 0 | 0 | 0 | 40/40 |
+| clean-12.png | clean | holdout | 81/81 | yes | 281 | 0 | 0 | 1 | 34/34 |
+| synthetic-print-01.png | synthetic-print | tune | 81/81 | yes | 219 | 0 | 0 | 0 | 25/25 |
+| synthetic-print-02.png | synthetic-print | holdout | 81/81 | yes | 229 | 0 | 0 | 3 | 30/30 |
+| synthetic-print-03.png | synthetic-print | holdout | 81/81 | yes | 219 | 0 | 0 | 1 | 28/28 |
+| synthetic-print-04.png | synthetic-print | holdout | 81/81 | yes | 222 | 0 | 0 | 2 | 25/25 |
+| synthetic-rotated-01.jpg | synthetic-rotated | tune | 81/81 | yes | 335 | 0 | 0 | 1 | 25/25 |
+| synthetic-rotated-02.jpg | synthetic-rotated | holdout | 81/81 | yes | 327 | 0 | 0 | 3 | 25/25 |
+| synthetic-rotated-03.jpg | synthetic-rotated | holdout | 81/81 | yes | 333 | 0 | 0 | 2 | 33/33 |
+| synthetic-rotated-04.jpg | synthetic-rotated | holdout | 81/81 | yes | 338 | 0 | 0 | 2 | 31/31 |
+| synthetic-perspective-01.jpg | synthetic-perspective | tune | 81/81 | yes | 344 | 0 | 0 | 1 | 37/37 |
+| synthetic-perspective-02.jpg | synthetic-perspective | holdout | 81/81 | yes | 345 | 0 | 0 | 6 | 32/32 |
+| synthetic-perspective-03.jpg | synthetic-perspective | holdout | 81/81 | yes | 297 | 0 | 0 | 1 | 25/25 |
+| synthetic-perspective-04.jpg | synthetic-perspective | holdout | 81/81 | yes | 331 | 0 | 0 | 0 | 25/25 |
+| synthetic-light-01.jpg | synthetic-light | tune | 81/81 | yes | 239 | 0 | 0 | 2 | 29/29 |
+| synthetic-light-02.jpg | synthetic-light | holdout | 81/81 | yes | 235 | 0 | 0 | 2 | 26/26 |
+| synthetic-light-03.jpg | synthetic-light | holdout | 81/81 | yes | 228 | 0 | 0 | 2 | 30/30 |
+| synthetic-light-04.jpg | synthetic-light | holdout | 81/81 | yes | 228 | 0 | 0 | 0 | 26/26 |
+| synthetic-blur-01.jpg | synthetic-blur | tune | 81/81 | yes | 218 | 0 | 0 | 1 | 24/24 |
+| synthetic-blur-02.jpg | synthetic-blur | holdout | 81/81 | yes | 227 | 0 | 0 | 1 | 28/28 |
+| synthetic-blur-03.jpg | synthetic-blur | holdout | 81/81 | yes | 209 | 0 | 0 | 2 | 27/27 |
+| synthetic-blur-04.jpg | synthetic-blur | holdout | 81/81 | yes | 233 | 0 | 0 | 1 | 30/30 |
+| synthetic-noise-01.jpg | synthetic-noise | tune | 81/81 | yes | 249 | 0 | 0 | 2 | 29/29 |
+| synthetic-noise-02.jpg | synthetic-noise | holdout | 81/81 | yes | 242 | 0 | 0 | 3 | 23/23 |
+| synthetic-noise-03.jpg | synthetic-noise | holdout | 81/81 | yes | 231 | 0 | 0 | 1 | 25/25 |
+| synthetic-noise-04.jpg | synthetic-noise | holdout | 81/81 | yes | 254 | 0 | 0 | 0 | 25/25 |
+| synthetic-combo-01.jpg | synthetic-combo | tune | 81/81 | yes | 377 | 0 | 0 | 1 | 29/29 |
+| synthetic-combo-02.jpg | synthetic-combo | holdout | 81/81 | yes | 377 | 0 | 0 | 2 | 28/28 |
+| synthetic-combo-03.jpg | synthetic-combo | holdout | 81/81 | yes | 350 | 0 | 0 | 1 | 33/33 |
+| synthetic-combo-04.jpg | synthetic-combo | holdout | 81/81 | yes | 382 | 0 | 0 | 1 | 28/28 |
+| synthetic-harsh-lowres-01.jpg | synthetic-harsh | tune | 81/81 | yes | 159 | 0 | 0 | 5 | 34/34 |
+| synthetic-harsh-lowres-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 133 | 0 | 0 | 4 | 25/25 |
+| synthetic-harsh-lowres-03.jpg | synthetic-harsh | holdout | 0/81 | NO GRID | 73 | 81 | 0 | 0 | 0/26 |
+| synthetic-harsh-heavyblur-01.jpg | synthetic-harsh | tune | 81/81 | yes | 244 | 0 | 0 | 4 | 31/31 |
+| synthetic-harsh-heavyblur-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 245 | 0 | 0 | 3 | 26/26 |
+| synthetic-harsh-heavyblur-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 225 | 0 | 0 | 5 | 30/30 |
+| synthetic-harsh-heavynoise-01.jpg | synthetic-harsh | tune | 81/81 | yes | 263 | 0 | 0 | 2 | 31/31 |
+| synthetic-harsh-heavynoise-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 258 | 0 | 0 | 4 | 27/27 |
+| synthetic-harsh-heavynoise-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 232 | 0 | 0 | 1 | 24/24 |
+| synthetic-harsh-steep-01.jpg | synthetic-harsh | tune | 81/81 | yes | 343 | 0 | 0 | 1 | 27/27 |
+| synthetic-harsh-steep-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 336 | 0 | 0 | 3 | 28/28 |
+| synthetic-harsh-steep-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 309 | 0 | 0 | 5 | 25/25 |
+| synthetic-harsh-smudge-01.jpg | synthetic-harsh | tune | 79/81 | no | 242 | 2 | 0 | 6 | 27/27 |
+| synthetic-harsh-smudge-02.jpg | synthetic-harsh | holdout | 78/81 | no | 231 | 3 | 0 | 6 | 19/22 |
+| synthetic-harsh-smudge-03.jpg | synthetic-harsh | holdout | 79/81 | no | 223 | 1 | 1 | 4 | 25/26 |
+| clean-13.png | clean | holdout2 | 81/81 | yes | 212 | 0 | 0 | 4 | 25/25 |
+| clean-14.png | clean | holdout2 | 81/81 | yes | 220 | 0 | 0 | 0 | 25/25 |
+| clean-15.png | clean | holdout2 | 81/81 | yes | 214 | 0 | 0 | 1 | 24/24 |
+| clean-16.png | clean | holdout2 | 81/81 | yes | 226 | 0 | 0 | 1 | 25/25 |
+| clean-17.png | clean | holdout2 | 81/81 | yes | 268 | 0 | 0 | 1 | 25/25 |
+| clean-18.png | clean | holdout2 | 81/81 | yes | 231 | 0 | 0 | 0 | 24/24 |
+| synthetic-print-05.png | synthetic-print | holdout2 | 81/81 | yes | 234 | 0 | 0 | 0 | 26/26 |
+| synthetic-print-06.png | synthetic-print | holdout2 | 81/81 | yes | 233 | 0 | 0 | 1 | 25/25 |
+| synthetic-print-07.png | synthetic-print | holdout2 | 79/81 | no | 220 | 2 | 0 | 3 | 21/23 |
+| synthetic-combo-05.jpg | synthetic-combo | holdout2 | 81/81 | yes | 372 | 0 | 0 | 1 | 25/25 |
+| synthetic-combo-06.jpg | synthetic-combo | holdout2 | 78/81 | no | 373 | 3 | 0 | 4 | 22/25 |
+| synthetic-perspective-05.jpg | synthetic-perspective | holdout2 | 81/81 | yes | 315 | 0 | 0 | 3 | 24/24 |
+| synthetic-light-05.jpg | synthetic-light | holdout2 | 81/81 | yes | 244 | 0 | 0 | 4 | 24/24 |
+| synthetic-rotated-05.jpg | synthetic-rotated | holdout2 | 77/81 | no | 402 | 4 | 0 | 3 | 21/25 |
+| synthetic-harsh-smudge-04.jpg | synthetic-harsh | holdout2 | 80/81 | no | 237 | 1 | 0 | 1 | 24/24 |
+
+| group (%s) | pictures | cells correct | %% | pictures all correct | no grid | mean ms | max ms | total ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read | digits % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TOTAL | 70 | 5572/5670 | 98.27 | 62 | 1 | 256 | 402 | 17943 | 97 | 1 | 137 | 1866/1905 | 97.95 |
+| all clean | 18 | 1458/1458 | 100.00 | 18 | 0 | 221 | 281 | 3981 | 0 | 0 | 20 | 494/494 | 100.00 |
+| all clean / holdout | 9 | 729/729 | 100.00 | 9 | 0 | 218 | 281 | 1966 | 0 | 0 | 10 | 254/254 | 100.00 |
+| all clean / holdout2 | 6 | 486/486 | 100.00 | 6 | 0 | 229 | 268 | 1372 | 0 | 0 | 7 | 148/148 | 100.00 |
+| all clean / tune | 3 | 243/243 | 100.00 | 3 | 0 | 214 | 235 | 643 | 0 | 0 | 3 | 92/92 | 100.00 |
+| all synthetic | 52 | 4114/4212 | 97.67 | 44 | 1 | 268 | 402 | 13961 | 97 | 1 | 117 | 1372/1411 | 97.24 |
+| all synthetic / holdout | 31 | 2425/2511 | 96.58 | 28 | 1 | 261 | 382 | 8100 | 85 | 1 | 71 | 812/842 | 96.44 |
+| all synthetic / holdout2 | 9 | 719/729 | 98.63 | 5 | 0 | 292 | 402 | 2630 | 10 | 0 | 20 | 212/221 | 95.93 |
+| all synthetic / tune | 12 | 970/972 | 99.79 | 11 | 0 | 269 | 377 | 3231 | 2 | 0 | 26 | 348/348 | 100.00 |
+| clean | 18 | 1458/1458 | 100.00 | 18 | 0 | 221 | 281 | 3981 | 0 | 0 | 20 | 494/494 | 100.00 |
+| synthetic-blur | 4 | 324/324 | 100.00 | 4 | 0 | 222 | 233 | 886 | 0 | 0 | 5 | 109/109 | 100.00 |
+| synthetic-combo | 6 | 483/486 | 99.38 | 5 | 0 | 372 | 382 | 2230 | 3 | 0 | 10 | 165/168 | 98.21 |
+| synthetic-harsh | 16 | 1207/1296 | 93.13 | 11 | 1 | 234 | 343 | 3752 | 88 | 1 | 54 | 403/433 | 93.07 |
+| synthetic-light | 5 | 405/405 | 100.00 | 5 | 0 | 235 | 244 | 1173 | 0 | 0 | 10 | 135/135 | 100.00 |
+| synthetic-noise | 4 | 324/324 | 100.00 | 4 | 0 | 244 | 254 | 976 | 0 | 0 | 6 | 102/102 | 100.00 |
+| synthetic-perspective | 5 | 405/405 | 100.00 | 5 | 0 | 327 | 345 | 1633 | 0 | 0 | 11 | 143/143 | 100.00 |
+| synthetic-print | 7 | 565/567 | 99.65 | 6 | 0 | 225 | 234 | 1576 | 2 | 0 | 10 | 180/182 | 98.90 |
+| synthetic-rotated | 5 | 401/405 | 99.01 | 4 | 0 | 347 | 402 | 1736 | 4 | 0 | 11 | 135/139 | 97.12 |
+real photos in this manifest: 0
+
+## Method: classifier (split: all)
+| picture | category | split | cells | all 81 | ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|
+| clean-01.png | clean | tune | 81/81 | yes | 175 | 0 | 0 | 0 | 30/30 |
+| clean-02.png | clean | tune | 81/81 | yes | 172 | 0 | 0 | 0 | 32/32 |
+| clean-03.png | clean | tune | 81/81 | yes | 205 | 0 | 0 | 0 | 30/30 |
+| clean-04.png | clean | holdout | 81/81 | yes | 175 | 0 | 0 | 0 | 24/24 |
+| clean-05.png | clean | holdout | 81/81 | yes | 176 | 0 | 0 | 0 | 24/24 |
+| clean-06.png | clean | holdout | 81/81 | yes | 175 | 0 | 0 | 0 | 30/30 |
+| clean-07.png | clean | holdout | 81/81 | yes | 172 | 0 | 0 | 0 | 24/24 |
+| clean-08.png | clean | holdout | 81/81 | yes | 167 | 0 | 0 | 0 | 24/24 |
+| clean-09.png | clean | holdout | 81/81 | yes | 181 | 0 | 0 | 0 | 29/29 |
+| clean-10.png | clean | holdout | 81/81 | yes | 192 | 0 | 0 | 0 | 25/25 |
+| clean-11.png | clean | holdout | 81/81 | yes | 186 | 0 | 0 | 0 | 40/40 |
+| clean-12.png | clean | holdout | 81/81 | yes | 233 | 0 | 0 | 0 | 34/34 |
+| synthetic-print-01.png | synthetic-print | tune | 81/81 | yes | 187 | 0 | 0 | 0 | 25/25 |
+| synthetic-print-02.png | synthetic-print | holdout | 81/81 | yes | 184 | 0 | 0 | 0 | 30/30 |
+| synthetic-print-03.png | synthetic-print | holdout | 81/81 | yes | 185 | 0 | 0 | 0 | 28/28 |
+| synthetic-print-04.png | synthetic-print | holdout | 81/81 | yes | 185 | 0 | 0 | 0 | 25/25 |
+| synthetic-rotated-01.jpg | synthetic-rotated | tune | 81/81 | yes | 294 | 0 | 0 | 0 | 25/25 |
+| synthetic-rotated-02.jpg | synthetic-rotated | holdout | 81/81 | yes | 295 | 0 | 0 | 0 | 25/25 |
+| synthetic-rotated-03.jpg | synthetic-rotated | holdout | 81/81 | yes | 289 | 0 | 0 | 0 | 33/33 |
+| synthetic-rotated-04.jpg | synthetic-rotated | holdout | 80/81 | no | 294 | 1 | 0 | 3 | 30/31 |
+| synthetic-perspective-01.jpg | synthetic-perspective | tune | 81/81 | yes | 289 | 0 | 0 | 0 | 37/37 |
+| synthetic-perspective-02.jpg | synthetic-perspective | holdout | 81/81 | yes | 301 | 0 | 0 | 0 | 32/32 |
+| synthetic-perspective-03.jpg | synthetic-perspective | holdout | 81/81 | yes | 275 | 0 | 0 | 0 | 25/25 |
+| synthetic-perspective-04.jpg | synthetic-perspective | holdout | 81/81 | yes | 308 | 0 | 0 | 0 | 25/25 |
+| synthetic-light-01.jpg | synthetic-light | tune | 81/81 | yes | 206 | 0 | 0 | 0 | 29/29 |
+| synthetic-light-02.jpg | synthetic-light | holdout | 81/81 | yes | 200 | 0 | 0 | 0 | 26/26 |
+| synthetic-light-03.jpg | synthetic-light | holdout | 81/81 | yes | 181 | 0 | 0 | 0 | 30/30 |
+| synthetic-light-04.jpg | synthetic-light | holdout | 81/81 | yes | 193 | 0 | 0 | 0 | 26/26 |
+| synthetic-blur-01.jpg | synthetic-blur | tune | 81/81 | yes | 185 | 0 | 0 | 0 | 24/24 |
+| synthetic-blur-02.jpg | synthetic-blur | holdout | 81/81 | yes | 185 | 0 | 0 | 0 | 28/28 |
+| synthetic-blur-03.jpg | synthetic-blur | holdout | 81/81 | yes | 169 | 0 | 0 | 0 | 27/27 |
+| synthetic-blur-04.jpg | synthetic-blur | holdout | 81/81 | yes | 186 | 0 | 0 | 0 | 30/30 |
+| synthetic-noise-01.jpg | synthetic-noise | tune | 81/81 | yes | 206 | 0 | 0 | 0 | 29/29 |
+| synthetic-noise-02.jpg | synthetic-noise | holdout | 81/81 | yes | 216 | 0 | 0 | 0 | 23/23 |
+| synthetic-noise-03.jpg | synthetic-noise | holdout | 81/81 | yes | 185 | 0 | 0 | 0 | 25/25 |
+| synthetic-noise-04.jpg | synthetic-noise | holdout | 80/81 | no | 205 | 1 | 0 | 0 | 24/25 |
+| synthetic-combo-01.jpg | synthetic-combo | tune | 81/81 | yes | 313 | 0 | 0 | 0 | 29/29 |
+| synthetic-combo-02.jpg | synthetic-combo | holdout | 81/81 | yes | 315 | 0 | 0 | 0 | 28/28 |
+| synthetic-combo-03.jpg | synthetic-combo | holdout | 81/81 | yes | 278 | 0 | 0 | 0 | 33/33 |
+| synthetic-combo-04.jpg | synthetic-combo | holdout | 81/81 | yes | 312 | 0 | 0 | 1 | 28/28 |
+| synthetic-harsh-lowres-01.jpg | synthetic-harsh | tune | 81/81 | yes | 99 | 0 | 0 | 0 | 34/34 |
+| synthetic-harsh-lowres-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 85 | 0 | 0 | 0 | 25/25 |
+| synthetic-harsh-lowres-03.jpg | synthetic-harsh | holdout | 0/81 | NO GRID | 62 | 81 | 0 | 0 | 0/26 |
+| synthetic-harsh-heavyblur-01.jpg | synthetic-harsh | tune | 81/81 | yes | 185 | 0 | 0 | 0 | 31/31 |
+| synthetic-harsh-heavyblur-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 203 | 0 | 0 | 0 | 26/26 |
+| synthetic-harsh-heavyblur-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 175 | 0 | 0 | 0 | 30/30 |
+| synthetic-harsh-heavynoise-01.jpg | synthetic-harsh | tune | 81/81 | yes | 206 | 0 | 0 | 0 | 31/31 |
+| synthetic-harsh-heavynoise-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 207 | 0 | 0 | 0 | 27/27 |
+| synthetic-harsh-heavynoise-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 186 | 0 | 0 | 0 | 24/24 |
+| synthetic-harsh-steep-01.jpg | synthetic-harsh | tune | 81/81 | yes | 280 | 0 | 0 | 0 | 27/27 |
+| synthetic-harsh-steep-02.jpg | synthetic-harsh | holdout | 81/81 | yes | 274 | 0 | 0 | 0 | 28/28 |
+| synthetic-harsh-steep-03.jpg | synthetic-harsh | holdout | 81/81 | yes | 253 | 0 | 0 | 0 | 25/25 |
+| synthetic-harsh-smudge-01.jpg | synthetic-harsh | tune | 79/81 | no | 197 | 2 | 0 | 1 | 27/27 |
+| synthetic-harsh-smudge-02.jpg | synthetic-harsh | holdout | 79/81 | no | 194 | 2 | 0 | 2 | 20/22 |
+| synthetic-harsh-smudge-03.jpg | synthetic-harsh | holdout | 79/81 | no | 181 | 1 | 1 | 2 | 25/26 |
+| clean-13.png | clean | holdout2 | 81/81 | yes | 174 | 0 | 0 | 0 | 25/25 |
+| clean-14.png | clean | holdout2 | 81/81 | yes | 179 | 0 | 0 | 0 | 25/25 |
+| clean-15.png | clean | holdout2 | 81/81 | yes | 176 | 0 | 0 | 0 | 24/24 |
+| clean-16.png | clean | holdout2 | 81/81 | yes | 189 | 0 | 0 | 0 | 25/25 |
+| clean-17.png | clean | holdout2 | 81/81 | yes | 225 | 0 | 0 | 0 | 25/25 |
+| clean-18.png | clean | holdout2 | 81/81 | yes | 194 | 0 | 0 | 0 | 24/24 |
+| synthetic-print-05.png | synthetic-print | holdout2 | 81/81 | yes | 197 | 0 | 0 | 0 | 26/26 |
+| synthetic-print-06.png | synthetic-print | holdout2 | 81/81 | yes | 197 | 0 | 0 | 0 | 25/25 |
+| synthetic-print-07.png | synthetic-print | holdout2 | 79/81 | no | 191 | 2 | 0 | 0 | 21/23 |
+| synthetic-combo-05.jpg | synthetic-combo | holdout2 | 81/81 | yes | 337 | 0 | 0 | 0 | 25/25 |
+| synthetic-combo-06.jpg | synthetic-combo | holdout2 | 78/81 | no | 332 | 3 | 0 | 2 | 22/25 |
+| synthetic-perspective-05.jpg | synthetic-perspective | holdout2 | 81/81 | yes | 278 | 0 | 0 | 0 | 24/24 |
+| synthetic-light-05.jpg | synthetic-light | holdout2 | 81/81 | yes | 206 | 0 | 0 | 0 | 24/24 |
+| synthetic-rotated-05.jpg | synthetic-rotated | holdout2 | 77/81 | no | 358 | 4 | 0 | 2 | 21/25 |
+| synthetic-harsh-smudge-04.jpg | synthetic-harsh | holdout2 | 79/81 | no | 200 | 2 | 0 | 0 | 23/24 |
+
+| group (%s) | pictures | cells correct | %% | pictures all correct | no grid | mean ms | max ms | total ms | wrong flagged | wrong UNFLAGGED | right but flagged | printed digits read | digits % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TOTAL | 70 | 5570/5670 | 98.24 | 60 | 1 | 215 | 358 | 15053 | 99 | 1 | 13 | 1864/1905 | 97.85 |
+| all clean | 18 | 1458/1458 | 100.00 | 18 | 0 | 186 | 233 | 3347 | 0 | 0 | 0 | 494/494 | 100.00 |
+| all clean / holdout | 9 | 729/729 | 100.00 | 9 | 0 | 184 | 233 | 1657 | 0 | 0 | 0 | 254/254 | 100.00 |
+| all clean / holdout2 | 6 | 486/486 | 100.00 | 6 | 0 | 190 | 225 | 1137 | 0 | 0 | 0 | 148/148 | 100.00 |
+| all clean / tune | 3 | 243/243 | 100.00 | 3 | 0 | 184 | 205 | 553 | 0 | 0 | 0 | 92/92 | 100.00 |
+| all synthetic | 52 | 4112/4212 | 97.63 | 42 | 1 | 225 | 358 | 11706 | 99 | 1 | 13 | 1370/1411 | 97.09 |
+| all synthetic / holdout | 31 | 2424/2511 | 96.54 | 26 | 1 | 218 | 315 | 6760 | 86 | 1 | 8 | 811/842 | 96.32 |
+| all synthetic / holdout2 | 9 | 718/729 | 98.49 | 5 | 0 | 255 | 358 | 2297 | 11 | 0 | 4 | 211/221 | 95.48 |
+| all synthetic / tune | 12 | 970/972 | 99.79 | 11 | 0 | 221 | 313 | 2649 | 2 | 0 | 1 | 348/348 | 100.00 |
+| clean | 18 | 1458/1458 | 100.00 | 18 | 0 | 186 | 233 | 3347 | 0 | 0 | 0 | 494/494 | 100.00 |
+| synthetic-blur | 4 | 324/324 | 100.00 | 4 | 0 | 181 | 186 | 725 | 0 | 0 | 0 | 109/109 | 100.00 |
+| synthetic-combo | 6 | 483/486 | 99.38 | 5 | 0 | 315 | 337 | 1887 | 3 | 0 | 3 | 165/168 | 98.21 |
+| synthetic-harsh | 16 | 1207/1296 | 93.13 | 11 | 1 | 187 | 280 | 2987 | 88 | 1 | 5 | 403/433 | 93.07 |
+| synthetic-light | 5 | 405/405 | 100.00 | 5 | 0 | 197 | 206 | 986 | 0 | 0 | 0 | 135/135 | 100.00 |
+| synthetic-noise | 4 | 323/324 | 99.69 | 3 | 0 | 203 | 216 | 812 | 1 | 0 | 0 | 101/102 | 99.02 |
+| synthetic-perspective | 5 | 405/405 | 100.00 | 5 | 0 | 290 | 308 | 1452 | 0 | 0 | 0 | 143/143 | 100.00 |
+| synthetic-print | 7 | 565/567 | 99.65 | 6 | 0 | 189 | 197 | 1326 | 2 | 0 | 0 | 180/182 | 98.90 |
+| synthetic-rotated | 5 | 400/405 | 98.77 | 3 | 0 | 306 | 358 | 1530 | 5 | 0 | 5 | 134/139 | 96.40 |
+real photos in this manifest: 0

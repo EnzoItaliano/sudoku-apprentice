@@ -1,0 +1,494 @@
+{
+	"samples": [
+		{
+			"answer": "..587.6..84..9........531...7.13.....61..2.452..7.69....3.6...74.......2..9.2.4..",
+			"category": "clean",
+			"file": "clean-01.png",
+			"notes": "app board 540x960",
+			"split": "tune"
+		},
+		{
+			"answer": "....5.7411.5.7...8...........4.3......14..9..83692.....485.1.3...9.86..2.1...3859",
+			"category": "clean",
+			"file": "clean-02.png",
+			"notes": "app board 360x640",
+			"split": "tune"
+		},
+		{
+			"answer": ".9..816..7.84....9312..75.4.....2.....4....62.2.39.4.5...8.9.43..3......9.1......",
+			"category": "clean",
+			"file": "clean-03.png",
+			"notes": "app board 1080x1920, cell selected",
+			"split": "tune"
+		},
+		{
+			"answer": "........19....28.....5...6..76...5....4.3......96.7..4......2..24..58.1..6....9.5",
+			"category": "clean",
+			"file": "clean-04.png",
+			"notes": "app board 540x960",
+			"split": "holdout"
+		},
+		{
+			"answer": "....5.631.2..8..4.........9...1...9.67.......14..38.........1.75.......27.3.62...",
+			"category": "clean",
+			"file": "clean-05.png",
+			"notes": "app board 540x960, cell selected",
+			"split": "holdout"
+		},
+		{
+			"answer": "9.3......46.58...2.....6.7.5386.2..16.4.....5.1.....8..7.13..548.1.4..6........2.",
+			"category": "clean",
+			"file": "clean-06.png",
+			"notes": "app board 360x640, cell selected",
+			"split": "holdout"
+		},
+		{
+			"answer": "..3....2....4.1.....195.....4...9...3..6....17......93...12..67......5..6.4.7.2..",
+			"category": "clean",
+			"file": "clean-07.png",
+			"notes": "app board 720x1280",
+			"split": "holdout"
+		},
+		{
+			"answer": ".....1..3.543...92..3................8....3569.67....4.....7.85..16.9....2...8...",
+			"category": "clean",
+			"file": "clean-08.png",
+			"notes": "app board 720x1280, cell selected",
+			"split": "holdout"
+		},
+		{
+			"answer": "..9..1...8....2.5..5....8..9.128.3.448.79..15.2...47....8.3...6..4..7.....7.....9",
+			"category": "clean",
+			"file": "clean-09.png",
+			"notes": "app board 1080x2400",
+			"split": "holdout"
+		},
+		{
+			"answer": "......49.........2.68.9.....1.5..6..4...8.......962..41......2...3.2..78..9..81.6",
+			"category": "clean",
+			"file": "clean-10.png",
+			"notes": "app board 1080x1920",
+			"split": "holdout"
+		},
+		{
+			"answer": ".831...4.4....6.12.....4..9..4..3...5.8..9723.2.715...73.69..8.8415273.6.9..48.75",
+			"category": "clean",
+			"file": "clean-11.png",
+			"notes": "app board 800x1280, cell selected",
+			"split": "holdout"
+		},
+		{
+			"answer": "...619327...8..1.431....6........93..6.3.748.9...2..16.941..2....29.6....83.4...9",
+			"category": "clean",
+			"file": "clean-12.png",
+			"notes": "app board 1200x1600",
+			"split": "holdout"
+		},
+		{
+			"answer": "...19.2.43.1.....92.....7.....9....1......4...1.7.4.6...8.3.6....64.......5.19..2",
+			"category": "synthetic-print",
+			"file": "synthetic-print-01.png",
+			"notes": "NotoSerif-Regular.ttf",
+			"split": "tune"
+		},
+		{
+			"answer": ".5...72.....1...94..2..9.31.8.....6.4.3...82.....6.4...28.36.4.....2.3..3..7.8.52",
+			"category": "synthetic-print",
+			"file": "synthetic-print-02.png",
+			"notes": "AdwaitaSans-Regular.ttf",
+			"split": "holdout"
+		},
+		{
+			"answer": ".7234...5.51..6.8...69...2..4.........57..9..2.8.3.6.........9678..6..5.....2.4..",
+			"category": "synthetic-print",
+			"file": "synthetic-print-03.png",
+			"notes": "Cantarell-VF.otf",
+			"split": "holdout"
+		},
+		{
+			"answer": "45..2......8.49..5..9...7.48...5......37....1.7..32..6...9...1.5.2.......3.....8.",
+			"category": "synthetic-print",
+			"file": "synthetic-print-04.png",
+			"notes": "LiberationMono-Regular.ttf",
+			"split": "holdout"
+		},
+		{
+			"answer": "......2.....1.5.6.....7.589.28.1.....5..9.4.....7...9.....5.9....78.3.....4.67..2",
+			"category": "synthetic-rotated",
+			"file": "synthetic-rotated-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; rotated 6.3 deg",
+			"split": "tune"
+		},
+		{
+			"answer": "..463.5..73................9...5..4.....2.35...6.1.7..36...2.9....3.18....94...1.",
+			"category": "synthetic-rotated",
+			"file": "synthetic-rotated-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; rotated 3.1 deg",
+			"split": "holdout"
+		},
+		{
+			"answer": "..72..834...57.6...8..9.2...627...483...4...68...5.9...28...79...6..74..7..9.4..2",
+			"category": "synthetic-rotated",
+			"file": "synthetic-rotated-03.jpg",
+			"notes": "app board; rotated 8.8 deg",
+			"split": "holdout"
+		},
+		{
+			"answer": ".....9.826...3...1.9.6..74..8.42....7..3...64....1...9.3...5..881..7.4....784.3.5",
+			"category": "synthetic-rotated",
+			"file": "synthetic-rotated-04.jpg",
+			"notes": "print Cantarell-VF.otf; rotated -4.0 deg",
+			"split": "holdout"
+		},
+		{
+			"answer": "576...31.23.....4...4.62.7...84.6.....2.3.89.745.9..6....1...8..5.973..6.276.59.1",
+			"category": "synthetic-perspective",
+			"file": "synthetic-perspective-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; corners moved up to 7%",
+			"split": "tune"
+		},
+		{
+			"answer": ".....37..173......2..718...63..7.....84.....67.25.....3.78..29....2375...2..4931.",
+			"category": "synthetic-perspective",
+			"file": "synthetic-perspective-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; corners moved up to 5%",
+			"split": "holdout"
+		},
+		{
+			"answer": "..1....4.....6...5.83.1..2.34.9......5.2..1....6....7.7......9.....8..67.951..2..",
+			"category": "synthetic-perspective",
+			"file": "synthetic-perspective-03.jpg",
+			"notes": "app board; corners moved up to 5%",
+			"split": "holdout"
+		},
+		{
+			"answer": "2.4.9..7.......9.6.5.....2....4.3.......821.384..........9....2.....8.5..6..5743.",
+			"category": "synthetic-perspective",
+			"file": "synthetic-perspective-04.jpg",
+			"notes": "print Cantarell-VF.otf; corners moved up to 7%",
+			"split": "holdout"
+		},
+		{
+			"answer": ".4.7.5198.5...1.24....4.65...5.......8.....3.7.3.8.......4.....62.918....91.32...",
+			"category": "synthetic-light",
+			"file": "synthetic-light-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; shadow down to 44%",
+			"split": "tune"
+		},
+		{
+			"answer": ".5.9.1.6...47....81..52...92......36....6...4....479...7.6..2...82.....35........",
+			"category": "synthetic-light",
+			"file": "synthetic-light-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; shadow down to 37%",
+			"split": "holdout"
+		},
+		{
+			"answer": "8.1.9.3....2........43...68..9.......13.57.82.....26159..7...4....543..6.46.1....",
+			"category": "synthetic-light",
+			"file": "synthetic-light-03.jpg",
+			"notes": "app board; shadow down to 36%",
+			"split": "holdout"
+		},
+		{
+			"answer": "..5..239.9..4.........875..49.....3...3...7..7.8......1....59..3..879.62........3",
+			"category": "synthetic-light",
+			"file": "synthetic-light-04.jpg",
+			"notes": "print Cantarell-VF.otf; shadow down to 40%",
+			"split": "holdout"
+		},
+		{
+			"answer": ".9..852.7...7...9....4....19....8....2....47.64....8....7..1..5.........8.152....",
+			"category": "synthetic-blur",
+			"file": "synthetic-blur-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; blur factor 2.0",
+			"split": "tune"
+		},
+		{
+			"answer": "8..1.....1.9.2.....423.......5961.......5...82.......3..35.7.61...8...24.684..9..",
+			"category": "synthetic-blur",
+			"file": "synthetic-blur-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; blur factor 2.2",
+			"split": "holdout"
+		},
+		{
+			"answer": "..145...9.2....81...3.....2...62.....1.3...4.....9..8......8..73..547...7.81..3.4",
+			"category": "synthetic-blur",
+			"file": "synthetic-blur-03.jpg",
+			"notes": "app board; blur factor 1.9",
+			"split": "holdout"
+		},
+		{
+			"answer": "4.96.158......7.616.7.8............32.1...4..93.....5.36517...4..83...1.....45...",
+			"category": "synthetic-blur",
+			"file": "synthetic-blur-04.jpg",
+			"notes": "print Cantarell-VF.otf; blur factor 2.9",
+			"split": "holdout"
+		},
+		{
+			"answer": "....3.7....15.....47..1.5...19....28....5.4....7...39576.1.9.....2.4..6...4..697.",
+			"category": "synthetic-noise",
+			"file": "synthetic-noise-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; gaussian noise sigma 14",
+			"split": "tune"
+		},
+		{
+			"answer": ".2.1.5...8.7...3..9......6.........45...73...28..41.....56...8.....8.4...1......2",
+			"category": "synthetic-noise",
+			"file": "synthetic-noise-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; gaussian noise sigma 18",
+			"split": "holdout"
+		},
+		{
+			"answer": "...87..9174.....3.8..1....4.1..83............23..51...48.9..7....5....8..7..1....",
+			"category": "synthetic-noise",
+			"file": "synthetic-noise-03.jpg",
+			"notes": "app board; gaussian noise sigma 10",
+			"split": "holdout"
+		},
+		{
+			"answer": ".5.1.8.2....9.....823......3..7....6.7...1.5..6.8..4..1....926.....5...4...3...9.",
+			"category": "synthetic-noise",
+			"file": "synthetic-noise-04.jpg",
+			"notes": "print Cantarell-VF.otf; gaussian noise sigma 12",
+			"split": "holdout"
+		},
+		{
+			"answer": "82...1....7.4..8......2..9.1..5..9..9...68..2.3....6.....6.4.1.7.....5.6.857.32.9",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; corners up to 5%, shadow down to 55%, blur 1.5, noise 6",
+			"split": "tune"
+		},
+		{
+			"answer": "8.923.1....79.....3..1.69.....7......5...9.18.......9..325.8....7..6...3..539..6.",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; corners up to 3%, shadow down to 59%, blur 1.5, noise 6",
+			"split": "holdout"
+		},
+		{
+			"answer": "...2..97..2..8....36.........47.91.8....3.76.9756.82..58...2.9.7..35.8..24.8..5..",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-03.jpg",
+			"notes": "app board; corners up to 5%, shadow down to 52%, blur 1.5, noise 6",
+			"split": "holdout"
+		},
+		{
+			"answer": ".8.....963.9.1.7..7...6.....97...52.1..2....8...9...3....32..5.85.1.73.......5.1.",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-04.jpg",
+			"notes": "print Cantarell-VF.otf; corners up to 3%, shadow down to 62%, blur 1.5, noise 6",
+			"split": "holdout"
+		},
+		{
+			"answer": "7.896.14...17.....6.9..275..67....9.8..3...2.1...96...5...89273..42....9..2..38..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-lowres-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; scaled to 28%",
+			"split": "tune"
+		},
+		{
+			"answer": ".......6..37.1.5..5...83..9.69.4..12.....9.86...1.....71.9.......3...6...5....3..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-lowres-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; scaled to 21%",
+			"split": "holdout"
+		},
+		{
+			"answer": ".3..4..787.....42.8..3..5....3..6...5..8.......1.3..........8.74.5.1....62.4.3.5.",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-lowres-03.jpg",
+			"notes": "app board; scaled to 20%",
+			"split": "holdout"
+		},
+		{
+			"answer": "3....6.2....45.3..2.4.....55..24.8.........5..82..19...1579.....2..8.59.8936..7..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavyblur-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; blur factor 3.6",
+			"split": "tune"
+		},
+		{
+			"answer": "....9.1..9..4...8...8...26..74..9.512..6.18...3.5...2.....1..9.7.........2...6..7",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavyblur-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; blur factor 4.2",
+			"split": "holdout"
+		},
+		{
+			"answer": "..2...8.....8...1.8......491.42...95..3.1.....294.8......1.3.74.9.5...833...89..1",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavyblur-03.jpg",
+			"notes": "app board; blur factor 3.9",
+			"split": "holdout"
+		},
+		{
+			"answer": "9..4....184..97.....3..6...3..8.....6..95..4..98.2351.1.....36.7.6.....42.4..8.5.",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavynoise-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; gaussian noise sigma 37",
+			"split": "tune"
+		},
+		{
+			"answer": "..5..982.1.6.....9.398........1..5847..9..1..........3.28.4....6.7..3.4...4....7.",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavynoise-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; gaussian noise sigma 33",
+			"split": "holdout"
+		},
+		{
+			"answer": "....2.3....91...8...13..9......1..4...79..2..18.25.....5..7....4......5.2.3..6...",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-heavynoise-03.jpg",
+			"notes": "app board; gaussian noise sigma 42",
+			"split": "holdout"
+		},
+		{
+			"answer": ".7........62..1.3.4...8672..5..68...8.9.......23.5....24....6.........43...6.41.2",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-steep-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; rotated 22.8 deg, scale 0.8, corners moved up to 7%",
+			"split": "tune"
+		},
+		{
+			"answer": "...4....75.4.6...3.1.3..58..2.........1......7.....8626..7...3.9..6.8.5..8.5294..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-steep-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; rotated 20.6 deg, scale 0.8, corners moved up to 8%",
+			"split": "holdout"
+		},
+		{
+			"answer": "...4.....5.4.6...3.1.3..58.42......5..1............86.6..7...3.9....8.5..8..294..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-steep-03.jpg",
+			"notes": "app board; rotated 22.3 deg, scale 0.8, corners moved up to 7%",
+			"split": "holdout"
+		},
+		{
+			"answer": "87.1.5.....36..8.1.9..3...5.5.3....4....2....2...8.63.7....8.62..5......9......17",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-smudge-01.jpg",
+			"notes": "print NotoSerif-Regular.ttf; glare patches and pen strokes",
+			"split": "tune"
+		},
+		{
+			"answer": "97...1.28.2.5.........8..9...795....3..2.7...8............1.5..7.......2.6....4..",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-smudge-02.jpg",
+			"notes": "print AdwaitaSans-Regular.ttf; glare patches and pen strokes",
+			"split": "holdout"
+		},
+		{
+			"answer": "...4.........18.5.4..6.5123...5.2.......8.5..26...7.3..4..5....782...6....6.....4",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-smudge-03.jpg",
+			"notes": "app board; glare patches and pen strokes",
+			"split": "holdout"
+		},
+		{
+			"answer": "...4.........18.5.4..6.5123...5.2.......8.....6...7.31.4......8782...6....6.....4",
+			"category": "clean",
+			"file": "clean-13.png",
+			"notes": "app board 480x854",
+			"split": "holdout2"
+		},
+		{
+			"answer": "..4......7....943.......1..4.37..6..5..9.6.....7.14..2.......8..15.....3..284...5",
+			"category": "clean",
+			"file": "clean-14.png",
+			"notes": "app board 600x1024, cell selected",
+			"split": "holdout2"
+		},
+		{
+			"answer": "...4.........18.5.4....5123...5.2.......8.....6...7.31.4......8782...6....6.....4",
+			"category": "clean",
+			"file": "clean-15.png",
+			"notes": "app board 640x1136",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".76..9...5...8.3.2..43....7........361..3......94.2.....2...95.....657.8....4....",
+			"category": "clean",
+			"file": "clean-16.png",
+			"notes": "app board 1080x2340, cell selected",
+			"split": "holdout2"
+		},
+		{
+			"answer": "....7.5..94.8......7..6..81..91...7.......3..2......6....7.6...5...84....8.2.379.",
+			"category": "clean",
+			"file": "clean-17.png",
+			"notes": "app board 1440x2560",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".3.9....5...45..7.2......1.....25..6..5.13.4...2...3.........6.18...4.29....7....",
+			"category": "clean",
+			"file": "clean-18.png",
+			"notes": "app board 900x1600, cell selected",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".3......5...45.97.2.9...6.......5..6..5.13.4...2...3.........611..5.4..992..7....",
+			"category": "synthetic-print",
+			"file": "synthetic-print-05.png",
+			"notes": "NotoSans-Bold.ttf",
+			"split": "holdout2"
+		},
+		{
+			"answer": "97...1.28.2.5.....1......9...795....3..2.7...8............165..71.4....2.6....4..",
+			"category": "synthetic-print",
+			"file": "synthetic-print-06.png",
+			"notes": "NotoSerif-Bold.ttf",
+			"split": "holdout2"
+		},
+		{
+			"answer": "......6...84..2...5....9...3...7..41.7.9........6..3.7..62......5..4...2....3.7.5",
+			"category": "synthetic-print",
+			"file": "synthetic-print-07.png",
+			"notes": "FantasqueSansMNerdFontMono-Regular.ttf",
+			"split": "holdout2"
+		},
+		{
+			"answer": "....3.........4..7397.5...8...2.78....4....79..1.9.......5.....9.31..5...7...61.3",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-05.jpg",
+			"notes": "print NotoSans-Bold.ttf; corners up to 5%, shadow down to 63%, blur 1.5, noise 6",
+			"split": "holdout2"
+		},
+		{
+			"answer": "35.6....2....8..9..94...6.5.......3....9..4.7.26....1..4.8......7.4.5.2....7.6...",
+			"category": "synthetic-combo",
+			"file": "synthetic-combo-06.jpg",
+			"notes": "print FantasqueSansMNerdFontMono-Regular.ttf; corners up to 5%, shadow down to 51%, blur 1.5, noise 6",
+			"split": "holdout2"
+		},
+		{
+			"answer": "..19...43..5.8.9..2....6.....4.7..3..7....1.......1.65..236..8.......6....92.....",
+			"category": "synthetic-perspective",
+			"file": "synthetic-perspective-05.jpg",
+			"notes": "app board; corners moved up to 7%",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".2.7..1....8..4....3...2....9..28....6..1.8.......39.5...9...38..6...5.445.......",
+			"category": "synthetic-light",
+			"file": "synthetic-light-05.jpg",
+			"notes": "print NotoSerif-Bold.ttf; shadow down to 38%",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".9....4.........7...2..76.8.2..8.14..7.9.4..2..8......61....7.9....3..1.3...9...4",
+			"category": "synthetic-rotated",
+			"file": "synthetic-rotated-05.jpg",
+			"notes": "print FantasqueSansMNerdFontMono-Regular.ttf; rotated 11.0 deg",
+			"split": "holdout2"
+		},
+		{
+			"answer": ".8...........291..351.7.....3.6..5........3747...........98...24....67....5.4..3.",
+			"category": "synthetic-harsh",
+			"file": "synthetic-harsh-smudge-04.jpg",
+			"notes": "print NotoSans-Bold.ttf; glare patches and pen strokes",
+			"split": "holdout2"
+		}
+	]
+}

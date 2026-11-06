@@ -175,3 +175,7 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# === Personal sample photos (story 028); the manifest stays tracked ===
+prototypes/picture-import/samples/photos/*
+!prototypes/picture-import/samples/photos/manifest.json

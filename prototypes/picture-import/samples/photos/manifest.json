@@ -1,0 +1,60 @@
+{
+	"samples": [
+   		{
+   		"file": "puzzle_1.jpg",
+   		"answer": "...63....81......69......3...2...3....5...7.2...59.........1...14...8.........2.5",
+   		"category": "photo-rotated-small",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_2.jpg",
+   		"answer": "...7......6....9.119......2......48....6.5.....3..7.......4....8...9.64.21.......",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_3.jpg",
+   		"answer": "5.2......8....1........4.3....89........4.5.8.4....1..9.....8.5..5...2.....7.6...",
+   		"category": "photo-rotated-small",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_4.jpg",
+   		"answer": "...7...4..3.2...........189.....9...19...8...6.....7.2..5............61...254....",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_5.jpg",
+   		"answer": "....7.3.17.....5.....2.......7...8..8.4..........91..343.....7.....15....2...9.6.",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_6.jpg",
+   		"answer": "2.9.7...........38....12......4..9........5.46.3.......9....8.....3.6.2..1..9..7.",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_7.jpg",
+   		"answer": ".....42.....17......8...3.......3.......6.9.74.9.....5.8.....5.56.....4.....92...",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		},
+   		{
+   		"file": "puzzle_8.jpg",
+   		"answer": ".......84...6.8....72......91.............1...5.2.37......5...75.3.9..........26.",
+   		"category": "photo-straight",
+   		"split": "photos",
+   		"notes": "puzzle booklet, daylight"
+   		}
+   ]
+}
