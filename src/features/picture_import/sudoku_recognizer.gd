@@ -31,7 +31,15 @@ func _init(templates: GlyphTemplates = null) -> void:
 
 
 ## Reads the puzzle in [param bytes] (a PNG, JPEG or WebP file's content).
-func recognize(bytes: PackedByteArray) -> RecognitionResult:
+## [br][br]
+## [param should_stop], when valid, takes no arguments, returns a [bool] and is called on
+## this thread before the decode, the grid search and the digit read. Once it returns
+## [code]true[/code], the result is a new [RecognitionResult] with its default failure
+## ([constant RecognitionResult.Failure.UNREADABLE]): it says nothing about the picture and
+## is not for showing to the player.
+func recognize(bytes: PackedByteArray, should_stop: Callable = Callable()) -> RecognitionResult:
+	if _stop_requested(should_stop):
+		return RecognitionResult.new()
 	var started: int = Time.get_ticks_usec()
 	var result := RecognitionResult.new()
 	var picture: Image = PictureDecoder.decode(bytes)
@@ -46,12 +54,16 @@ func recognize(bytes: PackedByteArray) -> RecognitionResult:
 	var detail: Image = GridLocator.limited(picture, GridLocator.DETAIL_SIDE)
 	var detect: Image = GridLocator.limited(detail.duplicate(), GridLocator.DETECT_SIDE)
 	var decoded: int = Time.get_ticks_usec()
+	if _stop_requested(should_stop):
+		return RecognitionResult.new()
 
 	var found: Dictionary = GridLocator.locate(detail, detect)
 	var located: int = Time.get_ticks_usec()
 	if found.is_empty():
 		result.usec = {"decode": decoded - started, "grid": located - decoded, "total": located - started}
 		return result
+	if _stop_requested(should_stop):
+		return RecognitionResult.new()
 
 	var templates: GlyphTemplates = _templates if _templates != null else GlyphTemplates.shared()
 	var cells: Dictionary = DigitReader.new(templates).read_grid(found["warped"])
@@ -63,6 +75,10 @@ func recognize(bytes: PackedByteArray) -> RecognitionResult:
 	result.usec = {"decode": decoded - started, "grid": located - decoded,
 			"cells": finished - located, "total": finished - started}
 	return result
+
+
+func _stop_requested(should_stop: Callable) -> bool:
+	return should_stop.is_valid() and should_stop.call()
 
 
 # The picture cropped around the grid, so its digits are large enough to compare.

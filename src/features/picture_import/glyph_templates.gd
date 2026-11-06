@@ -42,6 +42,8 @@ static func shared() -> GlyphTemplates:
 	_lock.lock()
 	if _shared == null:
 		_shared = from_fonts(default_fonts())
+		if OS.is_debug_build():
+			print("GlyphTemplates: %d templates built" % _shared.digits.size())
 	_lock.unlock()
 	return _shared
 

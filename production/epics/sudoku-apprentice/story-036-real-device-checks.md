@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/game-brief.md`
-**Requirement**: `Brief MVP features 1 and 7`; tech debt TD-010, TD-016, TD-018, TD-031
+**Requirement**: `Brief MVP features 1 and 7`; tech debt TD-016, TD-018, TD-031
 
 **ADR Governing Implementation**: N/A (minimal — no ADRs)
 **ADR Decision Summary**: N/A (minimal — no ADRs)
@@ -26,7 +26,6 @@
 
 ## Acceptance Criteria
 
-- [ ] With a real controller, the D-pad or stick, A, B, LB/RB, X, Y and Select all do what they should on the board, and the layout is kept or changed based on that (TD-010).
 - [ ] On a real phone, pressing HOME and resuming, and the back button, lose no progress across a restart of the app (TD-016).
 - [ ] The app is checked in at least one other web browser, with its result recorded (TD-016).
 - [ ] On a real phone the app stays in portrait, and rendering shows nothing wrong, including the canvas shader the emulator's GPU could not link (TD-018).
@@ -38,7 +37,8 @@
 
 ## Implementation Notes
 
-- Needs the user: a phone, a controller and a decision on where the signing key lives. The Xiaomi 15T Pro (Android 16) is already set up for adb.
+- Needs the user: a phone and a decision on where the signing key lives. The Xiaomi 15T Pro (Android 16) is already set up for adb.
+- Real-controller check dropped: the user decided on 2026-11-06 that this app doesn't need a controller. The gamepad code stays as it is (TD-010 closed).
 - Already done on that phone: installed over adb and ran the picture import in a debug build. Portrait lock and rendering weren't specifically checked.
 - `export/android/java_sdk_path` is empty in the editor settings, although `docs/android-setup.md` says it's set. Set it, or a normal export fails.
 - The app doesn't save while `unlock_all_for_testing` is on, so test these with it off. That setting is still an uncommitted local change in `src/app/app_root.tscn`.
