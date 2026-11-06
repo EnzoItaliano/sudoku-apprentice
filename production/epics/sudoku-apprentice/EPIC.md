@@ -52,3 +52,14 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 026 | Solver engine with step explanations | Logic | Ready | N/A |
 | 027 | Solver screen | UI | Ready | N/A |
 | 028 | Picture import — prototype and go/no-go | Integration | Ready | N/A |
+| 029 | Picture import on the solver screen | UI | Ready | N/A |
+| 030 | Picture import robustness and missing checks | Integration | Ready | N/A |
+| 031 | Solver engine cleanup | Logic | Ready | N/A |
+| 032 | Solver screen polish and layout checks | UI | Ready | N/A |
+| 033 | Shared UI style helper and small UI fixes | UI | Ready | N/A |
+| 034 | Puzzle generator cleanup | Logic | Ready | N/A |
+| 035 | Test and export reliability | Integration | Ready | N/A |
+| 036 | Real-device checks | Integration | Ready | N/A |
+| 037 | pt_BR review and template refresh | Config/Data | Ready | N/A |
+| 038 | App icon | Visual/Feel | Ready | N/A |
+| 039 | Camera capture for picture import | UI | Ready | N/A |
