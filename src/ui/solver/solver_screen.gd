@@ -16,6 +16,10 @@ extends Control
 ## same puzzle; Clear empties the board; loading another puzzle resets the steps.
 ## Pasting works in editing only (Edit or Clear first while stepping).
 ##
+## Picture (editing only) opens a [PictureImportView] over the screen: the player chooses
+## a picture and corrects what was read, and the result comes back through
+## [method load_puzzle], so it is validated like any other puzzle when Solve is pressed.
+##
 ## Keyboard and gamepad: the [code]board_pencil[/code] action (P, gamepad Y; the
 ## solver has no pencil mode) moves between the board and the buttons. On the
 ## buttons, the arrows / d-pad move focus and Enter / A presses.
@@ -106,6 +110,8 @@ var _solved_locale: String = ""
 ## True while keys and pad drive the board (and step keys); false while they move
 ## focus over the buttons. Toggled by [code]board_pencil[/code].
 var _board_active: bool = true
+## The picture-import flow; visible only while the player is in it.
+var _import_view: PictureImportView
 
 @onready var _text_panel: PanelContainer = %TextPanel
 @onready var _margin: MarginContainer = %Margin
@@ -120,6 +126,7 @@ var _board_active: bool = true
 @onready var _previous_button: Button = %PreviousButton
 @onready var _next_button: Button = %NextButton
 @onready var _show_rest_button: Button = %ShowRestButton
+@onready var _picture_button: Button = %PictureButton
 @onready var _solve_button: Button = %SolveButton
 @onready var _clear_button: Button = %ClearButton
 @onready var _view: BoardView = %BoardView
@@ -145,6 +152,8 @@ func _ready() -> void:
 	_view.digit_placed.connect(_on_board_used.unbind(2))
 	_view.digit_cleared.connect(_on_board_used.unbind(1))
 	_view.set_board(BoardState.new())
+	_build_import_view()
+	_picture_button.pressed.connect(open_picture_import)
 	_render()
 	_focus_main_button.call_deferred()
 
@@ -163,7 +172,7 @@ func _input(event: InputEvent) -> void:
 	# shoulder buttons move through the steps and up/down scroll the explanation.
 	# Read before the GUI, which would use
 	# the arrows to move focus. A stick push is left to the d-pad.
-	if not is_visible_in_tree() or event is InputEventJoypadMotion \
+	if not is_visible_in_tree() or event is InputEventJoypadMotion or _import_view.visible \
 			or (_paste_edit.has_focus() and event is InputEventKey):
 		return
 	if event.is_action_pressed(&"board_pencil"):
@@ -186,6 +195,19 @@ func _input(event: InputEvent) -> void:
 ## The board view (for tests and the screenshot procedure).
 func board_view() -> BoardView:
 	return _view
+
+
+## The picture-import view (for tests and the screenshot procedure).
+func picture_import_view() -> PictureImportView:
+	return _import_view
+
+
+## Opens the picture-import flow over the screen. Does nothing while stepping.
+func open_picture_import() -> void:
+	if session != null:
+		return
+	_import_view.open()
+	_update_board_input()
 
 
 ## The puzzle being edited as 81 characters ('.' for blanks), or the givens of
@@ -270,9 +292,49 @@ func _edit_puzzle(text: String) -> void:
 	_error = NO_ERROR
 	_conflicts.clear()
 	_view.set_board(BoardState.new())
+	# Assigned whole: set_entry would redraw the board once per cell. _render redraws it.
+	var digits: PackedInt32Array = _view.entries.duplicate()
 	for cell: int in text.length():
-		_view.set_entry(cell, text[cell].to_int())
+		digits[cell] = text[cell].to_int()
+	_view.entries = digits
 	_render()
+
+
+func _build_import_view() -> void:
+	_import_view = PictureImportView.new()
+	_import_view.panel_color = panel_color
+	_import_view.panel_edge_color = panel_edge_color
+	_import_view.panel_edge_width = panel_edge_width
+	_import_view.title_color = title_color
+	_import_view.body_color = body_color
+	_import_view.error_color = error_color
+	_import_view.focus_color = focus_color
+	_import_view.button_color = button_color
+	_import_view.secondary_button_color = secondary_button_color
+	_import_view.button_text_color = button_text_color
+	_import_view.title_font_size = title_font_size
+	_import_view.body_font_size = body_font_size
+	_import_view.button_font_size = button_font_size
+	_import_view.panel_margin = panel_margin
+	_import_view.row_gap = row_gap
+	_import_view.button_radius = button_radius
+	_import_view.button_padding = button_padding
+	_import_view.button_height = button_height
+	add_child(_import_view)
+	_import_view.closed.connect(_on_import_closed)
+	_import_view.puzzle_accepted.connect(_on_puzzle_imported)
+
+
+func _on_import_closed() -> void:
+	_update_board_input()
+	_focus_main_button()
+
+
+# The grid always gives 81 valid characters; a refusal would still show this screen's
+# own error, because the view closes either way.
+func _on_puzzle_imported(text: String) -> void:
+	_import_view.close()
+	load_puzzle(text)
 
 
 func _on_solve_pressed() -> void:
@@ -354,6 +416,8 @@ func _render() -> void:
 	_show_rest_button.text = tr("Show the rest")
 	_solve_button.text = tr("Solve") if editing else tr("Edit")
 	_clear_button.text = tr("Clear")
+	_picture_button.text = tr("Picture")
+	_picture_button.visible = editing
 	_previous_button.visible = not editing
 	_next_button.visible = not editing
 	_show_rest_button.visible = false
@@ -432,7 +496,7 @@ func _render_step() -> void:
 # total, every button gets at least its own need and all text shows.
 func _share_button_row() -> void:
 	var font: Font = _next_button.get_theme_font(&"font")
-	for button: Button in [_previous_button, _next_button, _show_rest_button, _solve_button, _clear_button]:
+	for button: Button in [_previous_button, _next_button, _show_rest_button, _picture_button, _solve_button, _clear_button]:
 		button.size_flags_stretch_ratio = font.get_string_size(
 				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x + 2.0 * button_padding
 
@@ -452,7 +516,8 @@ func _error_text() -> String:
 # The board reads keys and pad buttons only while editing and the paste field is
 # not being typed in (its digit keys would otherwise land on the board).
 func _update_board_input() -> void:
-	_view.set_process_input(session == null and _board_active and not _paste_edit.has_focus())
+	_view.set_process_input(session == null and _board_active and not _paste_edit.has_focus() \
+			and not _import_view.visible)
 
 
 func _show_text(text: String, color: Color) -> void:
@@ -505,9 +570,9 @@ func _apply_style() -> void:
 	_paste_edit.add_theme_color_override(&"font_placeholder_color", placeholder_color)
 	for button: Button in [_next_button, _show_rest_button, _solve_button]:
 		_style_button(button, button_color, height)
-	for button: Button in [_previous_button, _next_button, _show_rest_button, _solve_button, _clear_button]:
+	for button: Button in [_previous_button, _next_button, _show_rest_button, _picture_button, _solve_button, _clear_button]:
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	for button: Button in [_previous_button, _clear_button, _load_button]:
+	for button: Button in [_previous_button, _picture_button, _clear_button, _load_button]:
 		_style_button(button, secondary_button_color, height)
 
 

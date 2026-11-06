@@ -1,0 +1,12 @@
+Reviewed-Content-Hash: src/features/picture_import/digit_reader.gd f1be2adbf0ff4e3bf4be8923ecb1fb7e9f7a865b
+Reviewed-Content-Hash: src/features/picture_import/glyph_templates.gd e21828ea59e5ca9624db4a2896809edaec1e95bc
+Reviewed-Content-Hash: src/features/picture_import/grid_locator.gd d593ffd1fae3e82cd8717ac469ecf70ebe745f4e
+Reviewed-Content-Hash: src/features/picture_import/picture_decoder.gd 8da99c2b4238ff2146ff580ccfdfb58314e21dd9
+Reviewed-Content-Hash: src/features/picture_import/picture_importer.gd 0f1c6e1826a0354525afafeb39fb143a0b811244
+Reviewed-Content-Hash: src/features/picture_import/recognition_result.gd b2501a2760afd5cb47d808fceaa9ae93b8f4a55a
+Reviewed-Content-Hash: src/features/picture_import/sudoku_recognizer.gd ccfb3ef7bf0b2c8d060c6cfa5a7743f4fcddd54b
+Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd 68e3c3ef6d29b8a7d5610daaa4846735368c9405
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 0c21a10e48bee6bb7fa82144103cbd8e69794f3b
+Reviewed-Content-Hash: src/ui/solver/solver_screen.tscn cb9ca32dc177210046f215d499b13cb2ccfa7155
+Reviewed-Content-Hash: src/translations/pt_BR.po 6293701213765a295518697dde29ad13b252f6e7
+Reviewed-Content-Hash: src/translations/en.pot 9c5be22c9ab180e14e83e2ba009a69cd1867d982

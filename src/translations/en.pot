@@ -536,3 +536,64 @@ msgstr ""
 
 msgid "This puzzle has more than one solution. Add more digits."
 msgstr ""
+
+msgid "Picture"
+msgstr ""
+
+msgid "Choose a picture"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "Read a puzzle from a picture"
+msgstr ""
+
+msgid "Choose a picture of a printed sudoku. Straight-on pictures work best. The picture stays on this device."
+msgstr ""
+
+msgid "Choose picture"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Reading the picture..."
+msgstr ""
+
+msgid "Check the puzzle"
+msgstr ""
+
+msgid "Use this puzzle"
+msgstr ""
+
+msgid "Other picture"
+msgstr ""
+
+msgid "No puzzle from this picture"
+msgstr ""
+
+msgid "Try another picture"
+msgstr ""
+
+msgid "Type the puzzle"
+msgstr ""
+
+msgid "Compare the whole grid with the picture, not only the marked cells: a digit that was hard to see can be missing with no mark. Tap any cell to change it. To empty a cell, tap it, then tap its digit again."
+msgstr ""
+
+#, c-format
+msgid "Cells marked to check: %d"
+msgstr ""
+
+msgid "Straight-on pictures work best."
+msgstr ""
+
+msgid "The picture chooser could not be opened. Try again, or type the puzzle on the board."
+msgstr ""
+
+msgid "That file could not be read as a picture. Try another picture (PNG, JPEG or WebP), or type the puzzle on the board."
+msgstr ""
+
+msgid "No sudoku grid was found in that picture. Try another picture, taken straight on, or type the puzzle on the board."
+msgstr ""

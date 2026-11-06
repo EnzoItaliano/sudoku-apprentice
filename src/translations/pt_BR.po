@@ -556,3 +556,64 @@ msgstr "Este quebra-cabeça não tem solução. Confira os dígitos que você di
 
 msgid "This puzzle has more than one solution. Add more digits."
 msgstr "Este quebra-cabeça tem mais de uma solução. Acrescente mais dígitos."
+
+msgid "Picture"
+msgstr "Imagem"
+
+msgid "Choose a picture"
+msgstr "Escolha uma imagem"
+
+msgid "Pictures"
+msgstr "Imagens"
+
+msgid "Read a puzzle from a picture"
+msgstr "Ler um quebra-cabeça de uma imagem"
+
+msgid "Choose a picture of a printed sudoku. Straight-on pictures work best. The picture stays on this device."
+msgstr "Escolha uma imagem de um sudoku impresso. Imagens tiradas bem de frente funcionam melhor. A imagem fica neste dispositivo."
+
+msgid "Choose picture"
+msgstr "Escolher imagem"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Reading the picture..."
+msgstr "Lendo a imagem..."
+
+msgid "Check the puzzle"
+msgstr "Confira o quebra-cabeça"
+
+msgid "Use this puzzle"
+msgstr "Usar este"
+
+msgid "Other picture"
+msgstr "Outra imagem"
+
+msgid "No puzzle from this picture"
+msgstr "Nenhum quebra-cabeça nesta imagem"
+
+msgid "Try another picture"
+msgstr "Tentar outra imagem"
+
+msgid "Type the puzzle"
+msgstr "Digitar o quebra-cabeça"
+
+msgid "Compare the whole grid with the picture, not only the marked cells: a digit that was hard to see can be missing with no mark. Tap any cell to change it. To empty a cell, tap it, then tap its digit again."
+msgstr "Compare o tabuleiro inteiro com a imagem, não só as células marcadas: um dígito difícil de ver pode estar faltando sem nenhuma marca. Toque em qualquer célula para alterá-la. Para esvaziar uma célula, toque nela e depois toque no dígito dela de novo."
+
+#, c-format
+msgid "Cells marked to check: %d"
+msgstr "Células marcadas para conferir: %d"
+
+msgid "Straight-on pictures work best."
+msgstr "Imagens tiradas bem de frente funcionam melhor."
+
+msgid "The picture chooser could not be opened. Try again, or type the puzzle on the board."
+msgstr "Não foi possível abrir o seletor de imagens. Tente de novo ou digite o quebra-cabeça no tabuleiro."
+
+msgid "That file could not be read as a picture. Try another picture (PNG, JPEG or WebP), or type the puzzle on the board."
+msgstr "Não foi possível ler esse arquivo como imagem. Tente outra imagem (PNG, JPEG ou WebP) ou digite o quebra-cabeça no tabuleiro."
+
+msgid "No sudoku grid was found in that picture. Try another picture, taken straight on, or type the puzzle on the board."
+msgstr "Nenhuma grade de sudoku foi encontrada nessa imagem. Tente outra imagem, tirada bem de frente, ou digite o quebra-cabeça no tabuleiro."
