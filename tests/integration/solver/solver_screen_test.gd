@@ -9,7 +9,7 @@ const SCREEN_SCENE: String = "res://src/ui/solver/solver_screen.tscn"
 const PATH_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
 ## A solved grid with its first three cells blank: three naked singles.
 const SOLVED_PUZZLE: String = "...678912672195348198342567859761423426853791713924856961537284287419635345286179"
-## "AI Escargot" (Arto Inkala, 2006), as in tests/unit/solver/solver_test.gd: the
+## "AI Escargot" (Arto Inkala, 2006), as in tests/unit/solver/solver_engine_test.gd: the
 ## techniques run out on it.
 const STUCK_PUZZLE: String = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
 ## Two 5s in row 1 (cells 0 and 4).

@@ -1,0 +1,4 @@
+Reviewed-Content-Hash: src/features/solver/solver_session.gd ac552b8637bf534aa36ed7f1428fa7cdf2ec1578
+Reviewed-Content-Hash: src/features/solver/step_explainer.gd a6b7a168359284cbc31a276ef96d01071e5f1bd1
+Reviewed-Content-Hash: tests/unit/solver/solver_engine_test.gd aaeca7e50d836327dc529129cdd5714afb68c98d
+Reviewed-Content-Hash: tests/integration/solver/solver_screen_test.gd 22be4bc1648b871d8ee09230d82a5911edeec4cf

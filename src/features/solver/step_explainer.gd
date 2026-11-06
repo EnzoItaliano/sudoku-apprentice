@@ -8,6 +8,9 @@ extends RefCounted
 ## digits and the reason. Every template is a literal string passed to tr(), so
 ## the translation coverage test (story 021) collects it. Pure logic: no Node.
 ##
+## A step this class cannot explain gets an empty text: an unknown technique, or a
+## step whose unit cannot be found on the board. A made-up unit is never printed.
+##
 ## Example:
 ## [codeblock]
 ## var text: String = StepExplainer.new().explain(step, board_before_step)
@@ -26,18 +29,30 @@ func explain(step: Dictionary, board: BoardState) -> String:
 					% [cell_name(p["cell"]), p["digit"]]
 		"hidden_single":
 			var p: Dictionary = step["placements"][0]
+			var unit: int = _hidden_single_unit(board, p["cell"], p["digit"])
+			if unit < 0:
+				return ""
 			return tr("In %s, %d fits in only one cell, %s, so it goes there.") \
-					% [unit_name(_hidden_single_unit(board, p["cell"], p["digit"])), p["digit"], cell_name(p["cell"])]
+					% [unit_name(unit), p["digit"], cell_name(p["cell"])]
 		"naked_pair":
+			var unit: int = _unit_with(cells, _elim_cells(elims))
+			if unit < 0:
+				return ""
 			return tr("%s can only hold %s, so in %s those two digits belong to these two cells. Remove them from the other cells: %s.") \
-					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(_unit_with(cells, _elim_cells(elims))), _elims_text(elims)]
+					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit), _elims_text(elims)]
 		"naked_triple":
+			var unit: int = _unit_with(cells, _elim_cells(elims))
+			if unit < 0:
+				return ""
 			return tr("%s together can only hold %s, so in %s those three digits belong to these three cells. Remove them from the other cells: %s.") \
-					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(_unit_with(cells, _elim_cells(elims))), _elims_text(elims)]
+					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit), _elims_text(elims)]
 		"hidden_pair":
 			var keep: int = _union(board, cells) & ~_elim_mask(elims)
+			var unit: int = _hidden_subset_unit(board, cells, keep)
+			if unit < 0:
+				return ""
 			return tr("In %s, %s can only go in %s, so those two cells hold no other digit. Remove: %s.") \
-					% [unit_name(_hidden_subset_unit(board, cells, keep)), _digits_text(keep), _cells_text(cells), _elims_text(elims)]
+					% [unit_name(unit), _digits_text(keep), _cells_text(cells), _elims_text(elims)]
 		"pointing_pair":
 			var digit: int = elims[0]["digit"]
 			var target: int = _unit_with(cells, _elim_cells(elims))
@@ -45,6 +60,8 @@ func explain(step: Dictionary, board: BoardState) -> String:
 			for ui: int in _common_units(cells):
 				if ui != target:
 					source = ui
+			if source < 0 or target < 0:
+				return ""
 			return tr("In %s, %d can only go in %s, all inside %s. So %d cannot be anywhere else in %s: remove it from %s.") \
 					% [unit_name(source), digit, _cells_text(cells), unit_name(target), digit, unit_name(target), _cells_text(_elim_cells(elims))]
 		"x_wing":

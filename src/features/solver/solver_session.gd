@@ -17,48 +17,59 @@ extends RefCounted
 ##     session.show_rest()                          # the "Show the rest" button
 ## [/codeblock]
 
-## The [method Solver.solve] result; [code]"steps"[/code] grows when
-## [method show_rest] adds the trial steps.
-var result: Dictionary
+## A copy of the session's own [method Solver.solve] result; its [code]"steps"[/code]
+## include the trial steps once [method show_rest] has added them. Read-only: changes
+## to the copy do not reach the session.
+var result: Dictionary:
+	get:
+		return _result.duplicate(true)
 ## Number of steps applied to the board being shown (0..[method step_count]).
-var position: int = 0
+## Assigning goes through [method go_to], so an out-of-range value is ignored.
+var position: int:
+	get:
+		return _position
+	set(value):
+		go_to(value)
 
 var _solver: Solver
+var _result: Dictionary
+var _position: int = 0
 var _boards: Array[BoardState] = []
 
 
-## Wraps [param solve_result] from [param solver] (kept to fill the rest on request).
+## Wraps a copy of [param solve_result] from [param solver] (kept to fill the rest
+## on request); [param solve_result] itself is never changed.
 func _init(solver: Solver, solve_result: Dictionary) -> void:
 	_solver = solver
-	result = solve_result
-	var work: BoardState = BoardState.from_string(result["givens"])
+	_result = solve_result.duplicate(true)
+	var work: BoardState = BoardState.from_string(_result["givens"])
 	if work == null:
 		return
 	_boards.append(work.copy())
-	for s: Dictionary in result["steps"]:
+	for s: Dictionary in _result["steps"]:
 		_apply(work, s)
 
 
 ## Number of steps (trial steps included once shown).
 func step_count() -> int:
-	return (result["steps"] as Array).size()
+	return (_result["steps"] as Array).size()
 
 
-## The step at [param index] (0-based), or {} when out of range.
+## A copy of the step at [param index] (0-based), or {} when out of range.
 func step(index: int) -> Dictionary:
 	if index < 0 or index >= step_count():
 		return {}
-	return result["steps"][index]
+	return (_result["steps"][index] as Dictionary).duplicate(true)
 
 
-## The step that produced the board being shown, or {} at position 0.
+## A copy of the step that produced the board being shown, or {} at position 0.
 func current_step() -> Dictionary:
-	return step(position - 1)
+	return step(_position - 1)
 
 
 ## True when the puzzle is valid and the techniques ran out before the end.
 func is_stuck() -> bool:
-	return result["status"] == Solver.Status.STUCK
+	return _result["status"] == Solver.Status.STUCK
 
 
 ## True once [method show_rest] has added the trial steps.
@@ -68,19 +79,19 @@ func has_trial_steps() -> bool:
 
 ## Moves one step forward. Returns false at the end.
 func forward() -> bool:
-	return go_to(position + 1)
+	return go_to(_position + 1)
 
 
 ## Moves one step back. Returns false at the start.
 func back() -> bool:
-	return go_to(position - 1)
+	return go_to(_position - 1)
 
 
 ## Jumps to [param target] (0..[method step_count]). Returns false if out of range.
 func go_to(target: int) -> bool:
 	if target < 0 or target > step_count() or _boards.is_empty():
 		return false
-	position = target
+	_position = target
 	return true
 
 
@@ -94,7 +105,7 @@ func board_at(index: int) -> BoardState:
 
 ## A copy of the board at the current [member position].
 func board() -> BoardState:
-	return board_at(position)
+	return board_at(_position)
 
 
 ## For a stuck puzzle, appends the search-filled steps ("found by trial, no
@@ -103,10 +114,10 @@ func board() -> BoardState:
 func show_rest() -> int:
 	if not is_stuck() or has_trial_steps():
 		return 0
-	var rest: Array[Dictionary] = _solver.fill_rest(result)
+	var rest: Array[Dictionary] = _solver.fill_rest(_result)
 	var work: BoardState = _boards[_boards.size() - 1].copy()
 	for s: Dictionary in rest:
-		(result["steps"] as Array[Dictionary]).append(s)
+		(_result["steps"] as Array).append(s)
 		_apply(work, s)
 	return rest.size()
 

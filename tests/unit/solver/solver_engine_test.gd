@@ -8,12 +8,30 @@ extends GdUnitTestSuite
 ## classic hard-puzzle benchmark. Valid and unique, but after one hidden single
 ## the app's 10 techniques find nothing more, so the solver is stuck.
 const STUCK_PUZZLE: String = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
+## A second valid, unique puzzle the techniques can't finish. Unlike AI Escargot, it
+## keeps a long mixed run of steps first (singles, pairs, pointing pairs). Checked by
+## running it: Inkala 2012 and Easter Monster keep no steps at all.
+const STUCK_PUZZLE_WITH_MANY_STEPS: String = ".923.........8.1...........1.7.4...........658.........6.5.2...4.....7.....9....."
 ## Two 5s in row 1 (cells 0 and 4).
 const CONFLICT_PUZZLE: String = "5...5............................................................................"
 ## Row 1 holds 1..8, so R1C9 must be 9, but R2C9 is a 9: no givens clash, no solution.
 const NO_SOLUTION_PUZZLE: String = "12345678.........9..............................................................."
 ## An empty grid has many solutions.
 const EMPTY_PUZZLE: String = "................................................................................."
+## The words of each step type's explanation that say WHY the step is valid.
+const REASONS: Dictionary = {
+	"naked_single": "has only one candidate left",
+	"hidden_single": "fits in only one cell",
+	"naked_pair": "those two digits belong to these two cells",
+	"naked_triple": "those three digits belong to these three cells",
+	"hidden_pair": "so those two cells hold no other digit",
+	"pointing_pair": "cannot be anywhere else in",
+	"x_wing": "for both lines",
+	"swordfish": "for all three lines",
+	"xy_wing": "one wing must be",
+	"simple_chains_wrap": "Two cells of the same colour see each other",
+	"simple_chains_trap": "Cells that see both colours cannot hold",
+}
 
 var _old_locale: String
 
@@ -176,6 +194,43 @@ func test_explain_pt_br_locale_translates_every_step_type() -> void:
 	assert_str(StepExplainer.new().trial_text()).is_equal("Encontrado por tentativa, sem explicação.")
 
 
+func test_explain_every_step_type_states_its_reason() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var seen_types: Array[String] = []
+	var wrong: Array[String] = []
+	# The first puzzle of each technique, plus every simple chains puzzle: the first
+	# one alone doesn't hold both coloring step types
+	var puzzles: Array[Dictionary] = PuzzleLibrary.from_directory().puzzles_for("simple_chains")
+	for tid: String in TechniqueDetector.KNOWN_IDS:
+		puzzles.append(_first_of(tid))
+
+	# Act
+	for puzzle: Dictionary in puzzles:
+		for step: Dictionary in solver.solve(puzzle["givens"])["steps"]:
+			var type: String = _step_type(step)
+			if not seen_types.has(type):
+				seen_types.append(type)
+			if not (step["explanation"] as String).contains(REASONS[type]):
+				wrong.append("%s: %s" % [type, step["explanation"]])
+
+	# Assert
+	assert_array(wrong).is_empty()
+	assert_array(seen_types).contains_exactly_in_any_order(REASONS.keys())
+
+
+func test_explain_hidden_single_gives_the_whole_sentence() -> void:
+	# Arrange
+	var result: Dictionary = _solver().solve(STUCK_PUZZLE)
+
+	# Act
+	var text: String = result["steps"][0]["explanation"]
+
+	# Assert: by hand, column 3 only has room for a 1 in R8C3 (boxes 1 and 4 hold a 1,
+	# row 7 holds a 1, R9C3 is a given)
+	assert_str(text).is_equal("In column 3, 1 fits in only one cell, R8C3, so it goes there.")
+
+
 func test_explain_names_cells_and_units_as_players_read_them() -> void:
 	# Arrange
 	var explainer := StepExplainer.new()
@@ -199,6 +254,28 @@ func test_solve_stuck_puzzle_marks_stuck_and_keeps_steps() -> void:
 	assert_int(result["status"]).is_equal(Solver.Status.STUCK)
 	assert_array(result["steps"]).is_not_empty()
 	assert_bool((result["grid"] as String).contains(".")).is_true()
+
+
+func test_solve_second_stuck_puzzle_keeps_steps_that_lead_to_the_stuck_grid() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+
+	# Act
+	var result: Dictionary = solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS)
+	var session := SolverSession.new(solver, result)
+	var kept: int = session.step_count()
+	var board_when_stuck: String = session.board_at(kept).to_string_81()
+	session.show_rest()
+
+	# Assert: the kept steps reach the stuck grid, and filling the rest from there
+	# solves the board, so none of them was wrong
+	assert_int(SolutionCounter.count(STUCK_PUZZLE_WITH_MANY_STEPS, 2)).is_equal(1)
+	assert_int(result["status"]).is_equal(Solver.Status.STUCK)
+	assert_int(kept).is_greater(0)
+	assert_bool(session.step(kept - 1)["trial"]).is_false()
+	assert_str(board_when_stuck).is_equal(result["grid"])
+	assert_bool(board_when_stuck.contains(".")).is_true()
+	assert_bool(session.board_at(session.step_count()).is_solved()).is_true()
 
 
 func test_fill_rest_stuck_puzzle_marks_trial_cells_and_matches_unique_solution() -> void:
@@ -249,7 +326,7 @@ func test_session_forward_and_back_move_through_the_steps() -> void:
 	assert_bool(session.forward()).is_true()
 	assert_bool(session.forward()).is_true()
 	assert_int(session.position).is_equal(2)
-	assert_bool(is_same(session.current_step(), session.result["steps"][1])).is_true()
+	assert_dict(session.current_step()).is_equal(session.result["steps"][1])
 	assert_bool(session.back()).is_true()
 	assert_int(session.position).is_equal(1)
 	assert_bool(session.go_to(last)).is_true()
@@ -276,7 +353,7 @@ func test_session_board_at_matches_replaying_the_steps() -> void:
 	assert_object(session.board_at(session.step_count() + 1)).is_null()
 
 
-func test_session_steps_are_computed_once_and_boards_are_copies() -> void:
+func test_session_steps_match_the_solve_result_and_boards_are_copies() -> void:
 	# Arrange
 	var solver: Solver = _solver()
 	var result: Dictionary = solver.solve(_first_of("naked_pair")["givens"])
@@ -287,10 +364,10 @@ func test_session_steps_are_computed_once_and_boards_are_copies() -> void:
 	session.go_to(session.step_count())
 	session.go_to(0)
 
-	# Assert: the session serves the solve result's own steps and copies of its boards
-	assert_bool(is_same(session.result["steps"], result["steps"])).is_true()
+	# Assert: the session serves the solve result's steps and copies of its boards
+	assert_int(session.step_count()).is_equal((result["steps"] as Array).size())
 	for i: int in session.step_count():
-		assert_bool(is_same(session.step(i), result["steps"][i])).is_true()
+		assert_dict(session.step(i)).is_equal(result["steps"][i])
 	assert_str(session.board_at(0).to_string_81()).is_equal(result["givens"])
 
 
@@ -313,3 +390,112 @@ func test_session_show_rest_appends_trial_steps_once() -> void:
 	assert_bool(session.step(found)["trial"]).is_true()
 	assert_bool(session.go_to(session.step_count())).is_true()
 	assert_bool(session.board().is_solved()).is_true()
+
+
+func test_session_show_rest_leaves_the_callers_result_unchanged() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var result: Dictionary = solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS)
+	var kept: int = (result["steps"] as Array).size()
+	var session := SolverSession.new(solver, result)
+
+	# Act
+	var added: int = session.show_rest()
+
+	# Assert
+	assert_int(added).is_greater(0)
+	assert_int(session.step_count()).is_equal(kept + added)
+	assert_int((result["steps"] as Array).size()).is_equal(kept)
+
+
+func test_session_step_returns_a_copy() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var session := SolverSession.new(solver, solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS))
+	var original: Dictionary = session.step(0)
+	var cell_count: int = (original["cells"] as Array).size()
+
+	# Act
+	var handed_out: Dictionary = session.step(0)
+	(handed_out["cells"] as Array).clear()
+	handed_out["trial"] = not handed_out["trial"]
+
+	# Assert
+	assert_int((session.step(0)["cells"] as Array).size()).is_equal(cell_count)
+	assert_bool(session.step(0)["trial"]).is_equal(original["trial"])
+
+
+func test_session_edits_to_the_callers_result_do_not_reach_the_session() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var result: Dictionary = solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS)
+	var session := SolverSession.new(solver, result)
+	var step_count: int = session.step_count()
+
+	# Act
+	(result["steps"] as Array).clear()
+
+	# Assert
+	assert_int(session.step_count()).is_equal(step_count)
+
+
+func test_session_result_property_returns_a_copy() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var session := SolverSession.new(solver, solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS))
+	var step_count: int = session.step_count()
+
+	# Act
+	(session.result["steps"] as Array).clear()
+
+	# Assert
+	assert_int(session.step_count()).is_equal(step_count)
+
+
+func test_session_copied_steps_keep_their_array_types() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var result: Dictionary = solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS)
+	var source: Array = result["steps"][0]["cells"]
+
+	# Act
+	var copied: Array = SolverSession.new(solver, result).step(0)["cells"]
+
+	# Assert
+	assert_bool(copied.is_typed()).is_equal(source.is_typed())
+	assert_int(copied.get_typed_builtin()).is_equal(source.get_typed_builtin())
+
+
+func test_session_position_ignores_out_of_range_values() -> void:
+	# Arrange
+	var solver: Solver = _solver()
+	var session := SolverSession.new(solver, solver.solve(STUCK_PUZZLE_WITH_MANY_STEPS))
+	session.go_to(2)
+
+	# Act and assert
+	session.position = -5
+	assert_int(session.position).is_equal(2)
+	session.position = session.step_count() + 1
+	assert_int(session.position).is_equal(2)
+	session.position = 1
+	assert_int(session.position).is_equal(1)
+
+
+func test_explain_with_no_unit_to_name_never_prints_row_0() -> void:
+	# Arrange: on an empty board no detector rule holds, so no unit can be found
+	var explainer := StepExplainer.new()
+	var board: BoardState = BoardState.from_string(".".repeat(81))
+	var far_cell: Array[Dictionary] = [{"cell": 80, "digit": 1}]
+	var same_row: Array[Dictionary] = [{"cell": 4, "digit": 1}]
+	var steps: Array[Dictionary] = [
+		{"technique": "hidden_single", "cells": [0], "placements": [{"cell": 0, "digit": 1}], "eliminations": []},
+		{"technique": "naked_pair", "cells": [0, 1], "placements": [], "eliminations": far_cell},
+		{"technique": "naked_triple", "cells": [0, 1, 2], "placements": [], "eliminations": far_cell},
+		{"technique": "hidden_pair", "cells": [0, 40], "placements": [], "eliminations": far_cell},
+		{"technique": "pointing_pair", "cells": [0, 1], "placements": [], "eliminations": far_cell},
+		{"technique": "pointing_pair", "cells": [0, 8], "placements": [], "eliminations": same_row},
+	]
+
+	# Act and assert
+	for step: Dictionary in steps:
+		assert_str(explainer.explain(step, board)).not_contains("row 0")
