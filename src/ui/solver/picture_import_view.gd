@@ -82,6 +82,14 @@ const BOARD_SCENE: PackedScene = preload("res://src/ui/board/board_view.tscn")
 @export var button_height: float = 52.0
 ## Height of the picture when stacked over the grid, in pixels.
 @export var picture_height: float = 210.0
+## Track of the page scrollbar.
+@export var scrollbar_track_color: Color = Color("#EEF2F9")
+## Handle of the page scrollbar.
+@export var scrollbar_grabber_color: Color = Color("#9DAACB")
+## Handle of the page scrollbar while pressed or hovered.
+@export var scrollbar_active_color: Color = Color("#2B3A67")
+## Width of the page scrollbar, in pixels.
+@export var scrollbar_width: int = 10
 
 var _state: State = State.CHOOSING
 var _failure: RecognitionResult.Failure = RecognitionResult.Failure.NONE
@@ -94,7 +102,7 @@ var _board_active: bool = true
 var _importer: PictureImporter
 var _background: ColorRect
 var _title: Label
-var _button_row: HBoxContainer
+var _button_row: HFlowContainer
 var _primary: Button
 var _secondary: Button
 var _tertiary: Button
@@ -103,6 +111,7 @@ var _content: BoxContainer
 var _info: VBoxContainer
 var _body: Label
 var _picture: TextureRect
+var _board_holder: Control
 var _board: BoardView
 
 
@@ -252,7 +261,7 @@ func _on_cell_changed(cell: int) -> void:
 func _render() -> void:
 	var correcting: bool = _state == State.CORRECTING
 	_picture.visible = correcting
-	_board.visible = correcting
+	_board_holder.visible = correcting
 	_tertiary.visible = correcting
 	_primary.visible = _state != State.READING
 	_body.remove_theme_color_override(&"font_color")
@@ -314,12 +323,15 @@ func _apply_input_focus() -> void:
 		(_primary if _primary.visible else _secondary).grab_focus()
 
 
-# Row buttons share the row by the width their text needs (as on the solver screen).
+# Row buttons share the row by the width their text needs and wrap when they do not
+# fit (as on the solver screen).
 func _share_button_row() -> void:
 	var font: Font = _primary.get_theme_font(&"font")
 	for button: Button in [_primary, _secondary, _tertiary]:
-		button.size_flags_stretch_ratio = font.get_string_size(
-				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x + 2.0 * button_padding
+		var need: float = ceilf(font.get_string_size(
+				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x) + 2.0 * button_padding
+		button.custom_minimum_size.x = need
+		button.size_flags_stretch_ratio = need
 
 
 func _update_layout() -> void:
@@ -327,9 +339,21 @@ func _update_layout() -> void:
 	_content.vertical = not wide
 	_picture.custom_minimum_size.y = 0.0 if wide else picture_height
 	_picture.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
-	_board.custom_minimum_size.y = 0.0 if wide \
-			else minf(size.x, BoardView.MAX_CONTENT_WIDTH) + BOARD_EXTRA_HEIGHT
-	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fit_board()
+
+
+# As on the solver screen: past nine tap targets the board is drawn smaller to fit the
+# width; the window scale cancels this out, so each cell stays a full tap target.
+func _fit_board() -> void:
+	var need: Vector2 = _board.get_node(^"Margin/Layout").get_combined_minimum_size() \
+			+ Vector2.ONE * 2.0 * BoardView.EDGE_MARGIN
+	var fit: float = minf(1.0, _board_holder.size.x / need.x) if _board_holder.size.x > 0.0 else 1.0
+	var height: float = need.y * fit
+	if fit == 1.0 and _content.vertical:
+		height = maxf(height, minf(size.x, BoardView.MAX_CONTENT_WIDTH) + BOARD_EXTRA_HEIGHT)
+	_board_holder.custom_minimum_size.y = height
+	_board.scale = Vector2.ONE * fit
+	_board.size = _board_holder.size / fit
 
 
 func _build() -> void:
@@ -357,8 +381,9 @@ func _build() -> void:
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
 	_title.add_theme_color_override(&"font_color", title_color)
 	panel_content.add_child(_title)
-	_button_row = HBoxContainer.new()
-	_button_row.add_theme_constant_override(&"separation", row_gap)
+	_button_row = HFlowContainer.new()
+	_button_row.add_theme_constant_override(&"h_separation", row_gap)
+	_button_row.add_theme_constant_override(&"v_separation", row_gap)
 	panel_content.add_child(_button_row)
 	_primary = _make_button(button_color)
 	_secondary = _make_button(secondary_button_color)
@@ -367,6 +392,16 @@ func _build() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var bar: VScrollBar = _scroll.get_v_scroll_bar()
+	var track := _flat_box(scrollbar_track_color, scrollbar_width / 2)
+	track.content_margin_left = scrollbar_width / 2.0
+	track.content_margin_right = scrollbar_width / 2.0
+	bar.add_theme_stylebox_override(&"scroll", track)
+	bar.add_theme_stylebox_override(&"scroll_focus", track)
+	bar.add_theme_stylebox_override(&"grabber", _flat_box(scrollbar_grabber_color, scrollbar_width / 2))
+	var active := _flat_box(scrollbar_active_color, scrollbar_width / 2)
+	bar.add_theme_stylebox_override(&"grabber_highlight", active)
+	bar.add_theme_stylebox_override(&"grabber_pressed", active)
 	layout.add_child(_scroll)
 	_content = BoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -390,8 +425,13 @@ func _build() -> void:
 	_board = BOARD_SCENE.instantiate()
 	_board.show_pencil_toggle = false
 	_board.pad_button_height = button_height
-	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_child(_board)
+	_board_holder = Control.new()
+	_board_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_board_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_child(_board_holder)
+	_board_holder.add_child(_board)
+	_board.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_board_holder.resized.connect(_fit_board)
 
 
 func _with_margin(child: Control) -> MarginContainer:

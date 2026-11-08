@@ -597,3 +597,6 @@ msgstr ""
 
 msgid "No sudoku grid was found in that picture. Try another picture, taken straight on, or type the puzzle on the board."
 msgstr ""
+
+msgid "Press P to switch between the board and the buttons."
+msgstr ""

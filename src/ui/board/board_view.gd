@@ -65,6 +65,14 @@ const CELL_GAP: int = 1
 ## Shows the Pencil toggle. Off for screens where notes have no use (the solver);
 ## the board then ignores the [code]board_pencil[/code] action and leaves it to the screen.
 @export var show_pencil_toggle: bool = true
+## Draws the digit pad faded while [member input_locked] is true, so it does not look
+## active when it does nothing. Off by default: other screens keep the normal pad.
+@export var dim_pad_when_locked: bool = false:
+	set(value):
+		dim_pad_when_locked = value
+		_update_pad_dim()
+## Opacity of the digit pad while it is dimmed.
+@export_range(0.0, 1.0) var dimmed_pad_alpha: float = 0.35
 
 ## The player's own digit per cell (0 = none). Separate from the BoardState.
 var entries: PackedInt32Array = PackedInt32Array()
@@ -79,7 +87,10 @@ var pencil_mode: bool = false
 var pad_digit: int = 1
 ## While true, digit-pad taps change nothing (a finished puzzle stays as it is).
 ## Cell selection still works. [method set_board] does not reset it.
-var input_locked: bool = false
+var input_locked: bool = false:
+	set(value):
+		input_locked = value
+		_update_pad_dim()
 
 var _board: BoardState
 var _pad_buttons: Array[Button] = []
@@ -151,6 +162,7 @@ func _ready() -> void:
 	_background.color = background_color
 	_build_board()
 	_build_pad()
+	_update_pad_dim()
 	resized.connect(_update_margins)
 	_update_margins()
 	_refresh()
@@ -293,6 +305,13 @@ func _move_selection(row_step: int, col_step: int) -> void:
 	var cell: int = row * BoardState.SIZE + col
 	if cell != selected_cell:
 		select_cell(cell)
+
+
+# Fades the pad when it is locked and the screen asked for it.
+func _update_pad_dim() -> void:
+	if _digit_pad == null:
+		return
+	_digit_pad.modulate.a = dimmed_pad_alpha if dim_pad_when_locked and input_locked else 1.0
 
 
 func _update_margins() -> void:

@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 869c9f97827c3cfaaecc4b5a308fcbf1566e1297
+Reviewed-Content-Hash: src/ui/solver/solver_screen.tscn e7175b83790817a2a4338a7bec44f48a47efd81c
+Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd 29b5df584b69c5b4947840698027d9ccdf02cdb4
+Reviewed-Content-Hash: src/ui/board/board_view.gd c18c6e4a46ae8a622f0892addfc2c6b02b25d1d9
+Reviewed-Content-Hash: src/translations/en.pot d8075203cfa3fae90d79e800f7f046d0ab9c0356
+Reviewed-Content-Hash: src/translations/pt_BR.po 50d5795d6a3b27df1245189f82f699419b41e5bc

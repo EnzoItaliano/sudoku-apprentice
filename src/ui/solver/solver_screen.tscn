@@ -12,104 +12,122 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_solver")
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="PageScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Layout" type="VBoxContainer" parent="PageScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="TextPanel" type="PanelContainer" parent="Layout"]
+[node name="TextPanel" type="PanelContainer" parent="PageScroll/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Margin" type="MarginContainer" parent="Layout/TextPanel"]
+[node name="Margin" type="MarginContainer" parent="PageScroll/Layout/TextPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PanelContent" type="VBoxContainer" parent="Layout/TextPanel/Margin"]
+[node name="PanelContent" type="VBoxContainer" parent="PageScroll/Layout/TextPanel/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="TitleRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+[node name="TitleRow" type="HBoxContainer" parent="PageScroll/Layout/TextPanel/Margin/PanelContent"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Layout/TextPanel/Margin/PanelContent/TitleRow"]
+[node name="Title" type="Label" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/TitleRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="Counter" type="Label" parent="Layout/TextPanel/Margin/PanelContent/TitleRow"]
+[node name="Counter" type="Label" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/TitleRow"]
 unique_name_in_owner = true
 layout_mode = 2
 vertical_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+[node name="Scroll" type="ScrollContainer" parent="PageScroll/Layout/TextPanel/Margin/PanelContent"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Body" type="Label" parent="Layout/TextPanel/Margin/PanelContent/Scroll"]
+[node name="Body" type="Label" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="PasteRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+[node name="PasteRow" type="HFlowContainer" parent="PageScroll/Layout/TextPanel/Margin/PanelContent"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PasteEdit" type="LineEdit" parent="Layout/TextPanel/Margin/PanelContent/PasteRow"]
+[node name="PasteEdit" type="LineEdit" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/PasteRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 max_length = 200
 
-[node name="LoadButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/PasteRow"]
+[node name="LoadButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/PasteRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ButtonRow" type="HBoxContainer" parent="Layout/TextPanel/Margin/PanelContent"]
+[node name="ButtonRow" type="HFlowContainer" parent="PageScroll/Layout/TextPanel/Margin/PanelContent"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PreviousButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="NextButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+[node name="PreviousButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ShowRestButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+[node name="NextButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShowRestButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PictureButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+[node name="PictureButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SolveButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+[node name="SolveButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ClearButton" type="Button" parent="Layout/TextPanel/Margin/PanelContent/ButtonRow"]
+[node name="ClearButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/PanelContent/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
+[node name="Hint" type="Label" parent="PageScroll/Layout/TextPanel/Margin/PanelContent"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="BoardHolder" type="Control" parent="PageScroll/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="BoardView" parent="PageScroll/Layout/BoardHolder" instance=ExtResource("2_board")]
+unique_name_in_owner = true
+layout_mode = 1
 pad_button_height = 52.0
+dim_pad_when_locked = true
 show_pencil_toggle = false

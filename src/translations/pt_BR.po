@@ -617,3 +617,6 @@ msgstr "Não foi possível ler esse arquivo como imagem. Tente outra imagem (PNG
 
 msgid "No sudoku grid was found in that picture. Try another picture, taken straight on, or type the puzzle on the board."
 msgstr "Nenhuma grade de sudoku foi encontrada nessa imagem. Tente outra imagem, tirada bem de frente, ou digite o quebra-cabeça no tabuleiro."
+
+msgid "Press P to switch between the board and the buttons."
+msgstr "Pressione P para alternar entre o tabuleiro e os botões."

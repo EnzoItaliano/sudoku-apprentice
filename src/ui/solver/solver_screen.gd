@@ -96,6 +96,19 @@ const NO_ERROR: int = -1
 @export var explanation_height: float = 150.0
 ## Height of buttons and the paste field; at least [constant BoardView.MIN_TAP_SIZE].
 @export var button_height: float = 52.0
+## Widest the paste field, buttons and text grow in pixels; extra width in a wide window
+## becomes side margin.
+@export var max_content_width: float = BoardView.MAX_CONTENT_WIDTH
+## Font size of the keyboard hint.
+@export var hint_font_size: int = 15
+## Track of the scrollbars.
+@export var scrollbar_track_color: Color = Color("#EEF2F9")
+## Handle of the scrollbars.
+@export var scrollbar_grabber_color: Color = Color("#9DAACB")
+## Handle of a scrollbar while pressed or hovered.
+@export var scrollbar_active_color: Color = Color("#2B3A67")
+## Width of the scrollbars, in pixels.
+@export var scrollbar_width: int = 10
 
 ## The steps being shown; null while editing.
 var session: SolverSession
@@ -113,6 +126,8 @@ var _board_active: bool = true
 ## The picture-import flow; visible only while the player is in it.
 var _import_view: PictureImportView
 
+@onready var _page_scroll: ScrollContainer = %PageScroll
+@onready var _hint: Label = %Hint
 @onready var _text_panel: PanelContainer = %TextPanel
 @onready var _margin: MarginContainer = %Margin
 @onready var _panel_content: VBoxContainer = %PanelContent
@@ -122,19 +137,24 @@ var _import_view: PictureImportView
 @onready var _body: Label = %Body
 @onready var _paste_edit: LineEdit = %PasteEdit
 @onready var _load_button: Button = %LoadButton
-@onready var _button_row: HBoxContainer = %ButtonRow
+@onready var _button_row: HFlowContainer = %ButtonRow
 @onready var _previous_button: Button = %PreviousButton
 @onready var _next_button: Button = %NextButton
 @onready var _show_rest_button: Button = %ShowRestButton
 @onready var _picture_button: Button = %PictureButton
 @onready var _solve_button: Button = %SolveButton
 @onready var _clear_button: Button = %ClearButton
+@onready var _board_holder: Control = %BoardHolder
 @onready var _view: BoardView = %BoardView
 
 
 func _ready() -> void:
 	_solver = Solver.new(TechniqueDetector.from_file(techniques_path))
 	_apply_style()
+	_text_panel.resized.connect(_update_column)
+	_view.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_board_holder.resized.connect(_fit_board)
+	_fit_board()
 	_previous_button.pressed.connect(previous_step)
 	_next_button.pressed.connect(next_step)
 	_show_rest_button.pressed.connect(show_rest)
@@ -417,6 +437,9 @@ func _render() -> void:
 	_solve_button.text = tr("Solve") if editing else tr("Edit")
 	_clear_button.text = tr("Clear")
 	_picture_button.text = tr("Picture")
+	_hint.text = tr("Press P to switch between the board and the buttons.")
+	# Only where a keyboard is likely (desktop); a phone keeps the room.
+	_hint.visible = OS.has_feature("pc")
 	_picture_button.visible = editing
 	_previous_button.visible = not editing
 	_next_button.visible = not editing
@@ -491,14 +514,41 @@ func _render_step() -> void:
 	_show_rest_button.visible = stuck_here
 
 
-# Row buttons trim their text when it cannot fit, so they share the row by the
-# width they need (text plus both paddings): when the row is at least that wide in
-# total, every button gets at least its own need and all text shows.
+
+
+# Each button is at least as wide as its text and paddings, and takes a share of the
+# spare room in proportion to that. HFlowContainer moves what does not fit to a new row
+# (narrow or scaled-up windows), so no text is trimmed.
 func _share_button_row() -> void:
 	var font: Font = _next_button.get_theme_font(&"font")
 	for button: Button in [_previous_button, _next_button, _show_rest_button, _picture_button, _solve_button, _clear_button]:
-		button.size_flags_stretch_ratio = font.get_string_size(
-				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x + 2.0 * button_padding
+		var need: float = ceilf(font.get_string_size(
+				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x) + 2.0 * button_padding
+		button.custom_minimum_size.x = need
+		button.size_flags_stretch_ratio = need
+	# The paste field wraps above Load rather than cut its placeholder.
+	_paste_edit.custom_minimum_size.x = ceilf(font.get_string_size(
+			_paste_edit.placeholder_text, HORIZONTAL_ALIGNMENT_LEFT, -1, body_font_size).x) + 2.0 * button_padding
+
+
+# Keeps the panel content in a centred column of at most [member max_content_width].
+func _update_column() -> void:
+	var side: int = maxi(panel_margin, int((_text_panel.size.x - max_content_width) / 2.0))
+	_margin.add_theme_constant_override(&"margin_left", side)
+	_margin.add_theme_constant_override(&"margin_right", side)
+
+
+# The board cannot be narrower than nine tap targets. On a window scaled up past that it
+# is drawn smaller to fit the width: each cell stays a full tap target on the real screen,
+# because the window scale cancels this one out. No minimum width on the holder, so
+# the window can still shrink. The page scrolls when the height does not fit.
+func _fit_board() -> void:
+	var need: Vector2 = _view.get_node(^"Margin/Layout").get_combined_minimum_size() \
+			+ Vector2.ONE * 2.0 * BoardView.EDGE_MARGIN
+	var fit: float = minf(1.0, _board_holder.size.x / need.x) if _board_holder.size.x > 0.0 else 1.0
+	_board_holder.custom_minimum_size.y = need.y * fit
+	_view.scale = Vector2.ONE * fit
+	_view.size = _board_holder.size / fit
 
 
 func _error_text() -> String:
@@ -541,13 +591,20 @@ func _apply_style() -> void:
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, panel_margin)
 	_panel_content.add_theme_constant_override(&"separation", row_gap)
-	_button_row.add_theme_constant_override(&"separation", row_gap)
-	%PasteRow.add_theme_constant_override(&"separation", row_gap)
+	_button_row.add_theme_constant_override(&"h_separation", row_gap)
+	_button_row.add_theme_constant_override(&"v_separation", row_gap)
+	%PasteRow.add_theme_constant_override(&"h_separation", row_gap)
+	%PasteRow.add_theme_constant_override(&"v_separation", row_gap)
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
 	_title.add_theme_color_override(&"font_color", title_color)
 	_counter.add_theme_font_size_override(&"font_size", body_font_size)
 	_counter.add_theme_color_override(&"font_color", body_color)
 	_body.add_theme_font_size_override(&"font_size", body_font_size)
+	_hint.add_theme_font_size_override(&"font_size", hint_font_size)
+	_hint.add_theme_color_override(&"font_color", placeholder_color)
+	for scroll: ScrollContainer in [_scroll, _page_scroll]:
+		_style_scrollbar(scroll.get_v_scroll_bar())
+	_update_column()
 	_scroll.custom_minimum_size.y = explanation_height
 	var height: float = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_paste_edit.custom_minimum_size.y = height
@@ -574,6 +631,18 @@ func _apply_style() -> void:
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for button: Button in [_previous_button, _picture_button, _clear_button, _load_button]:
 		_style_button(button, secondary_button_color, height)
+
+
+func _style_scrollbar(bar: VScrollBar) -> void:
+	var track := _flat_box(scrollbar_track_color, scrollbar_width / 2)
+	track.content_margin_left = scrollbar_width / 2.0
+	track.content_margin_right = scrollbar_width / 2.0
+	bar.add_theme_stylebox_override(&"scroll", track)
+	bar.add_theme_stylebox_override(&"scroll_focus", track)
+	bar.add_theme_stylebox_override(&"grabber", _flat_box(scrollbar_grabber_color, scrollbar_width / 2))
+	var active := _flat_box(scrollbar_active_color, scrollbar_width / 2)
+	bar.add_theme_stylebox_override(&"grabber_highlight", active)
+	bar.add_theme_stylebox_override(&"grabber_pressed", active)
 
 
 func _style_button(button: Button, color: Color, height: float) -> void:
