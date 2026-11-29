@@ -1,0 +1,9 @@
+Reviewed-Content-Hash: src/core/technique_detector.gd 3b982f90cc9efcf9582ff186dfe44bc99991415e
+Reviewed-Content-Hash: src/features/practice/drill_session.gd 53030699d90a7ba63e3842d23f55afe772e8fb40
+Reviewed-Content-Hash: src/data/practice.json 5421f65db76bc6984e8f0721bd359c1d858fcf26
+Reviewed-Content-Hash: tools/puzzles/extract_drills.gd 54a58e967f809fc3d0a236fea68027d68dd6122d
+Reviewed-Content-Hash: src/ui/practice/drill_screen.gd 80ad26a397540bbf98243cd4da9c504e8945976c
+Reviewed-Content-Hash: src/ui/practice/drill_screen.tscn 976f7433ad204919154efe35b8bfc6edcddc5ef5
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd c58c526dfa1e2fc315800ab53994f6a0504b99dd
+Reviewed-Content-Hash: src/translations/en.pot 8d511b4274d2814ffc2d71b851763cf689705d5e
+Reviewed-Content-Hash: src/translations/pt_BR.po 0c25911d1dee008d1a2495381185345cbf55ee7d

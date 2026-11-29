@@ -167,7 +167,7 @@ func test_space_opens_lesson_and_escape_returns_focus_to_the_node() -> void:
 	assert_object(_focus()).is_same(path.node_button(_ids()[0]))
 
 
-func test_placement_lesson_and_practice_puzzle_can_be_finished_by_keyboard() -> void:
+func test_placement_lesson_and_first_drill_can_be_finished_by_keyboard() -> void:
 	# Arrange
 	var path: SkillPathScreen = _app.path_screen
 	var ids: Array[String] = _ids()
@@ -193,24 +193,27 @@ func test_placement_lesson_and_practice_puzzle_can_be_finished_by_keyboard() -> 
 	assert_bool(button.disabled).is_false()
 	assert_object(_focus()).is_same(button)
 
-	# Act: Finish opens practice; solve the first puzzle with keys
+	# Act: Finish opens the drills; make the first drill's move with keys
 	await _key(KEY_ENTER)
-	var practice: PracticeScreen = _flow_child() as PracticeScreen
+	var practice: DrillScreen = _flow_child() as DrillScreen
 	assert_object(practice).is_not_null()
 	var pview: BoardView = practice.get_node("%BoardView")
 	var action: Button = practice.get_node("%ActionButton")
 	assert_object(_focus()).is_same(practice.get_node("%HintButton"))
 	await _key(KEY_ENTER)
 	assert_bool((practice.get_node("%Message") as Label).text.begins_with("Hint")).is_true()
-	var puzzle: Dictionary = practice.session.current_puzzle()
-	var given: String = puzzle["givens"]
-	var solution: String = puzzle["solution"]
-	for cell: int in BoardState.CELLS:
-		if given[cell] == ".":
-			await _goto(pview, cell)
-			await _key(_digit_key(solution[cell].to_int()))
+	# A naked single: the hinted cell has exactly one candidate, the digit to place.
+	var cell: int = int(practice.session.hint()["cell"])
+	var mask: int = practice.session.board.candidates[cell]
+	var digit: int = 0
+	for d: int in range(1, 10):
+		if mask == 1 << (d - 1):
+			digit = d
+	await _goto(pview, cell)
+	await _key(_digit_key(digit))
 
 	# Assert
+	assert_int(practice.session.drill_index).is_equal(1)
 	assert_bool(action.visible).is_true()
 	assert_object(_focus()).is_same(action)
 	assert_int(practice.session.hearts).is_equal(practice.session.max_hearts)

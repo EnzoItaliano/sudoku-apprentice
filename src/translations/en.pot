@@ -600,3 +600,63 @@ msgstr ""
 
 msgid "Press P to switch between the board and the buttons."
 msgstr ""
+
+#, c-format
+msgid "Find the %s"
+msgstr ""
+
+#, c-format
+msgid "Drill %d of %d"
+msgstr ""
+
+msgid "Place the digit it lets you fill in."
+msgstr ""
+
+msgid "Tap the cells of the pattern, then tap Confirm."
+msgstr ""
+
+#, c-format
+msgid "Remove every candidate the pattern rules out (%d left)."
+msgstr ""
+
+#, c-format
+msgid "%d is not the move this technique gives. You lost a heart."
+msgstr ""
+
+msgid "In this step you remove candidates. Pencil is on again."
+msgstr ""
+
+msgid "The pattern does not rule out that candidate. You lost a heart."
+msgstr ""
+
+#, c-format
+msgid "Those cells do not form the %s pattern. You lost a heart."
+msgstr ""
+
+msgid "Hint: the move is in the highlighted cell."
+msgstr ""
+
+msgid "Hint: the highlighted cell is part of the pattern."
+msgstr ""
+
+msgid "Hint: the pattern rules out the highlighted candidate."
+msgstr ""
+
+#, c-format
+msgid "That is the pattern! Now remove every candidate it rules out (%d left)."
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Next drill"
+msgstr ""
+
+msgid "Drill done!"
+msgstr ""
+
+msgid "All drills done. Practice complete!"
+msgstr ""
+
+msgid "Out of hearts. The drills start again from the first one."
+msgstr ""

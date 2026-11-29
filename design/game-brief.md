@@ -5,19 +5,19 @@
 ## Core loop
 - Pick the next lesson on the skill path
 - Watch the technique taught on a hand-built board (pattern highlighted, then a guided step)
-- Practice it on puzzles that need that technique; hints name the technique, not just the cell
+- Practice it by spotting the technique in 5 mid-solve boards; hints point to the pattern
 - Earn XP and keep the streak; the next technique unlocks
 
 ## Player goal & fail state — what "working" looks like
 - Goal: master the full technique ladder, basic to advanced, and solve puzzles using each one unaided.
-- Fail state: no hard fail. Mistakes cost hearts, and at zero the lesson restarts. A session is complete when a lesson's practice puzzles are solved.
+- Fail state: no hard fail. Mistakes cost hearts, and at zero the lesson restarts. A session is complete when a lesson's practice drills are done.
 
 ## MVP — what must exist to be the game
 1. Board with pencil-mark candidates and tap-to-place input
 2. Technique detector: finds the next logical step and names the technique it needs
 3. Puzzle set per technique: puzzles solvable only up to that technique (curated or generated)
 4. Lesson flow: explain on a hand-built board, highlight the pattern, then a guided step
-5. Practice mode: drill puzzles with technique-naming hints and hearts
+5. Practice mode: spot-the-technique drills on mid-solve boards, with hints and hearts
 6. Skill path of about 10 techniques, basic to advanced, with unlocks
 7. Local progress save: XP, streak, completed lessons
 8. Settings page to choose the language (English, Brazilian Portuguese); the choice is remembered

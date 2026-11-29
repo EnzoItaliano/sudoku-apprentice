@@ -117,19 +117,69 @@ func solve_with(board: BoardState, max_level: int) -> Dictionary:
 			"hardest_technique": hardest, "steps": count}
 
 
+## Returns every instance of technique [param technique_id] on [param board],
+## each [code]{"cells", "placements", "eliminations"}[/code] (same shape as a
+## step without "stuck"/"technique"/"level"). Instances that are found more than
+## once (e.g. one naked pair seen from its row and its box with the same
+## eliminations, or an XY-Wing found from either pincer) are returned once.
+## Order is the search order, so the first entry is the instance
+## [method next_step] would return. Empty for an unknown id or no instance.
+## The ladder level is not checked. Used by drills (story 040) to accept any
+## valid instance the player finds.
+##
+## Example:
+## [codeblock]
+## var pairs: Array[Dictionary] = detector.find_all("naked_pair", board)
+## for p: Dictionary in pairs:
+##     print(p["cells"], p["eliminations"])
+## [/codeblock]
+func find_all(technique_id: String, board: BoardState) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	_collect(technique_id, board, found, false)
+	var seen: Dictionary = {}
+	var unique: Array[Dictionary] = []
+	for instance: Dictionary in found:
+		var key: String = _instance_key(instance)
+		if not seen.has(key):
+			seen[key] = true
+			unique.append(instance)
+	return unique
+
+
 func _find(id: String, b: BoardState) -> Dictionary:
+	var found: Array[Dictionary] = []
+	_collect(id, b, found, true)
+	return {} if found.is_empty() else found[0]
+
+
+## Appends instances of [param id] to [param out]; stops after the first one
+## when [param first_only] (that first one is what [method next_step] uses).
+func _collect(id: String, b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	match id:
-		"naked_single": return _naked_single(b)
-		"hidden_single": return _hidden_single(b)
-		"naked_pair": return _naked_subset(b, 2)
-		"hidden_pair": return _hidden_subset(b, 2)
-		"pointing_pair": return _intersection(b)
-		"naked_triple": return _naked_subset(b, 3)
-		"x_wing": return _fish(b, 2)
-		"xy_wing": return _xy_wing(b)
-		"swordfish": return _fish(b, 3)
-		"simple_chains": return _simple_coloring(b)
-	return {}
+		"naked_single": _naked_single(b, out, first_only)
+		"hidden_single": _hidden_single(b, out, first_only)
+		"naked_pair": _naked_subset(b, 2, out, first_only)
+		"hidden_pair": _hidden_subset(b, 2, out, first_only)
+		"pointing_pair": _intersection(b, out, first_only)
+		"naked_triple": _naked_subset(b, 3, out, first_only)
+		"x_wing": _fish(b, 2, out, first_only)
+		"xy_wing": _xy_wing(b, out, first_only)
+		"swordfish": _fish(b, 3, out, first_only)
+		"simple_chains": _simple_coloring(b, out, first_only)
+
+
+## Order-independent identity of an instance, for de-duplication.
+static func _instance_key(instance: Dictionary) -> String:
+	var cells: Array = (instance["cells"] as Array).duplicate()
+	cells.sort()
+	var moves: Array[String] = []
+	for key: String in ["placements", "eliminations"]:
+		var list: Array[String] = []
+		for m: Dictionary in instance[key]:
+			list.append("%d:%d" % [int(m["cell"]), int(m["digit"])])
+		list.sort()
+		moves.append(",".join(list))
+	return "%s|%s|%s" % [str(cells), moves[0], moves[1]]
 
 
 # ---- helpers ----
@@ -164,15 +214,16 @@ static func _elim_result(cells: Array[int], eliminations: Array[Dictionary]) -> 
 
 # ---- singles ----
 
-func _naked_single(b: BoardState) -> Dictionary:
+func _naked_single(b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	for cell: int in BoardState.CELLS:
 		if b.values[cell] == 0 and _popcount(b.candidates[cell]) == 1:
 			var p: Array[Dictionary] = [{"cell": cell, "digit": _digit_of(b.candidates[cell])}]
-			return _result([cell] as Array[int], p, [] as Array[Dictionary])
-	return {}
+			out.append(_result([cell] as Array[int], p, [] as Array[Dictionary]))
+			if first_only:
+				return
 
 
-func _hidden_single(b: BoardState) -> Dictionary:
+func _hidden_single(b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	for unit: PackedInt32Array in BoardState.UNITS:
 		for digit: int in range(1, 10):
 			var found: int = -1
@@ -183,13 +234,14 @@ func _hidden_single(b: BoardState) -> Dictionary:
 					n += 1
 			if n == 1:
 				var p: Array[Dictionary] = [{"cell": found, "digit": digit}]
-				return _result([found] as Array[int], p, [] as Array[Dictionary])
-	return {}
+				out.append(_result([found] as Array[int], p, [] as Array[Dictionary]))
+				if first_only:
+					return
 
 
 # ---- subsets ----
 
-func _naked_subset(b: BoardState, n: int) -> Dictionary:
+func _naked_subset(b: BoardState, n: int, out: Array[Dictionary], first_only: bool) -> void:
 	for unit: PackedInt32Array in BoardState.UNITS:
 		for sel: int in range(1, 512):
 			if _popcount(sel) != n:
@@ -218,11 +270,12 @@ func _naked_subset(b: BoardState, n: int) -> Dictionary:
 						elims.append({"cell": cell, "digit": digit})
 			var r: Dictionary = _elim_result(cells, elims)
 			if not r.is_empty():
-				return r
-	return {}
+				out.append(r)
+				if first_only:
+					return
 
 
-func _hidden_subset(b: BoardState, n: int) -> Dictionary:
+func _hidden_subset(b: BoardState, n: int, out: Array[Dictionary], first_only: bool) -> void:
 	for unit: PackedInt32Array in BoardState.UNITS:
 		# Per digit: mask of unit positions holding it.
 		var pos: Array[int] = []
@@ -258,38 +311,41 @@ func _hidden_subset(b: BoardState, n: int) -> Dictionary:
 						elims.append({"cell": unit[i], "digit": digit})
 			var r: Dictionary = _elim_result(cells, elims)
 			if not r.is_empty():
-				return r
-	return {}
+				out.append(r)
+				if first_only:
+					return
 
 
 # ---- intersections ----
 
-func _intersection(b: BoardState) -> Dictionary:
+func _intersection(b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	# Boxes are units 18..26, rows 0..8, columns 9..17.
 	for box_i: int in range(18, 27):
 		for digit: int in range(1, 10):
-			var res: Dictionary = _confine(b, BoardState.UNITS[box_i], digit, 0, 9)
-			if res.is_empty():
-				res = _confine(b, BoardState.UNITS[box_i], digit, 9, 18)
-			if not res.is_empty():
-				return res
+			_confine(b, BoardState.UNITS[box_i], digit, 0, 9, out, first_only)
+			if first_only and not out.is_empty():
+				return
+			_confine(b, BoardState.UNITS[box_i], digit, 9, 18, out, first_only)
+			if first_only and not out.is_empty():
+				return
 	for line_i: int in 18:
 		for digit: int in range(1, 10):
-			var res: Dictionary = _confine(b, BoardState.UNITS[line_i], digit, 18, 27)
-			if not res.is_empty():
-				return res
-	return {}
+			_confine(b, BoardState.UNITS[line_i], digit, 18, 27, out, first_only)
+			if first_only and not out.is_empty():
+				return
 
 
 ## If every candidate of [param digit] in [param src] lies inside a single
 ## unit from UNITS[lo..hi), eliminate it from the rest of that unit.
-func _confine(b: BoardState, src: PackedInt32Array, digit: int, lo: int, hi: int) -> Dictionary:
+## Appends each such instance to [param out] (only the first when [param first_only]).
+func _confine(b: BoardState, src: PackedInt32Array, digit: int, lo: int, hi: int,
+		out: Array[Dictionary], first_only: bool) -> void:
 	var cells: Array[int] = []
 	for cell: int in src:
 		if b.values[cell] == 0 and b.has_candidate(cell, digit):
 			cells.append(cell)
 	if cells.size() < 2:
-		return {}
+		return
 	for ui: int in range(lo, hi):
 		var target: PackedInt32Array = BoardState.UNITS[ui]
 		var all_in: bool = true
@@ -305,13 +361,14 @@ func _confine(b: BoardState, src: PackedInt32Array, digit: int, lo: int, hi: int
 				elims.append({"cell": cell, "digit": digit})
 		var r: Dictionary = _elim_result(cells, elims)
 		if not r.is_empty():
-			return r
-	return {}
+			out.append(r)
+			if first_only:
+				return
 
 
 # ---- fish ----
 
-func _fish(b: BoardState, n: int) -> Dictionary:
+func _fish(b: BoardState, n: int, out: Array[Dictionary], first_only: bool) -> void:
 	for digit: int in range(1, 10):
 		for by_row: bool in [true, false]:
 			var pos: Array[int] = []
@@ -350,13 +407,14 @@ func _fish(b: BoardState, n: int) -> Dictionary:
 							elims.append({"cell": cell, "digit": digit})
 				var r: Dictionary = _elim_result(cells, elims)
 				if not r.is_empty():
-					return r
-	return {}
+					out.append(r)
+					if first_only:
+						return
 
 
 # ---- XY-Wing ----
 
-func _xy_wing(b: BoardState) -> Dictionary:
+func _xy_wing(b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	for pivot: int in BoardState.CELLS:
 		var pm: int = b.candidates[pivot]
 		if b.values[pivot] != 0 or _popcount(pm) != 2:
@@ -379,13 +437,14 @@ func _xy_wing(b: BoardState) -> Dictionary:
 						elims.append({"cell": cell, "digit": zd})
 				var r: Dictionary = _elim_result([pivot, a, c] as Array[int], elims)
 				if not r.is_empty():
-					return r
-	return {}
+					out.append(r)
+					if first_only:
+						return
 
 
 # ---- Simple chains (single-digit coloring) ----
 
-func _simple_coloring(b: BoardState) -> Dictionary:
+func _simple_coloring(b: BoardState, out: Array[Dictionary], first_only: bool) -> void:
 	for digit: int in range(1, 10):
 		var adj: Dictionary = {}
 		for unit: PackedInt32Array in BoardState.UNITS:
@@ -429,7 +488,9 @@ func _simple_coloring(b: BoardState) -> Dictionary:
 						elims.append({"cell": cell, "digit": digit})
 					for cell: int in groups[0] + groups[1]:
 						involved.append(cell)
-					return _result(involved, [] as Array[Dictionary], elims)
+					out.append(_result(involved, [] as Array[Dictionary], elims))
+					if first_only:
+						return
 			# Color trap: outside cell sees both colors -> digit cannot be there.
 			var elims2: Array[Dictionary] = []
 			for cell: int in BoardState.CELLS:
@@ -449,5 +510,6 @@ func _simple_coloring(b: BoardState) -> Dictionary:
 				var involved2: Array[int] = []
 				for cell: int in groups[0] + groups[1]:
 					involved2.append(cell)
-				return _result(involved2, [] as Array[Dictionary], elims2)
-	return {}
+				out.append(_result(involved2, [] as Array[Dictionary], elims2))
+				if first_only:
+					return

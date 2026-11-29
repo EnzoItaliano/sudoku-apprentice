@@ -1,4 +1,6 @@
 {
 	"hearts": 5,
-	"puzzles_per_session": 2
+	"puzzles_per_session": 2,
+	"drills_per_session": 5,
+	"move_only_techniques": ["naked_single", "hidden_single"]
 }

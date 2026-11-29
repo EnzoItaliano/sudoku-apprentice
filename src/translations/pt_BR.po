@@ -620,3 +620,63 @@ msgstr "Nenhuma grade de sudoku foi encontrada nessa imagem. Tente outra imagem,
 
 msgid "Press P to switch between the board and the buttons."
 msgstr "Pressione P para alternar entre o tabuleiro e os botões."
+
+#, c-format
+msgid "Find the %s"
+msgstr "Encontre: %s"
+
+#, c-format
+msgid "Drill %d of %d"
+msgstr "Exercício %d de %d"
+
+msgid "Place the digit it lets you fill in."
+msgstr "Coloque o dígito que ela permite preencher."
+
+msgid "Tap the cells of the pattern, then tap Confirm."
+msgstr "Toque nas células do padrão e depois em Confirmar."
+
+#, c-format
+msgid "Remove every candidate the pattern rules out (%d left)."
+msgstr "Remova todos os candidatos que o padrão elimina (faltam %d)."
+
+#, c-format
+msgid "%d is not the move this technique gives. You lost a heart."
+msgstr "O %d não é a jogada que esta técnica dá. Você perdeu um coração."
+
+msgid "In this step you remove candidates. Pencil is on again."
+msgstr "Nesta etapa você remove candidatos. O Lápis foi ativado de novo."
+
+msgid "The pattern does not rule out that candidate. You lost a heart."
+msgstr "O padrão não elimina esse candidato. Você perdeu um coração."
+
+#, c-format
+msgid "Those cells do not form the %s pattern. You lost a heart."
+msgstr "Essas células não formam o padrão %s. Você perdeu um coração."
+
+msgid "Hint: the move is in the highlighted cell."
+msgstr "Dica: a jogada está na célula destacada."
+
+msgid "Hint: the highlighted cell is part of the pattern."
+msgstr "Dica: a célula destacada faz parte do padrão."
+
+msgid "Hint: the pattern rules out the highlighted candidate."
+msgstr "Dica: o padrão elimina o candidato destacado."
+
+#, c-format
+msgid "That is the pattern! Now remove every candidate it rules out (%d left)."
+msgstr "Esse é o padrão! Agora remova todos os candidatos que ele elimina (faltam %d)."
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Next drill"
+msgstr "Próximo exercício"
+
+msgid "Drill done!"
+msgstr "Exercício concluído!"
+
+msgid "All drills done. Practice complete!"
+msgstr "Todos os exercícios feitos. Treino concluído!"
+
+msgid "Out of hearts. The drills start again from the first one."
+msgstr "Sem corações. Os exercícios recomeçam do primeiro."

@@ -166,7 +166,7 @@ func test_failed_lesson_start_shows_message() -> void:
 	assert_str((screen.get_node("%Message") as Label).text).is_equal("The lesson could not be started.")
 
 
-func test_double_lesson_completed_in_one_frame_leaves_single_practice_screen() -> void:
+func test_double_lesson_completed_in_one_frame_leaves_single_drill_screen() -> void:
 	# Arrange
 	var screen: SkillPathScreen = _make_screen()
 	await get_tree().process_frame
@@ -182,4 +182,4 @@ func test_double_lesson_completed_in_one_frame_leaves_single_practice_screen() -
 	# Assert: the lesson may still be waiting to be freed; only live children count
 	var live: Array[Node] = _live_content_children(screen)
 	assert_int(live.size()).is_equal(1)
-	assert_object(live[0]).is_instanceof(PracticeScreen)
+	assert_object(live[0]).is_instanceof(DrillScreen)

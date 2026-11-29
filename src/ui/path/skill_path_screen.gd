@@ -29,8 +29,10 @@ extends Control
 @export_file("*.json") var techniques_path: String = TechniqueDetector.DEFAULT_TECHNIQUES_PATH
 ## Scene opened for a technique's lesson.
 @export_file("*.tscn") var lesson_scene_path: String = "res://src/ui/lesson/lesson_screen.tscn"
-## Scene opened for a technique's practice.
+## Scene that plays one puzzle with hearts (the daily challenge).
 @export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
+## Scene opened for a technique's practice after its lesson: drills (story 040).
+@export_file("*.tscn") var drill_scene_path: String = "res://src/ui/practice/drill_screen.tscn"
 ## Scene opened by the Puzzle packs entry.
 @export_file("*.tscn") var packs_scene_path: String = "res://src/ui/packs/packs_screen.tscn"
 ## Scene opened by the Solver entry.
@@ -462,10 +464,10 @@ func _on_lesson_completed(id: String) -> void:
 		return
 	_stage = Stage.PRACTICE
 	progress.mark_lesson_completed(id)
-	_show_child(practice_scene_path)
-	var practice: PracticeScreen = _child as PracticeScreen
-	practice.practice_completed.connect(_on_practice_completed)
-	if not practice.start_practice(id):
+	_show_child(drill_scene_path)
+	var drills: DrillScreen = _child as DrillScreen
+	drills.practice_completed.connect(_on_practice_completed)
+	if not drills.start_practice(id):
 		_fail_flow(tr("The practice could not be started."))
 
 
