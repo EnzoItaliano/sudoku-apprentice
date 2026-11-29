@@ -29,28 +29,6 @@ extends Control
 @export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
 
 @export_group("Style")
-## Screen background.
-@export var background_color: Color = Color("#F4F7FC")
-## Neutral text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Fill of a locked pack.
-@export var locked_color: Color = Color("#E3E8F1")
-## Text colour of a locked pack.
-@export var locked_text_color: Color = Color("#5E6985")
-## Fill of an unlocked pack with puzzles left.
-@export var open_color: Color = Color("#58CC02")
-## Text colour of an unlocked pack with puzzles left.
-@export var open_text_color: Color = Color("#FFFFFF")
-## Fill of a pack with every puzzle solved.
-@export var complete_color: Color = Color("#FFC800")
-## Text colour of a pack with every puzzle solved.
-@export var complete_text_color: Color = Color("#1F2A44")
-## Colour of the locked message.
-@export var message_color: Color = Color("#D93636")
-## Colour of the pack complete message.
-@export var success_color: Color = Color("#3C8F00")
-## Outline of a pack while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
 ## Pack name and state font size.
 @export var pack_font_size: int = 20
 ## Message font size.
@@ -65,6 +43,8 @@ extends Control
 @export var corner_radius: int = 18
 ## Height of the message line so the list does not jump, in pixels.
 @export var message_min_height: float = 40.0
+## Width of the list's scrollbar, in pixels.
+@export var scrollbar_width: int = 8
 
 @export_group("Touch")
 ## Pixels a touch or mouse drag must move before the list scrolls instead of tapping.
@@ -77,6 +57,7 @@ var progress: ProgressState
 ## The loaded packs (null until ready, or when the data could not be loaded).
 var library: PackLibrary
 
+var _palette: UiPalette = UiPalette.current()
 var _names: Dictionary = {}
 var _buttons: Dictionary = {}
 var _press_scroll: int = 0
@@ -125,7 +106,7 @@ func close_pack() -> bool:
 
 
 func _ready() -> void:
-	%Background.color = background_color
+	%Background.color = _palette.background
 	_apply_style()
 	_play.visible = false
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
@@ -162,7 +143,7 @@ func _build_buttons() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_down.connect(_on_pack_down)
 		button.pressed.connect(_on_pack_pressed.bind(entry["id"]))
-		var focus := UiStyle.focus_box(focus_color, corner_radius)
+		var focus := UiStyle.focus_box(_palette.focus, corner_radius)
 		button.add_theme_stylebox_override(&"focus", focus)
 		_packs.add_child(button)
 		_buttons[entry["id"]] = button
@@ -175,18 +156,18 @@ func _refresh() -> void:
 		var solved: int = library.solved_count(id, progress)
 		var total: int = library.puzzles_for(id).size()
 		var blocker: String = library.locked_by(id, progress)
-		var fill: Color = open_color
-		var text_color: Color = open_text_color
+		var fill: Color = _palette.primary
+		var text_color: Color = _palette.on_primary
 		var state: String = tr("Open: %d of %d solved") % [solved, total]
 		if not blocker.is_empty():
 			var blocker_name: String = _names[blocker]
-			fill = locked_color
-			text_color = locked_text_color
+			fill = _palette.disabled
+			text_color = _palette.on_disabled
 			state = "%s\n%s" % [tr("Locked: %d of %d solved") % [solved, total],
 					tr("Finish \"%s\" first to unlock.") % tr(blocker_name)]
 		elif solved == total:
-			fill = complete_color
-			text_color = complete_text_color
+			fill = _palette.completed
+			text_color = _palette.on_completed
 			state = tr("Complete: %d of %d solved") % [solved, total]
 		var pack_name: String = entry["name"]
 		button.text = "%s\n%s" % [tr(pack_name), state]
@@ -217,7 +198,7 @@ func _on_pack_pressed(pack_id: String) -> void:
 	var blocker: String = library.locked_by(pack_id, progress)
 	if not blocker.is_empty():
 		var blocker_name: String = _names[blocker]
-		_message.add_theme_color_override(&"font_color", message_color)
+		_message.add_theme_color_override(&"font_color", _palette.error_text)
 		_message.text = tr("Locked. Finish \"%s\" first.") % tr(blocker_name)
 		return
 	_message.text = ""
@@ -236,7 +217,7 @@ func _start_puzzle() -> void:
 	_practice.practice_completed.connect(_on_finish_pressed.unbind(1))
 	if not _practice.start_single(_queue[_index], _index + 1, _queue.size()):
 		close_pack()
-		_message.add_theme_color_override(&"font_color", message_color)
+		_message.add_theme_color_override(&"font_color", _palette.error_text)
 		_message.text = tr("The puzzle could not be started.")
 		return
 	_practice.session.session_completed.connect(_on_puzzle_solved.bind(str(_queue[_index]["id"])))
@@ -260,7 +241,7 @@ func _on_finish_pressed() -> void:
 		_start_puzzle()
 		return
 	close_pack()
-	_message.add_theme_color_override(&"font_color", success_color)
+	_message.add_theme_color_override(&"font_color", _palette.success_text)
 	_message.text = tr("Pack complete! You solved all %d puzzles.") % library.puzzles_for(_last_id).size()
 
 
@@ -272,12 +253,14 @@ func _free_practice() -> void:
 
 func _apply_style() -> void:
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
-	_message.add_theme_color_override(&"font_color", message_color)
+	_message.add_theme_color_override(&"font_color", _palette.error_text)
 	_message.custom_minimum_size.y = message_min_height
 	_pack_title.add_theme_font_size_override(&"font_size", message_font_size)
-	_pack_title.add_theme_color_override(&"font_color", body_color)
+	_pack_title.add_theme_color_override(&"font_color", _palette.text)
 	_scroll.scroll_deadzone = scroll_deadzone
 	_scroll.follow_focus = true
+	UiStyle.style_scrollbar(_scroll.get_v_scroll_bar(), _palette.scrollbar_track,
+			_palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
 	_margin.add_theme_constant_override(&"margin_bottom", pack_gap)
 	_packs.add_theme_constant_override(&"separation", pack_gap)
 

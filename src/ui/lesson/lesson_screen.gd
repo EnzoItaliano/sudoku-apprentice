@@ -63,30 +63,8 @@ enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 @export var pencil_note_message: String = "Pencil mode is on, so this changed a note. Turn Pencil off to place the digit."
 
 @export_group("Style")
-## Background of the text panel.
-@export var panel_color: Color = Color("#FFFFFF")
-## Colour of the line under the text panel.
-@export var panel_edge_color: Color = Color("#DDE3EE")
 ## Height of the line under the text panel, in pixels.
 @export var panel_edge_width: int = 3
-## Lesson title colour.
-@export var title_color: Color = Color("#2B3A67")
-## Body text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Colour of the "wrong move" message.
-@export var error_color: Color = Color("#D93636")
-## Colour of the "correct move" message.
-@export var success_color: Color = Color("#3C8F00")
-## Outline of the primary button while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Primary button colour.
-@export var button_color: Color = Color("#58CC02")
-## Primary button colour while disabled.
-@export var button_disabled_color: Color = Color("#DDE3EE")
-## Primary button text colour.
-@export var button_text_color: Color = Color("#FFFFFF")
-## Primary button text colour while disabled.
-@export var button_disabled_text_color: Color = Color("#8A93A8")
 ## Title font size.
 @export var title_font_size: int = 26
 ## Body font size.
@@ -102,6 +80,7 @@ enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 ## Height of the primary button; at least [constant BoardView.MIN_TAP_SIZE].
 @export var button_height: float = 52.0
 
+var _palette: UiPalette = UiPalette.current()
 var _lesson: Dictionary = {}
 var _board: BoardState
 var _answer: GuidedStep
@@ -175,7 +154,7 @@ func _enter_phase(phase: _Phase) -> void:
 	match phase:
 		_Phase.EXPLAIN:
 			_view.clear_highlights()
-			_show_text((_lesson["explain"] as Array)[_card], body_color)
+			_show_text((_lesson["explain"] as Array)[_card], _palette.text)
 			_set_button(next_label, true)
 		_Phase.PATTERN:
 			_view.show_candidates_from(_board)
@@ -187,17 +166,17 @@ func _enter_phase(phase: _Phase) -> void:
 				marks.append({"cell": int(entry["cell"]), "digit": int(entry["digit"])})
 			_view.highlight_cells(cells)
 			_view.highlight_candidates(marks)
-			_show_text(_lesson["pattern_caption"], body_color)
+			_show_text(_lesson["pattern_caption"], _palette.text)
 			_set_button(next_label, true)
 		_Phase.PROMPT:
 			# Elimination lessons need Pencil on. Placement lessons leave the
 			# player's own Pencil setting alone instead of silently resetting it.
 			if _answer.type == GuidedStep.TYPE_ELIMINATE:
 				_view.set_pencil_mode(true)
-			_show_text(_lesson["prompt"], body_color)
+			_show_text(_lesson["prompt"], _palette.text)
 			_set_button(finish_label, false)
 		_Phase.DONE:
-			_show_text(_lesson["success"], success_color)
+			_show_text(_lesson["success"], _palette.success_text)
 			_set_button(finish_label, true)
 	# Keep Enter / Space working: the primary button takes keyboard focus whenever it can be pressed.
 	if not _button.disabled:
@@ -236,7 +215,7 @@ func _on_note_toggled(cell: int, digit: int) -> void:
 	if _answer.type != GuidedStep.TYPE_ELIMINATE:
 		# Placement lesson with Pencil on: the tap changed a note, not a digit.
 		# Say so, otherwise nothing visible happens (the highlight hides the note).
-		_show_text(pencil_note_message, body_color)
+		_show_text(pencil_note_message, _palette.text)
 		return
 	# The answer note is always lit before the move, so toggling it erases it;
 	# toggling any other note is wrong whether it lights or erases it.
@@ -254,7 +233,7 @@ func _reject(verdict: GuidedStep.Verdict) -> void:
 		key = "wrong_cell"
 	elif verdict == GuidedStep.Verdict.WRONG_DIGIT:
 		key = "wrong_digit"
-	_show_text(_lesson[key], error_color)
+	_show_text(_lesson[key], _palette.error_text)
 	if _answer.type == GuidedStep.TYPE_ELIMINATE:
 		_view.set_pencil_mode(true)
 
@@ -274,29 +253,31 @@ func _set_button(label: String, enabled: bool) -> void:
 
 
 func _apply_style() -> void:
-	var panel := UiStyle.flat_box(panel_color, 0)
+	var panel := UiStyle.flat_box(_palette.surface, 0)
 	panel.border_width_bottom = panel_edge_width
-	panel.border_color = panel_edge_color
+	panel.border_color = _palette.surface_edge
 	_text_panel.add_theme_stylebox_override(&"panel", panel)
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, panel_margin)
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", title_color)
+	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	_body.add_theme_font_size_override(&"font_size", body_font_size)
 	_body.custom_minimum_size.y = body_min_height
 	_button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_button.add_theme_font_size_override(&"font_size", button_font_size)
-	var normal := UiStyle.flat_box(button_color, button_radius)
-	var disabled := UiStyle.flat_box(button_disabled_color, button_radius)
+	var normal := UiStyle.flat_box(_palette.primary, button_radius)
+	var disabled := UiStyle.flat_box(_palette.disabled, button_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_button.add_theme_stylebox_override(state, normal)
 	_button.add_theme_stylebox_override(&"disabled", disabled)
-	var focus := UiStyle.flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(_palette.focus, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
-	focus.border_color = focus_color
+	focus.border_color = _palette.focus
 	_button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
-		_button.add_theme_color_override(color_name, button_text_color)
-	_button.add_theme_color_override(&"font_disabled_color", button_disabled_text_color)
+		_button.add_theme_color_override(color_name, _palette.on_primary)
+	# A focused button would otherwise fall back to the theme's own focus text color.
+	_button.add_theme_color_override(&"font_focus_color", _palette.on_primary)
+	_button.add_theme_color_override(&"font_disabled_color", _palette.on_disabled)
 

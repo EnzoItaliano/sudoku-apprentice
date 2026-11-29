@@ -46,6 +46,6 @@
 ---
 **Who it's for / what they feel:** casual sudoku players stuck at "medium" who want to feel themselves getting smarter in 5-minute sittings.
 
-**Art & audio direction:** clean, friendly and colorful; bold highlights that show the pattern; soft success sounds.
+**Art & audio direction:** clean and friendly, with blue and white as the main colors; bold highlights that show the pattern; soft success sounds.
 
 **Reference game:** Duolingo, keeping the short lesson, hearts and streak loop on one subject; no social features or shop.

@@ -125,6 +125,9 @@ func _show_error(message: String, log_text: String) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var palette: UiPalette = UiPalette.current()
+	label.add_theme_color_override(&"font_color", palette.error_text)
+	label.add_theme_stylebox_override(&"normal", UiStyle.flat_box(palette.background, 0))
 	add_child(label)
 
 

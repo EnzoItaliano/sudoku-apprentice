@@ -40,24 +40,6 @@ const BOX_GAP: int = 4
 ## Gap between cells inside a box, in pixels.
 const CELL_GAP: int = 1
 
-## Screen background.
-@export var background_color: Color = Color("#F4FAEA")
-## Board frame and grid line colour.
-@export var board_line_color: Color = Color("#2B3A67")
-## Digit pad button colour.
-@export var pad_color: Color = Color("#58CC02")
-## Digit pad button colour while pressed.
-@export var pad_pressed_color: Color = Color("#46A302")
-## Ring around the digit a gamepad will place.
-@export var pad_cursor_color: Color = Color("#2B3A67")
-## Digit pad digit colour.
-@export var pad_text_color: Color = Color("#FFFFFF")
-## Pencil toggle colour when notes mode is off.
-@export var pencil_off_color: Color = Color("#DDE3EE")
-## Pencil toggle colour when notes mode is on.
-@export var pencil_on_color: Color = Color("#FF9600")
-## Pencil toggle text colour.
-@export var pencil_text_color: Color = Color("#1F2A44")
 ## Height of digit pad buttons and the pencil toggle (at least [constant MIN_TAP_SIZE]).
 @export var pad_button_height: float = 60.0
 ## Font size of digit pad buttons.
@@ -92,6 +74,7 @@ var input_locked: bool = false:
 		input_locked = value
 		_update_pad_dim()
 
+var _palette: UiPalette = UiPalette.current()
 var _board: BoardState
 var _pad_buttons: Array[Button] = []
 var _pad_cursor_shown: bool = false
@@ -159,7 +142,7 @@ func _ready() -> void:
 	_candidate_highlight.resize(BoardState.CELLS)
 	_cell_marked.resize(BoardState.CELLS)
 	_pencil_toggle.visible = show_pencil_toggle
-	_background.color = background_color
+	_background.color = _palette.background
 	_build_board()
 	_build_pad()
 	_update_pad_dim()
@@ -321,7 +304,7 @@ func _update_margins() -> void:
 
 
 func _build_board() -> void:
-	var frame_box := UiStyle.flat_box(board_line_color, 12)
+	var frame_box := UiStyle.flat_box(_palette.grid_line, 12)
 	frame_box.set_content_margin_all(BOX_GAP)
 	_frame.add_theme_stylebox_override(&"panel", frame_box)
 	_box_grid.add_theme_constant_override(&"h_separation", BOX_GAP)
@@ -357,7 +340,8 @@ func _build_pad() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override(&"font_size", pad_font_size)
-		_style_button(button, pad_color, pad_pressed_color, pad_text_color)
+		_style_button(button, _palette.primary, _palette.primary_pressed,
+				_palette.on_primary, _palette.on_primary)
 		button.pressed.connect(enter_digit.bind(digit))
 		_digit_pad.add_child(button)
 		_pad_buttons.append(button)
@@ -366,7 +350,8 @@ func _build_pad() -> void:
 	_pencil_toggle.custom_minimum_size = Vector2(180.0, maxf(pad_button_height, MIN_TAP_SIZE))
 	_pencil_toggle.focus_mode = Control.FOCUS_NONE
 	_pencil_toggle.add_theme_font_size_override(&"font_size", 24)
-	_style_button(_pencil_toggle, pencil_off_color, pencil_on_color, pencil_text_color)
+	_style_button(_pencil_toggle, _palette.secondary, _palette.primary_pressed,
+			_palette.on_secondary, _palette.on_primary)
 	_pencil_toggle.toggled.connect(set_pencil_mode)
 
 
@@ -382,25 +367,28 @@ func _show_pad_cursor() -> void:
 	_pad_cursor_shown = true
 	for i: int in _pad_buttons.size():
 		var button: Button = _pad_buttons[i]
-		var ring := UiStyle.flat_box(pad_color, 14)
+		var ring := UiStyle.flat_box(_palette.primary, 14)
 		if i == pad_digit - 1:
 			ring.set_border_width_all(5)
-			ring.border_color = pad_cursor_color
+			ring.border_color = _palette.focus
 		button.add_theme_stylebox_override(&"normal", ring)
 		button.add_theme_stylebox_override(&"hover", ring)
 
 
-## Same look for normal and hover (nothing depends on hover); [param pressed_color]
-## also serves toggled-on buttons.
-func _style_button(button: Button, color: Color, pressed_color: Color, text_color: Color) -> void:
+## Same look for normal and hover (nothing depends on hover); the pressed colors
+## also serve toggled-on buttons.
+func _style_button(button: Button, color: Color, pressed_color: Color, text_color: Color,
+		pressed_text_color: Color) -> void:
 	var normal := UiStyle.flat_box(color, 14)
 	var pressed := UiStyle.flat_box(pressed_color, 14)
 	for state: StringName in [&"normal", &"hover", &"disabled"]:
 		button.add_theme_stylebox_override(state, normal)
 	for state: StringName in [&"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, pressed)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+	for color_name: StringName in [&"font_color", &"font_hover_color"]:
 		button.add_theme_color_override(color_name, text_color)
+	for color_name: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		button.add_theme_color_override(color_name, pressed_text_color)
 
 
 

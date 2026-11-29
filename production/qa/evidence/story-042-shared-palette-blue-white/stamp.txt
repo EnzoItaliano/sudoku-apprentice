@@ -1,0 +1,14 @@
+Reviewed-Content-Hash: src/app/app_root.gd fcd6bc2e375e68a55f466a3da316e977c0e65121
+Reviewed-Content-Hash: src/ui/board/board_view.gd f0748ba929c8c0e966935613ded60e12ede6ea30
+Reviewed-Content-Hash: src/ui/board/cell_view.gd 92ad878ddf412d3a9ff0eb048e370ca4819cdb2b
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 936a7fb3657b0dc28edfb39ea4e99ba1fbe9968c
+Reviewed-Content-Hash: src/ui/packs/packs_screen.gd e90bc580bd57213969679934d40d3db699db4d4b
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd bcabf8a48913f6960584f4de372ce55674fc8c60
+Reviewed-Content-Hash: src/ui/practice/drill_screen.gd 7f2c0d1877c7286befab35c1af364b53331368a6
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd ae688474997ae8bfb620b6cdc33bba7c48a465fa
+Reviewed-Content-Hash: src/ui/settings/settings_screen.gd 259b7f13554946485044bd2efa5079965105858a
+Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd ab6661d4e68e3a990e978c046f4a0aeb687e0ad8
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 35c5892a19591a055c83ebb3aa9852910f826303
+Reviewed-Content-Hash: src/data/palette_light.tres 424745aa4fb15a9b2c5f395c2469037d537fdd0a
+Reviewed-Content-Hash: src/ui/ui_palette.gd 7079aa1925e8fc0fc86201917a7bab630400b890
+Reviewed-Content-Hash: tests/unit/ui/palette_contrast_test.gd 90707792c1903ed28014581637bb1def98996636

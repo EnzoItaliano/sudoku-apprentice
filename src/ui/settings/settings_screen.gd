@@ -16,24 +16,6 @@ extends Control
 signal back_requested
 
 @export_group("Style")
-## Screen background.
-@export var background_color: Color = Color("#F4F7FC")
-## Neutral text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Header bar background.
-@export var header_color: Color = Color("#FFFFFF")
-## Outline of a button while it has focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Back button fill.
-@export var back_button_color: Color = Color("#1CB0F6")
-## Fill of a language button that is not active.
-@export var option_color: Color = Color("#E3E8F1")
-## Fill of the active language button.
-@export var selected_color: Color = Color("#58CC02")
-## Text colour of an inactive language button.
-@export var option_text_color: Color = Color("#1F2A44")
-## Text colour of the active language button.
-@export var selected_text_color: Color = Color("#FFFFFF")
 ## Page title font size.
 @export var title_font_size: int = 24
 ## Heading and button font size.
@@ -54,7 +36,10 @@ signal back_requested
 @export var header_gap: int = 14
 ## Corner radius of buttons, in pixels.
 @export var corner_radius: int = 18
+## Width of the list's scrollbar, in pixels.
+@export var scrollbar_width: int = 8
 
+var _palette: UiPalette = UiPalette.current()
 var _settings: SettingsState
 var _entries: Array[Dictionary] = []
 var _buttons: Dictionary = {}
@@ -112,7 +97,7 @@ func _build_options() -> void:
 		button.custom_minimum_size.y = maxf(option_height, BoardView.MIN_TAP_SIZE)
 		button.add_theme_font_size_override(&"font_size", font_size)
 		button.clip_text = true
-		button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(focus_color, corner_radius))
+		button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
 		button.pressed.connect(_on_option_pressed.bind(entry["code"]))
 		_languages.add_child(button)
 		_buttons[entry["code"]] = button
@@ -125,10 +110,10 @@ func _refresh() -> void:
 		var button: Button = _buttons[entry["code"]]
 		var active: bool = entry["code"] == _settings.language
 		button.text = "%s\n%s" % [entry["name"], tr("Current language")] if active else entry["name"]
-		var box := UiStyle.flat_box(selected_color if active else option_color, corner_radius)
+		var box := UiStyle.flat_box(_palette.primary if active else _palette.secondary, corner_radius)
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 			button.add_theme_stylebox_override(state, box)
-		var text_color: Color = selected_text_color if active else option_text_color
+		var text_color: Color = _palette.on_primary if active else _palette.on_secondary
 		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 			button.add_theme_color_override(color_name, text_color)
 
@@ -140,27 +125,30 @@ func _apply_texts() -> void:
 
 
 func _apply_style() -> void:
-	%Background.color = background_color
+	%Background.color = _palette.background
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", body_color)
+	_title.add_theme_color_override(&"font_color", _palette.on_header)
 	_heading.add_theme_font_size_override(&"font_size", font_size)
-	_heading.add_theme_color_override(&"font_color", body_color)
+	_heading.add_theme_color_override(&"font_color", _palette.text)
 	_heading.custom_minimum_size.y = heading_height
 	var heading_box := StyleBoxEmpty.new()
 	heading_box.content_margin_left = side_margin
 	_heading.add_theme_stylebox_override(&"normal", heading_box)
-	%Header.add_theme_stylebox_override(&"panel", UiStyle.flat_box(header_color, 0))
+	%Header.add_theme_stylebox_override(&"panel", UiStyle.flat_box(_palette.header, 0))
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", font_size)
-	_back_button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(focus_color, corner_radius))
-	var back := UiStyle.flat_box(back_button_color, corner_radius)
+	_back_button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
+	var back := UiStyle.flat_box(_palette.secondary, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_back_button.add_theme_color_override(color_name, Color("#FFFFFF"))
+		_back_button.add_theme_color_override(color_name, _palette.on_secondary)
 	var margin: MarginContainer = %Margin
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
 		margin.add_theme_constant_override(side, side_margin if side != &"margin_bottom" else option_gap)
 	_languages.add_theme_constant_override(&"separation", option_gap)
-	(%Scroll as ScrollContainer).follow_focus = true
+	var scroll: ScrollContainer = %Scroll
+	scroll.follow_focus = true
+	UiStyle.style_scrollbar(scroll.get_v_scroll_bar(), _palette.scrollbar_track,
+			_palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)

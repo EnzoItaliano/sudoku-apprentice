@@ -42,28 +42,8 @@ const BOARD_EXTRA_HEIGHT: float = 72.0
 const BOARD_SCENE: PackedScene = preload("res://src/ui/board/board_view.tscn")
 
 @export_group("Style")
-## Page background.
-@export var background_color: Color = Color("#F4FAEA")
-## Background of the top panel.
-@export var panel_color: Color = Color("#FFFFFF")
-## Line under the top panel.
-@export var panel_edge_color: Color = Color("#DDE3EE")
 ## Height of the line under the top panel, in pixels.
 @export var panel_edge_width: int = 3
-## Title colour.
-@export var title_color: Color = Color("#2B3A67")
-## Body text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Colour of the failure message.
-@export var error_color: Color = Color("#D93636")
-## Outline of a button while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Fill of the main button.
-@export var button_color: Color = Color("#58CC02")
-## Fill of the other buttons.
-@export var secondary_button_color: Color = Color("#1CB0F6")
-## Button text colour.
-@export var button_text_color: Color = Color("#FFFFFF")
 ## Title font size.
 @export var title_font_size: int = 22
 ## Body font size.
@@ -82,15 +62,10 @@ const BOARD_SCENE: PackedScene = preload("res://src/ui/board/board_view.tscn")
 @export var button_height: float = 52.0
 ## Height of the picture when stacked over the grid, in pixels.
 @export var picture_height: float = 210.0
-## Track of the page scrollbar.
-@export var scrollbar_track_color: Color = Color("#EEF2F9")
-## Handle of the page scrollbar.
-@export var scrollbar_grabber_color: Color = Color("#9DAACB")
-## Handle of the page scrollbar while pressed or hovered.
-@export var scrollbar_active_color: Color = Color("#2B3A67")
 ## Width of the page scrollbar, in pixels.
 @export var scrollbar_width: int = 10
 
+var _palette: UiPalette = UiPalette.current()
 var _state: State = State.CHOOSING
 var _failure: RecognitionResult.Failure = RecognitionResult.Failure.NONE
 var _picker_failed: bool = false
@@ -265,7 +240,7 @@ func _render() -> void:
 	_tertiary.visible = correcting
 	_primary.visible = _state != State.READING
 	_body.remove_theme_color_override(&"font_color")
-	_body.add_theme_color_override(&"font_color", error_color if _state == State.FAILED else body_color)
+	_body.add_theme_color_override(&"font_color", _palette.error_text if _state == State.FAILED else _palette.text)
 	match _state:
 		State.CHOOSING:
 			_title.text = tr("Read a puzzle from a picture")
@@ -359,7 +334,7 @@ func _fit_board() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_background = ColorRect.new()
-	_background.color = background_color
+	_background.color = _palette.background
 	add_child(_background)
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
@@ -368,9 +343,9 @@ func _build() -> void:
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
-	var panel_box := UiStyle.flat_box(panel_color, 0)
+	var panel_box := UiStyle.flat_box(_palette.surface, 0)
 	panel_box.border_width_bottom = panel_edge_width
-	panel_box.border_color = panel_edge_color
+	panel_box.border_color = _palette.surface_edge
 	panel.add_theme_stylebox_override(&"panel", panel_box)
 	layout.add_child(panel)
 	var panel_content := VBoxContainer.new()
@@ -379,21 +354,21 @@ func _build() -> void:
 	_title = Label.new()
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", title_color)
+	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	panel_content.add_child(_title)
 	_button_row = HFlowContainer.new()
 	_button_row.add_theme_constant_override(&"h_separation", row_gap)
 	_button_row.add_theme_constant_override(&"v_separation", row_gap)
 	panel_content.add_child(_button_row)
-	_primary = _make_button(button_color)
-	_secondary = _make_button(secondary_button_color)
-	_tertiary = _make_button(secondary_button_color)
+	_primary = _make_button(_palette.primary, _palette.on_primary)
+	_secondary = _make_button(_palette.secondary, _palette.on_secondary)
+	_tertiary = _make_button(_palette.secondary, _palette.on_secondary)
 
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var bar: VScrollBar = _scroll.get_v_scroll_bar()
-	UiStyle.style_scrollbar(bar, scrollbar_track_color, scrollbar_grabber_color, scrollbar_active_color, scrollbar_width)
+	UiStyle.style_scrollbar(bar, _palette.scrollbar_track, _palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
 	layout.add_child(_scroll)
 	_content = BoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -434,7 +409,7 @@ func _with_margin(child: Control) -> MarginContainer:
 	return margin
 
 
-func _make_button(color: Color) -> Button:
+func _make_button(color: Color, text_color: Color) -> Button:
 	var button := Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -445,13 +420,13 @@ func _make_button(color: Color) -> Button:
 	normal.content_margin_right = button_padding
 	for state_name: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state_name, normal)
-	var focus := UiStyle.flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(_palette.focus, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
-	focus.border_color = focus_color
+	focus.border_color = _palette.focus
 	button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		button.add_theme_color_override(color_name, button_text_color)
+		button.add_theme_color_override(color_name, text_color)
 	_button_row.add_child(button)
 	return button
 

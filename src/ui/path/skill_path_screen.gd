@@ -41,52 +41,12 @@ extends Control
 @export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 
 @export_group("Style")
-## Screen background.
-@export var background_color: Color = Color("#F4F7FC")
-## Neutral text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Fill of a locked node.
-@export var locked_color: Color = Color("#E3E8F1")
-## Text colour of a locked node.
-@export var locked_text_color: Color = Color("#5E6985")
-## Fill of an available node.
-@export var available_color: Color = Color("#58CC02")
-## Text colour of an available node.
-@export var available_text_color: Color = Color("#FFFFFF")
-## Fill of a completed node.
-@export var completed_color: Color = Color("#FFC800")
-## Text colour of a completed node.
-@export var completed_text_color: Color = Color("#1F2A44")
-## Fill of the daily challenge entry while it is available today.
-@export var daily_color: Color = Color("#FF9600")
-## Text colour of the daily challenge entry while it is available today.
-@export var daily_text_color: Color = Color("#FFFFFF")
-## Fill of the daily challenge entry once it is done today.
-@export var daily_done_color: Color = Color("#FFC800")
-## Text colour of the daily challenge entry once it is done today.
-@export var daily_done_text_color: Color = Color("#1F2A44")
 ## Height of the daily challenge entry; at least [constant BoardView.MIN_TAP_SIZE].
 @export var daily_height: float = 72.0
-## Fill of the Puzzle packs entry.
-@export var packs_color: Color = Color("#CE82FF")
-## Text colour of the Puzzle packs entry.
-@export var packs_text_color: Color = Color("#FFFFFF")
 ## Height of the Puzzle packs entry; at least [constant BoardView.MIN_TAP_SIZE].
 @export var packs_height: float = 56.0
-## Fill of the Solver entry.
-@export var solver_color: Color = Color("#1CB0F6")
-## Text colour of the Solver entry.
-@export var solver_text_color: Color = Color("#FFFFFF")
 ## Height of the Solver entry; at least [constant BoardView.MIN_TAP_SIZE].
 @export var solver_height: float = 56.0
-## Colour of the "locked" message.
-@export var message_color: Color = Color("#D93636")
-## Background of the lesson/practice header bar.
-@export var header_color: Color = Color("#FFFFFF")
-## Outline of a button while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Back button fill.
-@export var back_button_color: Color = Color("#1CB0F6")
 ## Title font size.
 @export var title_font_size: int = 28
 ## Message font size.
@@ -111,6 +71,8 @@ extends Control
 @export var zigzag_offset: int = 24
 ## Corner radius of nodes and buttons, in pixels.
 @export var corner_radius: int = 18
+## Width of the path's scrollbar, in pixels.
+@export var scrollbar_width: int = 8
 ## Height of the header bar's buttons; at least [constant BoardView.MIN_TAP_SIZE].
 @export var back_button_height: float = 52.0
 ## Width of the Back button, in pixels.
@@ -136,6 +98,7 @@ signal settings_requested
 ## The progress being displayed. Null before ready unless set via [method setup].
 var progress: ProgressState
 
+var _palette: UiPalette = UiPalette.current()
 var _ids: Array[String] = []
 var _names: Dictionary = {}
 var _buttons: Dictionary = {}
@@ -299,7 +262,7 @@ func _build_nodes() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_down.connect(_on_node_down)
 		button.pressed.connect(_on_node_pressed.bind(id))
-		var focus := UiStyle.focus_box(focus_color, corner_radius)
+		var focus := UiStyle.focus_box(_palette.focus, corner_radius)
 		button.add_theme_stylebox_override(&"focus", focus)
 		# Zigzag: an empty spacer of twice the offset on one side moves the centred
 		# node by the offset to the other side.
@@ -328,16 +291,16 @@ func _refresh() -> void:
 		var label: String
 		match status:
 			ProgressState.Status.COMPLETED:
-				fill = completed_color
-				text_color = completed_text_color
+				fill = _palette.completed
+				text_color = _palette.on_completed
 				label = tr("Completed")
 			ProgressState.Status.AVAILABLE:
-				fill = available_color
-				text_color = available_text_color
+				fill = _palette.primary
+				text_color = _palette.on_primary
 				label = tr("Available")
 			_:
-				fill = locked_color
-				text_color = locked_text_color
+				fill = _palette.disabled
+				text_color = _palette.on_disabled
 				label = tr("Locked")
 		button.text = "%d. %s\n%s" % [i, tr(_names[id]), label]
 		var box := UiStyle.flat_box(fill, corner_radius)
@@ -352,11 +315,11 @@ func _refresh_daily() -> void:
 	var done: bool = progress.is_daily_done()
 	var state: String = tr("Done today. You earned %d XP.") if done else tr("Available: %d XP")
 	_daily_button.text = "%s\n%s" % [tr("Daily challenge"), state % progress.reward("xp_per_daily")]
-	var box := UiStyle.flat_box(daily_done_color if done else daily_color, corner_radius)
+	var box := UiStyle.flat_box(_palette.completed if done else _palette.primary, corner_radius)
 	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_daily_button.add_theme_stylebox_override(style, box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_daily_button.add_theme_color_override(color_name, daily_done_text_color if done else daily_text_color)
+		_daily_button.add_theme_color_override(color_name, _palette.on_completed if done else _palette.on_primary)
 
 
 func _on_node_down() -> void:
@@ -498,39 +461,41 @@ func _close_flow() -> void:
 
 
 func _apply_style() -> void:
-	%Background.color = background_color
+	%Background.color = _palette.background
 	_apply_texts()
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", body_color)
+	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	_title.custom_minimum_size.y = title_height
 	_stats.add_theme_font_size_override(&"font_size", stats_font_size)
-	_stats.add_theme_color_override(&"font_color", body_color)
+	_stats.add_theme_color_override(&"font_color", _palette.text)
 	_stats.custom_minimum_size.y = stats_min_height
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
-	_message.add_theme_color_override(&"font_color", message_color)
+	_message.add_theme_color_override(&"font_color", _palette.error_text)
 	_message.custom_minimum_size.y = message_min_height
 	_scroll.scroll_deadzone = scroll_deadzone
 	_scroll.follow_focus = true
+	UiStyle.style_scrollbar(_scroll.get_v_scroll_bar(), _palette.scrollbar_track,
+			_palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
 	_margin.add_theme_constant_override(&"margin_bottom", node_gap)
 	_nodes.add_theme_constant_override(&"separation", node_gap)
-	var header := UiStyle.flat_box(header_color, 0)
+	var header := UiStyle.flat_box(_palette.header, 0)
 	_header.add_theme_stylebox_override(&"panel", header)
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", back_font_size)
-	var back_focus := UiStyle.focus_box(focus_color, corner_radius)
+	var back_focus := UiStyle.focus_box(_palette.focus, corner_radius)
 	_back_button.add_theme_stylebox_override(&"focus", back_focus)
-	var back := UiStyle.flat_box(back_button_color, corner_radius)
+	var back := UiStyle.flat_box(_palette.secondary, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_back_button.add_theme_color_override(color_name, Color("#FFFFFF"))
+		_back_button.add_theme_color_override(color_name, _palette.on_secondary)
 	_settings_button.custom_minimum_size = Vector2(settings_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_settings_button.add_theme_font_size_override(&"font_size", back_font_size)
 	_settings_button.add_theme_stylebox_override(&"focus", back_focus)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_settings_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_settings_button.add_theme_color_override(color_name, Color("#FFFFFF"))
+		_settings_button.add_theme_color_override(color_name, _palette.on_secondary)
 	_daily_button.custom_minimum_size = Vector2(node_width, maxf(daily_height, BoardView.MIN_TAP_SIZE))
 	_daily_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_daily_button.clip_text = true
@@ -539,23 +504,23 @@ func _apply_style() -> void:
 	_packs_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_packs_button.clip_text = true
 	_packs_button.add_theme_stylebox_override(&"focus", back_focus)
-	var packs_box := UiStyle.flat_box(packs_color, corner_radius)
+	var packs_box := UiStyle.flat_box(_palette.secondary, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_packs_button.add_theme_stylebox_override(state, packs_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_packs_button.add_theme_color_override(color_name, packs_text_color)
+		_packs_button.add_theme_color_override(color_name, _palette.on_secondary)
 	_solver_button.custom_minimum_size = Vector2(node_width, maxf(solver_height, BoardView.MIN_TAP_SIZE))
 	_solver_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_solver_button.clip_text = true
 	_solver_button.add_theme_stylebox_override(&"focus", back_focus)
-	var solver_box := UiStyle.flat_box(solver_color, corner_radius)
+	var solver_box := UiStyle.flat_box(_palette.secondary, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_solver_button.add_theme_stylebox_override(state, solver_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_solver_button.add_theme_color_override(color_name, solver_text_color)
+		_solver_button.add_theme_color_override(color_name, _palette.on_secondary)
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
-	_flow_title.add_theme_color_override(&"font_color", body_color)
+	_flow_title.add_theme_color_override(&"font_color", _palette.on_header)
 
 
 # Texts that do not change with progress; called again on a language change.

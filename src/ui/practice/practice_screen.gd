@@ -28,36 +28,12 @@ signal practice_completed(technique_id: String)
 @export_file("*.json") var techniques_path: String = TechniqueDetector.DEFAULT_TECHNIQUES_PATH
 
 @export_group("Style")
-## Background of the top bar.
-@export var panel_color: Color = Color("#FFFFFF")
-## Colour of the line under the top bar.
-@export var panel_edge_color: Color = Color("#DDE3EE")
 ## Height of the line under the top bar, in pixels.
 @export var panel_edge_width: int = 3
 ## Space around the top bar's content, in pixels.
 @export var panel_margin: int = 12
-## Colour of a heart that is left.
-@export var heart_full_color: Color = Color("#FF4B4B")
-## Colour of a heart that was lost.
-@export var heart_empty_color: Color = Color("#DDE3EE")
 ## Edge of a heart icon, in pixels.
 @export var heart_size: float = 26.0
-## Neutral text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Colour of the "does not fit" message.
-@export var error_color: Color = Color("#D93636")
-## Colour of success messages.
-@export var success_color: Color = Color("#3C8F00")
-## Colour of hint messages.
-@export var hint_color: Color = Color("#1CB0F6")
-## Outline of a button while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Button colour (Hint is secondary, Next/Finish primary).
-@export var button_color: Color = Color("#58CC02")
-## Hint button colour.
-@export var hint_button_color: Color = Color("#1CB0F6")
-## Button text colour.
-@export var button_text_color: Color = Color("#FFFFFF")
 ## Message font size.
 @export var message_font_size: int = 19
 ## Progress label font size.
@@ -76,6 +52,7 @@ signal practice_completed(technique_id: String)
 ## The running session (null before [method start_practice] succeeds).
 var session: PracticeSession
 
+var _palette: UiPalette = UiPalette.current()
 var _library: PuzzleLibrary
 var _detector: TechniqueDetector
 var _locked: bool = false
@@ -145,7 +122,7 @@ func _start(library: PuzzleLibrary, technique_id: String) -> bool:
 	session.session_restarted.connect(_on_session_restarted)
 	_build_hearts()
 	_show_puzzle()
-	_show_text(tr("Fill the board. Every digit you place is checked."), body_color)
+	_show_text(tr("Fill the board. Every digit you place is checked."), _palette.text)
 	return true
 
 
@@ -177,7 +154,7 @@ func _on_digit_placed(cell: int, digit: int) -> void:
 		# Restore the previous entry (0 clears). After a restart the board was reset, so leave it.
 		if not _restarted:
 			_view.set_entry(cell, previous)
-			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, error_color)
+			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, _palette.error_text)
 
 
 func _on_digit_cleared(cell: int) -> void:
@@ -201,7 +178,7 @@ func _on_hint_pressed() -> void:
 		return
 	var step: Dictionary = session.hint(_view.notes)
 	if step["stuck"]:
-		_show_text(tr("No hint is available for this position."), body_color)
+		_show_text(tr("No hint is available for this position."), _palette.text)
 		return
 	var marks: Array[Dictionary] = []
 	for entry: Dictionary in (step["placements"] as Array) + (step["eliminations"] as Array):
@@ -215,7 +192,7 @@ func _on_hint_pressed() -> void:
 	for entry: Dictionary in _detector.techniques:
 		if entry["id"] == step["technique"]:
 			technique_name = entry["name"]
-	_show_text(tr("Hint: %s. Look at the highlighted cells.") % tr(technique_name), hint_color)
+	_show_text(tr("Hint: %s. Look at the highlighted cells.") % tr(technique_name), _palette.info_text)
 
 
 func _on_hearts_changed(_hearts: int) -> void:
@@ -233,10 +210,10 @@ func _on_puzzle_solved(_index: int) -> void:
 	_action_button.grab_focus()
 	if session.is_complete:
 		var done: String = tr("Puzzle solved. Well done!") if _single else tr("All puzzles solved. Practice complete!")
-		_show_text(done, success_color)
+		_show_text(done, _palette.success_text)
 		_action_button.text = tr("Finish")
 	else:
-		_show_text(tr("Puzzle solved!"), success_color)
+		_show_text(tr("Puzzle solved!"), _palette.success_text)
 		_action_button.text = tr("Next puzzle")
 
 
@@ -245,7 +222,7 @@ func _on_session_restarted() -> void:
 	_show_puzzle()
 	var text: String = tr("Out of hearts. The same puzzle starts again.") if _single \
 			else tr("Out of hearts. Practice restarts with fresh puzzles.")
-	_show_text(text, error_color)
+	_show_text(text, _palette.error_text)
 
 
 func _on_action_pressed() -> void:
@@ -253,7 +230,7 @@ func _on_action_pressed() -> void:
 		practice_completed.emit(session.technique_id)
 		return
 	_show_puzzle()
-	_show_text(tr("Fill the board. Every digit you place is checked."), body_color)
+	_show_text(tr("Fill the board. Every digit you place is checked."), _palette.text)
 
 
 func _build_hearts() -> void:
@@ -268,7 +245,7 @@ func _build_hearts() -> void:
 func _refresh_hearts() -> void:
 	var i: int = 0
 	for heart: Node in _hearts_row.get_children():
-		var box := UiStyle.flat_box(heart_full_color if i < session.hearts else heart_empty_color, int(heart_size / 2.0))
+		var box := UiStyle.flat_box(_palette.heart_full if i < session.hearts else _palette.heart_empty, int(heart_size / 2.0))
 		(heart as Panel).add_theme_stylebox_override(&"panel", box)
 		i += 1
 
@@ -279,38 +256,40 @@ func _show_text(text: String, color: Color) -> void:
 
 
 func _apply_style() -> void:
-	var panel := UiStyle.flat_box(panel_color, 0)
+	var panel := UiStyle.flat_box(_palette.surface, 0)
 	panel.border_width_bottom = panel_edge_width
-	panel.border_color = panel_edge_color
+	panel.border_color = _palette.surface_edge
 	_top_panel.add_theme_stylebox_override(&"panel", panel)
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, panel_margin)
 	_hearts_row.add_theme_constant_override(&"separation", 4)
 	_progress.add_theme_font_size_override(&"font_size", progress_font_size)
-	_progress.add_theme_color_override(&"font_color", body_color)
+	_progress.add_theme_color_override(&"font_color", _palette.text)
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
 	_message.custom_minimum_size.y = message_min_height
-	_style_button(_hint_button, hint_button_color)
+	_style_button(_hint_button, _palette.secondary, _palette.on_secondary)
 	_hint_button.custom_minimum_size.x = hint_button_width
 	_hint_button.text = tr("Hint")
-	_style_button(_action_button, button_color)
+	_style_button(_action_button, _palette.primary, _palette.on_primary)
 	_action_button.visible = false
 
 
-func _style_button(button: Button, color: Color) -> void:
+func _style_button(button: Button, color: Color, text_color: Color) -> void:
 	button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	button.add_theme_font_size_override(&"font_size", button_font_size)
 	var normal := UiStyle.flat_box(color, button_radius)
-	var disabled := UiStyle.flat_box(panel_edge_color, button_radius)
+	var disabled := UiStyle.flat_box(_palette.disabled, button_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
 	button.add_theme_stylebox_override(&"disabled", disabled)
-	var focus := UiStyle.flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(_palette.focus, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
-	focus.border_color = focus_color
+	focus.border_color = _palette.focus
 	button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
-		button.add_theme_color_override(color_name, button_text_color)
-	button.add_theme_color_override(&"font_disabled_color", Color("#8A93A8"))
+		button.add_theme_color_override(color_name, text_color)
+	# A focused button would otherwise fall back to the theme's own focus text color.
+	button.add_theme_color_override(&"font_focus_color", text_color)
+	button.add_theme_color_override(&"font_disabled_color", _palette.on_disabled)
 

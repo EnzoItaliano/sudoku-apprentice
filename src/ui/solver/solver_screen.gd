@@ -45,40 +45,10 @@ const NO_ERROR: int = -1
 @export_file("*.json") var techniques_path: String = TechniqueDetector.DEFAULT_TECHNIQUES_PATH
 
 @export_group("Style")
-## Background of the text panel.
-@export var panel_color: Color = Color("#FFFFFF")
-## Colour of the line under the text panel.
-@export var panel_edge_color: Color = Color("#DDE3EE")
 ## Height of the line under the text panel, in pixels.
 @export var panel_edge_width: int = 3
-## Title (technique name) colour.
-@export var title_color: Color = Color("#2B3A67")
-## Body text colour.
-@export var body_color: Color = Color("#1F2A44")
-## Colour of error messages.
-@export var error_color: Color = Color("#D93636")
-## Colour of the "solved" text.
-@export var success_color: Color = Color("#3C8F00")
-## Outline of a button while it has keyboard focus.
-@export var focus_color: Color = Color("#2B3A67")
-## Fill of the main buttons (Next, Solve, Show the rest).
-@export var button_color: Color = Color("#58CC02")
-## Fill of the other buttons (Previous, Edit, Clear, Load).
-@export var secondary_button_color: Color = Color("#1CB0F6")
-## Fill of a disabled button.
-@export var button_disabled_color: Color = Color("#DDE3EE")
 ## Space left and right of a button's text, in pixels.
 @export var button_padding: int = 12
-## Fill of the paste field.
-@export var field_color: Color = Color("#F4F7FC")
-## Border of the paste field.
-@export var field_border_color: Color = Color("#C9D2E3")
-## Placeholder text colour of the paste field.
-@export var placeholder_color: Color = Color("#5E6985")
-## Button text colour.
-@export var button_text_color: Color = Color("#FFFFFF")
-## Button text colour while disabled.
-@export var button_disabled_text_color: Color = Color("#8A93A8")
 ## Title font size.
 @export var title_font_size: int = 22
 ## Body, step counter and paste field font size.
@@ -101,18 +71,13 @@ const NO_ERROR: int = -1
 @export var max_content_width: float = BoardView.MAX_CONTENT_WIDTH
 ## Font size of the keyboard hint.
 @export var hint_font_size: int = 15
-## Track of the scrollbars.
-@export var scrollbar_track_color: Color = Color("#EEF2F9")
-## Handle of the scrollbars.
-@export var scrollbar_grabber_color: Color = Color("#9DAACB")
-## Handle of a scrollbar while pressed or hovered.
-@export var scrollbar_active_color: Color = Color("#2B3A67")
 ## Width of the scrollbars, in pixels.
 @export var scrollbar_width: int = 10
 
 ## The steps being shown; null while editing.
 var session: SolverSession
 
+var _palette: UiPalette = UiPalette.current()
 var _solver: Solver
 var _puzzle_regex: RegEx = RegEx.create_from_string(PUZZLE_PATTERN)
 ## A [enum Solver.Status] whose message is shown, or [constant NO_ERROR].
@@ -322,16 +287,7 @@ func _edit_puzzle(text: String) -> void:
 
 func _build_import_view() -> void:
 	_import_view = PictureImportView.new()
-	_import_view.panel_color = panel_color
-	_import_view.panel_edge_color = panel_edge_color
 	_import_view.panel_edge_width = panel_edge_width
-	_import_view.title_color = title_color
-	_import_view.body_color = body_color
-	_import_view.error_color = error_color
-	_import_view.focus_color = focus_color
-	_import_view.button_color = button_color
-	_import_view.secondary_button_color = secondary_button_color
-	_import_view.button_text_color = button_text_color
 	_import_view.title_font_size = title_font_size
 	_import_view.body_font_size = body_font_size
 	_import_view.button_font_size = button_font_size
@@ -455,7 +411,7 @@ func _render() -> void:
 	else:
 		_render_step()
 	if _error != NO_ERROR:
-		_show_text(_error_text(), error_color)
+		_show_text(_error_text(), _palette.error_text)
 	_scroll.scroll_vertical = 0
 
 
@@ -464,7 +420,7 @@ func _render_editing() -> void:
 	_counter.text = ""
 	_view.highlight_cells(_conflicts)
 	_view.highlight_candidates([] as Array[Dictionary])
-	_show_text(tr("Type a puzzle on the board or paste it below, then press Solve."), body_color)
+	_show_text(tr("Type a puzzle on the board or paste it below, then press Solve."), _palette.text)
 
 
 func _render_step() -> void:
@@ -498,14 +454,14 @@ func _render_step() -> void:
 			cells.assign(step["cells"])
 			_view.highlight_cells(cells)
 			_view.highlight_candidates(marks)
-	var color: Color = body_color
+	var color: Color = _palette.text
 	if stuck_here:
 		parts.append(tr("The techniques in this app run out here. Show the rest fills the remaining cells by trial, with no explanation."))
 	elif at_end:
 		parts.append(tr("The puzzle is solved."))
 		if session.has_trial_steps():
 			parts.append(tr("The marked cells were found by trial, with no explanation."))
-		color = success_color if count > 0 and not step.get("trial", false) else body_color
+		color = _palette.success_text if count > 0 and not step.get("trial", false) else _palette.text
 	_show_text("\n\n".join(parts), color)
 
 	_set_enabled(_previous_button, pos > 0)
@@ -584,9 +540,9 @@ func _set_enabled(button: Button, enabled: bool) -> void:
 
 
 func _apply_style() -> void:
-	var panel := UiStyle.flat_box(panel_color, 0)
+	var panel := UiStyle.flat_box(_palette.surface, 0)
 	panel.border_width_bottom = panel_edge_width
-	panel.border_color = panel_edge_color
+	panel.border_color = _palette.surface_edge
 	_text_panel.add_theme_stylebox_override(&"panel", panel)
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, panel_margin)
@@ -596,12 +552,12 @@ func _apply_style() -> void:
 	%PasteRow.add_theme_constant_override(&"h_separation", row_gap)
 	%PasteRow.add_theme_constant_override(&"v_separation", row_gap)
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", title_color)
+	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	_counter.add_theme_font_size_override(&"font_size", body_font_size)
-	_counter.add_theme_color_override(&"font_color", body_color)
+	_counter.add_theme_color_override(&"font_color", _palette.text)
 	_body.add_theme_font_size_override(&"font_size", body_font_size)
 	_hint.add_theme_font_size_override(&"font_size", hint_font_size)
-	_hint.add_theme_color_override(&"font_color", placeholder_color)
+	_hint.add_theme_color_override(&"font_color", _palette.muted_text)
 	for scroll: ScrollContainer in [_scroll, _page_scroll]:
 		_style_scrollbar(scroll.get_v_scroll_bar())
 	_update_column()
@@ -609,51 +565,56 @@ func _apply_style() -> void:
 	var height: float = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_paste_edit.custom_minimum_size.y = height
 	_paste_edit.add_theme_font_size_override(&"font_size", body_font_size)
-	var field := UiStyle.flat_box(field_color, button_radius)
+	var field := UiStyle.flat_box(_palette.background, button_radius)
 	field.set_border_width_all(2)
-	field.border_color = field_border_color
+	field.border_color = _palette.field_border
 	field.content_margin_left = button_padding
 	field.content_margin_right = button_padding
+	var field_read_only: StyleBoxFlat = field.duplicate()
+	field_read_only.bg_color = _palette.disabled
 	var field_focus: StyleBoxFlat = field.duplicate()
-	field_focus.border_color = focus_color
+	field_focus.border_color = _palette.focus
 	field_focus.draw_center = false
 	field_focus.set_border_width_all(4)
 	_paste_edit.add_theme_stylebox_override(&"normal", field)
-	_paste_edit.add_theme_stylebox_override(&"read_only", field)
+	_paste_edit.add_theme_stylebox_override(&"read_only", field_read_only)
 	_paste_edit.add_theme_stylebox_override(&"focus", field_focus)
 	for color_name: StringName in [&"font_color", &"caret_color"]:
-		_paste_edit.add_theme_color_override(color_name, body_color)
-	_paste_edit.add_theme_color_override(&"font_uneditable_color", button_disabled_text_color)
-	_paste_edit.add_theme_color_override(&"font_placeholder_color", placeholder_color)
+		_paste_edit.add_theme_color_override(color_name, _palette.text)
+	# The theme's own selection colors are made for a dark field.
+	_paste_edit.add_theme_color_override(&"selection_color", _palette.secondary)
+	_paste_edit.add_theme_color_override(&"font_selected_color", _palette.on_secondary)
+	_paste_edit.add_theme_color_override(&"font_uneditable_color", _palette.on_disabled)
+	_paste_edit.add_theme_color_override(&"font_placeholder_color", _palette.muted_text)
 	for button: Button in [_next_button, _show_rest_button, _solve_button]:
-		_style_button(button, button_color, height)
+		_style_button(button, _palette.primary, _palette.on_primary, height)
 	for button: Button in [_previous_button, _next_button, _show_rest_button, _picture_button, _solve_button, _clear_button]:
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for button: Button in [_previous_button, _picture_button, _clear_button, _load_button]:
-		_style_button(button, secondary_button_color, height)
+		_style_button(button, _palette.secondary, _palette.on_secondary, height)
 
 
 func _style_scrollbar(bar: VScrollBar) -> void:
-	UiStyle.style_scrollbar(bar, scrollbar_track_color, scrollbar_grabber_color, scrollbar_active_color, scrollbar_width)
+	UiStyle.style_scrollbar(bar, _palette.scrollbar_track, _palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
 
 
-func _style_button(button: Button, color: Color, height: float) -> void:
+func _style_button(button: Button, color: Color, text_color: Color, height: float) -> void:
 	button.custom_minimum_size.y = height
 	button.add_theme_font_size_override(&"font_size", button_font_size)
 	var normal := UiStyle.flat_box(color, button_radius)
-	var disabled := UiStyle.flat_box(button_disabled_color, button_radius)
+	var disabled := UiStyle.flat_box(_palette.disabled, button_radius)
 	for box: StyleBoxFlat in [normal, disabled]:
 		box.content_margin_left = button_padding
 		box.content_margin_right = button_padding
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
 	button.add_theme_stylebox_override(&"disabled", disabled)
-	var focus := UiStyle.flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(_palette.focus, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
-	focus.border_color = focus_color
+	focus.border_color = _palette.focus
 	button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		button.add_theme_color_override(color_name, button_text_color)
-	button.add_theme_color_override(&"font_disabled_color", button_disabled_text_color)
+		button.add_theme_color_override(color_name, text_color)
+	button.add_theme_color_override(&"font_disabled_color", _palette.on_disabled)
 
