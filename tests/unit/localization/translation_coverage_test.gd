@@ -10,7 +10,7 @@ const PT_BR_PATH: String = "res://src/translations/pt_BR.po"
 const TECHNIQUES_PATH: String = "res://src/data/techniques.json"
 const LESSONS_DIR: String = "res://src/data/lessons"
 const PACKS_PATH: String = "res://src/data/packs.json"
-const LESSON_KEYS: Array[String] = ["title", "pattern_caption", "prompt", "success", "wrong_cell", "wrong_digit", "wrong_generic"]
+const LESSON_KEYS: Array[String] = ["title", "prompt", "success", "wrong_cell", "wrong_digit", "wrong_generic"]
 ## Finds tr("literal") calls; a literal may hold \" escapes.
 const TR_PATTERN: String = "\\btr\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)"
 ## Finds exported String defaults named *_label or *_message (shown through tr() later).
@@ -83,6 +83,12 @@ func _collect_strings() -> Array[String]:
 				_add(found, lesson[key])
 			for card: String in lesson["explain"]:
 				_add(found, card)
+			for step: Dictionary in lesson["steps"]:
+				_add(found, step["text"])
+			for view: Dictionary in lesson["steps"] + ([lesson["turn_view"]] if lesson.has("turn_view") else []):
+				for group: Dictionary in view.get("groups", []):
+					if group.has("label"):
+						_add(found, group["label"])
 	return found
 
 

@@ -131,9 +131,6 @@ msgstr "Às vezes dois dígitos só podem ir nas mesmas duas células de uma lin
 msgid "Since the pair takes over both cells, every other note in them can be erased. Hidden pairs are easy to miss because the cells look busy, so check which digits are noted in only two cells of a unit."
 msgstr "Como o par ocupa as duas células, todas as outras anotações nelas podem ser apagadas. Pares ocultos passam despercebidos com facilidade porque as células parecem cheias, então confira quais dígitos estão anotados em apenas duas células de uma unidade."
 
-msgid "Look at the second column. The 3 and the 5 are noted in only two cells there, the highlighted ones. So those two cells must hold the 3 and the 5."
-msgstr "Observe a segunda coluna. O 3 e o 5 estão anotados em apenas duas células ali, as destacadas. Então essas duas células devem conter o 3 e o 5."
-
 msgid "Pencil mode is on. One of the highlighted cells has a third note that cannot stay. Tap that cell, then tap that extra digit to erase it."
 msgstr "O modo Lápis está ativado. Uma das células destacadas tem uma terceira anotação que não pode ficar. Toque nessa célula e depois no dígito extra para apagá-lo."
 
@@ -154,9 +151,6 @@ msgstr "Uma célula pode ter várias anotações e ainda assim ser obrigatória.
 
 msgid "The digit hides among the other notes. To find one, pick a digit and scan a row, column or box for it. If it is noted in just one cell, you have found a hidden single."
 msgstr "O dígito se esconde entre as outras anotações. Para encontrá-lo, escolha um dígito e procure por ele em uma linha, coluna ou bloco. Se estiver anotado em apenas uma célula, você achou um único oculto."
-
-msgid "The highlighted cell has two notes, 7 and 8. Check its row: no other cell can hold a 7, so the 7 marked in red must go here."
-msgstr "A célula destacada tem duas anotações, 7 e 8. Confira a linha dela: nenhuma outra célula pode conter um 7, então o 7 marcado em vermelho deve ficar aqui."
 
 msgid "Your turn: tap the highlighted cell, then tap the digit that has nowhere else to go in its row."
 msgstr "Sua vez: toque na célula destacada e depois no dígito que não tem outro lugar para ir na linha dela."
@@ -179,32 +173,20 @@ msgstr "Às vezes duas células da mesma linha, coluna ou bloco têm exatamente 
 msgid "Because the pair uses up the 3 and the 8, no other cell in that row, column or box can be a 3 or an 8. You can erase those notes from the rest of the unit, which often unlocks the puzzle."
 msgstr "Como o par esgota o 3 e o 8, nenhuma outra célula dessa linha, coluna ou bloco pode ser 3 ou 8. Você pode apagar essas anotações do resto da unidade, o que muitas vezes destrava o quebra-cabeça."
 
-msgid "These two cells in the top-left box both have only 3 and 8. One of them is the 3 and the other is the 8, so those digits are used up in this box."
-msgstr "Estas duas células do bloco superior esquerdo têm apenas 3 e 8. Uma delas é o 3 e a outra é o 8, então esses dígitos se esgotam neste bloco."
-
 msgid "Pencil mode is on. Another cell in this box still has an 8 noted. Tap that cell, then tap 8 to erase the note."
 msgstr "O modo Lápis está ativado. Outra célula deste bloco ainda tem um 8 anotado. Toque nessa célula e depois no 8 para apagar a anotação."
 
 msgid "Well done! The pair takes both the 3 and the 8, so no other cell in the box can be an 8. That cell is now down to a single 6."
 msgstr "Muito bem! O par fica com o 3 e o 8, então nenhuma outra célula do bloco pode ser 8. Essa célula agora tem apenas um 6."
 
-msgid "8 is the right note to erase, but not in that cell. The pair only affects the other cells of the top-left box, so look inside that box for a cell with an 8 noted. Try again."
-msgstr "O 8 é a anotação certa a apagar, mas não nessa célula. O par afeta apenas as outras células do bloco superior esquerdo, então procure nesse bloco uma célula com um 8 anotado. Tente novamente."
-
 msgid "That cell is right, but erase the 8: the pair's digits are 3 and 8, and the 6 is not one of them, so it stays. Try again."
 msgstr "Essa célula está certa, mas apague o 8: os dígitos do par são 3 e 8, e o 6 não é um deles, então ele fica. Tente novamente."
-
-msgid "Not quite. Select the cell in the top-left box that still has an 8 noted, then tap 8 to erase it."
-msgstr "Quase. Selecione a célula do bloco superior esquerdo que ainda tem um 8 anotado e toque no 8 para apagá-lo."
 
 msgid "Pencil marks list every digit a cell could still hold. A digit can appear only once in each row, column and box. When a cell has just one pencil mark left, that digit has to go there. That is a naked single."
 msgstr "As anotações listam todos os dígitos que uma célula ainda pode conter. Um dígito só pode aparecer uma vez em cada linha, coluna e bloco. Quando uma célula tem apenas uma anotação restante, esse dígito tem de ir ali. Isso é um único nu."
 
 msgid "Naked singles are the easiest way into a puzzle. Whenever you spot a cell with a single note, fill it in. Placing a digit often leaves another cell with only one note, so you can keep going."
 msgstr "Únicos nus são a maneira mais fácil de entrar num quebra-cabeça. Sempre que você achar uma célula com uma única anotação, preencha-a. Colocar um dígito costuma deixar outra célula com só uma anotação, e assim você segue em frente."
-
-msgid "Look at the highlighted cell in the bottom row. Its row, column and box together already contain every digit except 5, so 5 is its only pencil mark."
-msgstr "Observe a célula destacada na última linha. A linha, a coluna e o bloco dela juntos já contêm todos os dígitos, exceto o 5, então o 5 é a única anotação dela."
 
 msgid "Your turn: tap the highlighted cell, then tap the digit on the pad that it must hold."
 msgstr "Sua vez: toque na célula destacada e depois, no teclado numérico, no dígito que ela deve conter."
@@ -226,9 +208,6 @@ msgstr "Um trio nu são três células de uma mesma linha, coluna ou bloco cujas
 
 msgid "So no other cell in that row, column or box can be any of the three digits. Erase those notes from the rest of the unit. A naked triple works just like a pair, with one more cell."
 msgstr "Assim, nenhuma outra célula dessa linha, coluna ou bloco pode ser um dos três dígitos. Apague essas anotações do resto da unidade. Um trio nu funciona como um par, com uma célula a mais."
-
-msgid "In the top row, the three highlighted cells have the notes 3 7, 3 6 and 6 7. Together they use only 3, 6 and 7, so those digits belong to these cells."
-msgstr "Na primeira linha, as três células destacadas têm as anotações 3 7, 3 6 e 6 7. Juntas, usam apenas 3, 6 e 7, então esses dígitos pertencem a estas células."
 
 msgid "Pencil mode is on. Another cell in the top row still has a 3 noted. Tap that cell, then tap 3 to erase the note."
 msgstr "O modo Lápis está ativado. Outra célula da primeira linha ainda tem um 3 anotado. Toque nessa célula e depois no 3 para apagar a anotação."
@@ -254,12 +233,6 @@ msgstr "Observe um bloco e um dígito. Se esse dígito só pode ir em duas ou tr
 msgid "So the digit cannot be anywhere else on that line, outside the box: erase it there. The idea also works the other way round: a digit confined to one box within a line is erased from the rest of that box."
 msgstr "Então o dígito não pode estar em nenhum outro lugar dessa linha, fora do bloco: apague-o ali. A ideia também funciona ao contrário: um dígito restrito a um bloco dentro de uma linha é apagado do resto desse bloco."
 
-msgid "In the middle-left box, the 3 is noted in only the two highlighted cells, both in the same column. So the box's 3 must be in that column."
-msgstr "No bloco do meio à esquerda, o 3 está anotado apenas nas duas células destacadas, ambas na mesma coluna. Então o 3 do bloco deve estar nessa coluna."
-
-msgid "Pencil mode is on. No other cell in that column can hold a 3. Tap the top cell of the column (it has 3 and 6 noted), then tap 3 to erase the note."
-msgstr "O modo Lápis está ativado. Nenhuma outra célula dessa coluna pode conter um 3. Toque na célula de cima da coluna (ela tem 3 e 6 anotados) e depois no 3 para apagar a anotação."
-
 msgid "Nice! The box's 3 has to sit in that column, so the top cell cannot be a 3. It is now down to a single 6."
 msgstr "Boa! O 3 do bloco tem de ficar nessa coluna, então a célula de cima não pode ser 3. Ela agora tem apenas um 6."
 
@@ -277,12 +250,6 @@ msgstr "Cadeias Simples"
 
 msgid "Look at one digit, say 1. When a row, column or box has just two cells that can hold it, exactly one of them is a 1. Link such pairs end to end and you get a chain whose cells alternate: 1, not 1, 1, not 1."
 msgstr "Observe um dígito, digamos o 1. Quando uma linha, coluna ou bloco tem apenas duas células que podem contê-lo, exatamente uma delas é 1. Ligue esses pares de ponta a ponta e você obtém uma cadeia cujas células se alternam: 1, não 1, 1, não 1."
-
-msgid "Color the chain's cells in two alternating colors. One whole color is true and the other is false, though you cannot tell which yet. A cell outside the chain that sees both colors can never be a 1, so erase it."
-msgstr "Pinte as células da cadeia com duas cores alternadas. Uma cor inteira é verdadeira e a outra é falsa, embora você ainda não saiba qual. Uma célula fora da cadeia que enxerga as duas cores nunca pode ser 1, então apague-o."
-
-msgid "These four cells form a chain for the 1. Neighbors in the chain are the only two places for a 1 in a shared column, box or row, so the cells alternate: 1, not 1, 1, not 1."
-msgstr "Estas quatro células formam uma cadeia para o 1. Vizinhas na cadeia são os únicos dois lugares para um 1 numa coluna, bloco ou linha em comum, então as células se alternam: 1, não 1, 1, não 1."
 
 msgid "Pencil mode is on. Tap the cell that shares a row with one end of the chain and a column with the other end, then tap 1 to erase it."
 msgstr "O modo Lápis está ativado. Toque na célula que divide a linha com uma ponta da cadeia e a coluna com a outra ponta e depois no 1 para apagá-lo."
@@ -305,15 +272,6 @@ msgstr "Um Swordfish é um X-Wing maior. Escolha um dígito. Se, em três linhas
 msgid "So those three columns get their digit from those three rows, and it can be erased from every other cell in those columns. The same works with rows and columns swapped."
 msgstr "Assim, essas três colunas recebem o dígito dessas três linhas, e ele pode ser apagado de todas as outras células dessas colunas. O mesmo vale trocando linhas e colunas."
 
-msgid "Look at the digit 7. In the second, fifth and ninth rows it is noted only in the first, second and ninth columns. The six highlighted cells make the Swordfish."
-msgstr "Observe o dígito 7. Na segunda, quinta e nona linhas ele está anotado apenas na primeira, segunda e nona colunas. As seis células destacadas formam o Swordfish."
-
-msgid "Pencil mode is on. No other cell in those three columns can hold a 7. Tap the first cell of the third row, then tap 7 to erase the note."
-msgstr "O modo Lápis está ativado. Nenhuma outra célula dessas três colunas pode conter um 7. Toque na primeira célula da terceira linha e depois no 7 para apagar a anotação."
-
-msgid "Brilliant! The first column's 7 must come from the second, fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6."
-msgstr "Brilhante! O 7 da primeira coluna deve vir da segunda, quinta ou nona linha, então a célula da terceira linha não pode ser 7. Ela agora tem só um 5 e um 6."
-
 msgid "7 is the right note to erase, but not from that cell. Only cells in the Swordfish's three columns, outside its three rows, lose the 7. Check the first cell of the third row. Try again."
 msgstr "O 7 é a anotação certa a apagar, mas não dessa célula. Só as células das três colunas do Swordfish, fora das três linhas dele, perdem o 7. Confira a primeira célula da terceira linha. Tente novamente."
 
@@ -328,12 +286,6 @@ msgstr "Escolha um dígito. Se, em duas colunas, ele só pode ir nas mesmas duas
 
 msgid "Either way the corners fall, each of those two rows gets its digit from the rectangle. So the digit can be erased from every other cell in those two rows. The same works with rows and columns swapped."
 msgstr "Seja qual for a combinação dos cantos, cada uma dessas duas linhas recebe o dígito do retângulo. Assim, o dígito pode ser apagado de todas as outras células dessas duas linhas. O mesmo vale trocando linhas e colunas."
-
-msgid "Look at the digit 3. In both the fifth and the ninth column it is noted only in the second and fourth rows. The four highlighted corners form the X-Wing."
-msgstr "Observe o dígito 3. Tanto na quinta quanto na nona coluna ele está anotado apenas na segunda e na quarta linhas. Os quatro cantos destacados formam o X-Wing."
-
-msgid "Pencil mode is on. No other cell in the second row can hold a 3. Tap the far-left cell of that row, then tap 3 to erase the note."
-msgstr "O modo Lápis está ativado. Nenhuma outra célula da segunda linha pode conter um 3. Toque na célula mais à esquerda dessa linha e depois no 3 para apagar a anotação."
 
 msgid "Excellent! Each row of the X-Wing gets its 3 from a corner, so the far-left cell cannot be a 3. It is now down to a single 5."
 msgstr "Excelente! Cada linha do X-Wing recebe o 3 de um canto, então a célula mais à esquerda não pode ser 3. Ela agora tem apenas um 5."
@@ -352,9 +304,6 @@ msgstr "Um XY-Wing usa três células que têm duas anotações cada. O pivô te
 
 msgid "If the pivot is 1, the wing with the 1 cannot be 1, so it is 8. If the pivot is 2, the other wing is 8. Either way one wing is an 8, so any cell that sees both wings cannot be 8."
 msgstr "Se o pivô for 1, a asa com o 1 não pode ser 1, então é 8. Se o pivô for 2, a outra asa é 8. De qualquer forma uma asa é 8, então qualquer célula que enxerga as duas asas não pode ser 8."
-
-msgid "The pivot is the top-left cell, with notes 1 and 2. Its wings are the cell in the same box (2 and 8) and the cell in the same column (1 and 8). Both wings share the digit 8."
-msgstr "O pivô é a célula superior esquerda, com as anotações 1 e 2. As asas dele são a célula do mesmo bloco (2 e 8) e a célula da mesma coluna (1 e 8). As duas asas compartilham o dígito 8."
 
 msgid "Pencil mode is on. Tap the cell in the same row as the lower wing and the same column as the upper wing, then tap 8 to erase it."
 msgstr "O modo Lápis está ativado. Toque na célula que está na mesma linha da asa de baixo e na mesma coluna da asa de cima e depois no 8 para apagá-lo."
@@ -680,3 +629,186 @@ msgstr "Todos os exercícios feitos. Treino concluído!"
 
 msgid "Out of hearts. The drills start again from the first one."
 msgstr "Sem corações. Os exercícios recomeçam do primeiro."
+
+msgid "Look at this cell in the bottom row, second from the left. Which digits can it still hold?"
+msgstr "Veja esta célula na última linha, a segunda da esquerda. Que dígitos ela ainda pode conter?"
+
+msgid "The bottom row already has 1, 3, 4, 6, 7, 8 and 9. Here, only 2 or 5 are left."
+msgstr "A última linha já tem 1, 3, 4, 6, 7, 8 e 9. Aqui, só restam o 2 ou o 5."
+
+msgid "The second column already has a 2, near the top. So 2 is out."
+msgstr "A segunda coluna já tem um 2, perto do topo. Então o 2 está fora."
+
+msgid "The bottom-left box adds nothing new. Only 5 is left: it is the one pencil mark, so it goes here."
+msgstr "O bloco inferior esquerdo não acrescenta nada. Só resta o 5: é a única anotação, então ele fica aqui."
+
+msgid "Look at this cell in the sixth row. It has two notes, 7 and 8. Which one goes here?"
+msgstr "Veja esta célula na sexta linha. Ela tem duas anotações, 7 e 8. Qual delas fica aqui?"
+
+msgid "The sixth row has three empty cells. All three can hold an 8, so the 8 is not decided."
+msgstr "A sexta linha tem três células vazias. As três podem conter um 8, então o 8 não está decidido."
+
+msgid "The other two empty cells cannot hold a 7: this 7 is in the same box as both of them."
+msgstr "As outras duas células vazias não podem conter um 7: este 7 está no mesmo bloco que ambas."
+
+msgid "So in the sixth row, only this cell can hold a 7. The 7 must go here."
+msgstr "Então, na sexta linha, só esta célula pode conter um 7. O 7 deve ficar aqui."
+
+msgid "In the top-left box, these two cells each have only two notes: 3 and 8."
+msgstr "No bloco superior esquerdo, estas duas células têm só duas anotações cada: 3 e 8."
+
+msgid "One must be the 3 and the other the 8. We do not know which yet."
+msgstr "Uma deve ser o 3 e a outra o 8. Ainda não sabemos qual é qual."
+
+msgid "They also share the second row, but it has no other empty cell. So look at the box."
+msgstr "Elas também dividem a segunda linha, mas ela não tem outra célula vazia. Então olhe o bloco."
+
+msgid "The top-left box gets its 3 and its 8 from this pair. No other cell in this box can be either."
+msgstr "O bloco superior esquerdo recebe o 3 e o 8 deste par. Nenhuma outra célula do bloco pode ser um deles."
+
+msgid "8 is the right note to erase, but not in that cell. Look in the top-left box, outside the pair. Try again."
+msgstr "O 8 é a anotação certa a apagar, mas não nessa célula. Procure no bloco superior esquerdo, fora do par. Tente novamente."
+
+msgid "Not quite. In the top-left box, outside the pair, find the cell with an 8 noted. Tap it, then tap 8."
+msgstr "Quase. No bloco superior esquerdo, fora do par, ache a célula com um 8 anotado. Toque nela e depois no 8."
+
+msgid "Look at the second column. Only these two cells in it can hold a 3."
+msgstr "Observe a segunda coluna. Só estas duas células dela podem conter um 3."
+
+msgid "Now the 5. In the second column, only these same two cells can hold it."
+msgstr "Agora o 5. Na segunda coluna, só estas mesmas duas células podem contê-lo."
+
+msgid "The second column needs a 3 and a 5. These two cells must take them, one each."
+msgstr "A segunda coluna precisa de um 3 e um 5. Estas duas células devem ficar com eles, um em cada."
+
+msgid "That fills both cells. Any other note in them can be erased."
+msgstr "Isso preenche as duas células. Qualquer outra anotação nelas pode ser apagada."
+
+msgid "Look at the middle-left box. Only these two cells in it can hold a 3."
+msgstr "Observe o bloco do meio à esquerda. Só estas duas células dele podem conter um 3."
+
+msgid "Both are in the third column. Wherever the box puts its 3, it lands in this column."
+msgstr "As duas estão na terceira coluna. Onde quer que o bloco ponha o 3, ele cai nesta coluna."
+
+msgid "So the third column gets its 3 inside this box. No 3 can stay in the column outside it."
+msgstr "Então a terceira coluna recebe o 3 dentro deste bloco. Nenhum 3 pode ficar na coluna fora dele."
+
+msgid "Pencil mode is on. The top cell of the third column still has a 3 noted. Tap that cell, then tap 3 to erase it."
+msgstr "O modo Lápis está ativado. A célula de cima da terceira coluna ainda tem um 3 anotado. Toque nessa célula e depois no 3 para apagá-lo."
+
+msgid "Some notes on this board were already erased by earlier moves. Trust the notes you see."
+msgstr "Algumas anotações deste tabuleiro já foram apagadas por jogadas anteriores. Confie nas que você vê."
+
+msgid "In the top row, look at these three cells. Their notes are 3 7, 3 6 and 6 7."
+msgstr "Na primeira linha, observe estas três células. Suas anotações são 3 7, 3 6 e 6 7."
+
+msgid "Together they use only 3, 6 and 7. A cell does not need all three."
+msgstr "Juntas, usam apenas 3, 6 e 7. Uma célula não precisa ter os três."
+
+msgid "Three cells, three digits: in the top row, these cells take the 3, the 6 and the 7."
+msgstr "Três células, três dígitos: na primeira linha, estas células ficam com o 3, o 6 e o 7."
+
+msgid "So no other cell in the top row can be a 3, a 6 or a 7."
+msgstr "Então nenhuma outra célula da primeira linha pode ser 3, 6 ou 7."
+
+msgid "Follow the 3. In the fifth column, only these two cells can hold it."
+msgstr "Siga o 3. Na quinta coluna, só estas duas células podem contê-lo."
+
+msgid "The ninth column is the same: its 3 fits only in the second or fourth row."
+msgstr "A nona coluna é igual: o 3 dela só cabe na segunda ou na quarta linha."
+
+msgid "These columns need a 3 each, in different rows. So both A cells are 3, or both B cells are."
+msgstr "Estas colunas precisam de um 3 cada, em linhas diferentes. Então as duas células A são 3, ou as duas B."
+
+msgid "Either way, the second and fourth rows each get their 3 from one of these corners."
+msgstr "Dos dois jeitos, a segunda e a quarta linhas recebem o 3 de um destes cantos."
+
+msgid "So no other cell in those two rows can be a 3. The fourth row has no other 3 noted."
+msgstr "Então nenhuma outra célula dessas duas linhas pode ser 3. A quarta linha não tem outro 3 anotado."
+
+msgid "Pencil mode is on. The far-left cell of the second row still has a 3 noted. Tap that cell, then tap 3 to erase it."
+msgstr "O modo Lápis está ativado. A célula mais à esquerda da segunda linha ainda tem um 3 anotado. Toque nessa célula e depois no 3 para apagá-lo."
+
+msgid "Start with the pivot, P, in the top-left corner. Its notes are 1 and 2."
+msgstr "Comece pelo pivô, P, no canto superior esquerdo. Suas anotações são 1 e 2."
+
+msgid "One wing, W, shares the top-left box with the pivot. Its notes are 2 and 8."
+msgstr "Uma asa, A, divide o bloco superior esquerdo com o pivô. Suas anotações são 2 e 8."
+
+msgid "The other wing shares the first column with the pivot. Its notes are 1 and 8."
+msgstr "A outra asa divide a primeira coluna com o pivô. Suas anotações são 1 e 8."
+
+msgid "If the pivot is 1, the wing in the first column cannot be 1. So that wing is 8."
+msgstr "Se o pivô for 1, a asa da primeira coluna não pode ser 1. Então essa asa é 8."
+
+msgid "If the pivot is 2, the wing in the top-left box cannot be 2. So that wing is 8."
+msgstr "Se o pivô for 2, a asa do bloco superior esquerdo não pode ser 2. Então essa asa é 8."
+
+msgid "Either way, one wing is an 8. A cell that sees both wings can never be 8."
+msgstr "Dos dois jeitos, uma asa é 8. Uma célula que enxerga as duas asas nunca pode ser 8."
+
+msgid "Follow the 7. In the second row, it fits only in the second and ninth columns."
+msgstr "Siga o 7. Na segunda linha, ele só cabe na segunda e na nona colunas."
+
+msgid "In the fifth row, it fits only in the first and second columns."
+msgstr "Na quinta linha, ele só cabe na primeira e na segunda colunas."
+
+msgid "In the ninth row, it fits only in the first and ninth columns."
+msgstr "Na nona linha, ele só cabe na primeira e na nona colunas."
+
+msgid "Together, these three rows use only three columns: the first, second and ninth."
+msgstr "Juntas, estas três linhas usam só três colunas: a primeira, a segunda e a nona."
+
+msgid "The rows need a 7 each, in different columns. Only two ways work: all A, or all B."
+msgstr "As linhas precisam de um 7 cada, em colunas diferentes. Só há dois jeitos: todas as A, ou todas as B."
+
+msgid "Either way, the first, second and ninth columns each get their 7 from these rows."
+msgstr "Dos dois jeitos, a primeira, a segunda e a nona colunas recebem o 7 destas linhas."
+
+msgid "So no other cell in those three columns can be a 7."
+msgstr "Então nenhuma outra célula dessas três colunas pode ser 7."
+
+msgid "Pencil mode is on. The first cell of the third row still has a 7 noted. Tap that cell, then tap 7 to erase it."
+msgstr "O modo Lápis está ativado. A primeira célula da terceira linha ainda tem um 7 anotado. Toque nessa célula e depois no 7 para apagá-lo."
+
+msgid "Brilliant! The first column's 7 comes from the fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6."
+msgstr "Brilhante! O 7 da primeira coluna vem da quinta ou da nona linha, então a célula da terceira linha não pode ser 7. Ela agora tem só um 5 e um 6."
+
+msgid "Follow the 1. The ninth column has only two places for it, so exactly one of these is a 1."
+msgstr "Siga o 1. A nona coluna tem só dois lugares para ele, então exatamente uma destas células é 1."
+
+msgid "The bottom-right box also has only two places for a 1. That links a third cell."
+msgstr "O bloco inferior direito também tem só dois lugares para um 1. Isso liga uma terceira célula."
+
+msgid "The bottom row has only two places for a 1. That links a fourth cell."
+msgstr "A última linha tem só dois lugares para um 1. Isso liga uma quarta célula."
+
+msgid "Along the chain the cells take turns, A and B. Either every A is a 1, or every B is."
+msgstr "Ao longo da cadeia, as células se revezam, A e B. Ou todas as A são 1, ou todas as B são."
+
+msgid "Now check cell X. It shares the sixth row with an A at the end of the chain."
+msgstr "Agora veja a célula X. Ela divide a sexta linha com uma A numa ponta da cadeia."
+
+msgid "X also shares the second column with a B at the other end of the chain."
+msgstr "X também divide a segunda coluna com uma B na outra ponta da cadeia."
+
+msgid "That row and column are not links (more 1s there). But X sees a 1 either way: it is not 1."
+msgstr "Essa linha e essa coluna não são elos (há mais 1s nelas). Mas X enxerga um 1 de todo jeito: não é 1."
+
+msgid "Mark the chain's cells A and B in turn. One whole letter is true and the other false, though you cannot tell which yet. A cell outside the chain that sees both an A and a B can never be a 1, so erase it."
+msgstr "Marque as células da cadeia com A e B alternadamente. Uma letra inteira é verdadeira e a outra é falsa, embora você ainda não saiba qual. Uma célula fora da cadeia que enxerga um A e um B nunca pode ser 1, então apague-o."
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "P"
+msgstr "P"
+
+msgid "W"
+msgstr "A"
+
+msgid "X"
+msgstr "X"

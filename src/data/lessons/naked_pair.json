@@ -5,12 +5,41 @@
 		"Sometimes two cells in the same row, column or box have exactly the same two pencil marks, say 3 and 8. Those two cells must hold a 3 and an 8 between them, one each. That matching pair is called a naked pair.",
 		"Because the pair uses up the 3 and the 8, no other cell in that row, column or box can be a 3 or an 8. You can erase those notes from the rest of the unit, which often unlocks the puzzle."
 	],
-	"pattern_caption": "These two cells in the top-left box both have only 3 and 8. One of them is the 3 and the other is the 8, so those digits are used up in this box.",
+	"steps": [
+		{
+			"text": "In the top-left box, these two cells each have only two notes: 3 and 8.",
+			"units": [{"unit": "B1", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [9, 10]}],
+			"candidates": [{"cell": 9, "digit": 3}, {"cell": 9, "digit": 8}, {"cell": 10, "digit": 3}, {"cell": 10, "digit": 8}],
+			"claims": [{"type": "in_unit", "unit": "B1", "cells": [9, 10]}, {"type": "notes", "cell": 9, "digits": [3, 8]}, {"type": "notes", "cell": 10, "digits": [3, 8]}]
+		},
+		{
+			"text": "One must be the 3 and the other the 8. We do not know which yet.",
+			"units": [{"unit": "B1", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [9, 10]}],
+			"candidates": [{"cell": 9, "digit": 3}, {"cell": 9, "digit": 8}, {"cell": 10, "digit": 3}, {"cell": 10, "digit": 8}],
+			"claims": [{"type": "in_unit", "unit": "B1", "cells": [9, 10]}, {"type": "notes", "cell": 9, "digits": [3, 8]}, {"type": "notes", "cell": 10, "digits": [3, 8]}]
+		},
+		{
+			"text": "They also share the second row, but it has no other empty cell. So look at the box.",
+			"units": [{"unit": "R2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [9, 10]}],
+			"candidates": [{"cell": 9, "digit": 3}, {"cell": 9, "digit": 8}, {"cell": 10, "digit": 3}, {"cell": 10, "digit": 8}],
+			"claims": [{"type": "empty_cells", "unit": "R2", "cells": [9, 10]}]
+		},
+		{
+			"text": "The top-left box gets its 3 and its 8 from this pair. No other cell in this box can be either.",
+			"units": [{"unit": "B1", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [9, 10]}],
+			"candidates": [{"cell": 9, "digit": 3}, {"cell": 9, "digit": 8}, {"cell": 10, "digit": 3}, {"cell": 10, "digit": 8}],
+			"claims": [{"type": "places", "unit": "B1", "digit": 3, "cells": [9, 10]}, {"type": "places", "unit": "B1", "digit": 8, "cells": [9, 10, 20]}, {"type": "notes", "cell": 9, "digits": [3, 8]}, {"type": "notes", "cell": 10, "digits": [3, 8]}]
+		}
+	],
 	"prompt": "Pencil mode is on. Another cell in this box still has an 8 noted. Tap that cell, then tap 8 to erase the note.",
 	"success": "Well done! The pair takes both the 3 and the 8, so no other cell in the box can be an 8. That cell is now down to a single 6.",
-	"wrong_cell": "8 is the right note to erase, but not in that cell. The pair only affects the other cells of the top-left box, so look inside that box for a cell with an 8 noted. Try again.",
+	"wrong_cell": "8 is the right note to erase, but not in that cell. Look in the top-left box, outside the pair. Try again.",
 	"wrong_digit": "That cell is right, but erase the 8: the pair's digits are 3 and 8, and the 6 is not one of them, so it stays. Try again.",
-	"wrong_generic": "Not quite. Select the cell in the top-left box that still has an 8 noted, then tap 8 to erase it.",
+	"wrong_generic": "Not quite. In the top-left box, outside the pair, find the cell with an 8 noted. Tap it, then tap 8.",
 	"board": "..5.34781..159724647..1.539519473628...95.417.47.61395763129854..2745163154386972",
 	"pattern": {"candidates":[{"cell":9,"digit":3},{"cell":9,"digit":8},{"cell":10,"digit":3},{"cell":10,"digit":8}],"cells":[9,10]},
 	"answer": {"cell":20,"digit":8,"type":"eliminate"}

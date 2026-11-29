@@ -5,7 +5,35 @@
 		"Sometimes two digits can only go in the same two cells of a row, column or box, even though those cells have other notes too. Those two cells must hold those two digits, one each. That is a hidden pair.",
 		"Since the pair takes over both cells, every other note in them can be erased. Hidden pairs are easy to miss because the cells look busy, so check which digits are noted in only two cells of a unit."
 	],
-	"pattern_caption": "Look at the second column. The 3 and the 5 are noted in only two cells there, the highlighted ones. So those two cells must hold the 3 and the 5.",
+	"steps": [
+		{
+			"text": "Look at the second column. Only these two cells in it can hold a 3.",
+			"units": [{"unit": "C2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [19, 28]}],
+			"candidates": [{"cell": 19, "digit": 3}, {"cell": 28, "digit": 3}],
+			"claims": [{"type": "places", "unit": "C2", "digit": 3, "cells": [19, 28]}]
+		},
+		{
+			"text": "Now the 5. In the second column, only these same two cells can hold it.",
+			"units": [{"unit": "C2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [19, 28]}],
+			"candidates": [{"cell": 19, "digit": 5}, {"cell": 28, "digit": 5}],
+			"claims": [{"type": "places", "unit": "C2", "digit": 5, "cells": [19, 28]}]
+		},
+		{
+			"text": "The second column needs a 3 and a 5. These two cells must take them, one each.",
+			"units": [{"unit": "C2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [19, 28]}],
+			"candidates": [{"cell": 19, "digit": 3}, {"cell": 19, "digit": 5}, {"cell": 28, "digit": 3}, {"cell": 28, "digit": 5}],
+			"claims": [{"type": "places", "unit": "C2", "digit": 3, "cells": [19, 28]}, {"type": "places", "unit": "C2", "digit": 5, "cells": [19, 28]}]
+		},
+		{
+			"text": "That fills both cells. Any other note in them can be erased.",
+			"groups": [{"style": "a", "cells": [19, 28]}],
+			"candidates": [{"cell": 19, "digit": 3}, {"cell": 19, "digit": 5}, {"cell": 28, "digit": 3}, {"cell": 28, "digit": 5}],
+			"claims": [{"type": "places", "unit": "C2", "digit": 3, "cells": [19, 28]}, {"type": "places", "unit": "C2", "digit": 5, "cells": [19, 28]}, {"type": "notes", "cell": 19, "digits": [3, 5, 6]}, {"type": "notes", "cell": 28, "digits": [3, 5]}]
+		}
+	],
 	"prompt": "Pencil mode is on. One of the highlighted cells has a third note that cannot stay. Tap that cell, then tap that extra digit to erase it.",
 	"success": "Great! The 3 and the 5 must fill those two cells, so the 6 cannot be there. Both cells now show just 3 and 5.",
 	"wrong_cell": "That note is right to erase, but not in that cell. Erase it from the highlighted cell that has three notes. Try again.",

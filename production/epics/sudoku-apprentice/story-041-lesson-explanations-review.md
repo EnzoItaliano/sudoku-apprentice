@@ -1,7 +1,7 @@
 # Story 041: Lessons show why the technique works
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
@@ -80,12 +80,27 @@ teaches it, so all 10 are reviewed here.
 
 ## Files
 
-- `src/data/lessons/*.json`
-- `src/ui/lesson/lesson_screen.gd`, `lesson_screen.tscn`
-- `src/ui/board/board_view.gd` and its cell view (group and unit highlights)
-- `src/translations/en.pot`, `src/translations/pt_BR.po`
-- `tests/integration/lesson/lesson_data_test.gd`
-- `production/qa/evidence/story-041-lesson-explanations-review/`
+src/data/lessons/hidden_pair.json
+src/data/lessons/hidden_single.json
+src/data/lessons/naked_pair.json
+src/data/lessons/naked_single.json
+src/data/lessons/naked_triple.json
+src/data/lessons/pointing_pair.json
+src/data/lessons/simple_chains.json
+src/data/lessons/swordfish.json
+src/data/lessons/x_wing.json
+src/data/lessons/xy_wing.json
+src/data/palette_light.tres
+src/translations/en.pot
+src/translations/pt_BR.po
+src/ui/board/board_view.gd
+src/ui/board/cell_view.gd
+src/ui/lesson/lesson_screen.gd
+src/ui/ui_palette.gd
+tests/integration/lesson/lesson_data_test.gd
+tests/unit/localization/translation_coverage_test.gd
+tests/unit/ui/palette_contrast_test.gd
+tests/integration/lesson/lesson_screen_test.gd
 
 ---
 
@@ -110,3 +125,13 @@ teaches it, so all 10 are reviewed here.
 
 - Depends on: `production/epics/sudoku-apprentice/story-042-shared-palette-blue-white.md` (new highlight colors come from the shared palette)
 - Unlocks: `production/epics/sudoku-apprentice/story-043-tab-bar-and-lesson-path.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-29
+**Criteria**: 11/11 passing (none deferred)
+**Deviations**: Advisory: the lesson board takes no digits during explain cards and steps (not in the approved review); the new mark colors had no art-direction review; `prototypes/lesson-capture/` uses the old lesson format and `gen_lessons.gd` would overwrite the new data; existing pt_BR wording differs between the title "Único Óbvio" and "Únicos nus" in explain card 2. Out of scope: `src/app/app_root.tscn` carries the testing flag `unlock_all_for_testing = true` (kept out of commits).
+**Test Evidence**: `production/qa/evidence/story-041-lesson-explanations-review/`; `tests/integration/lesson/lesson_data_test.gd`, `tests/integration/lesson/lesson_screen_test.gd`
+**Run result**: OBSERVED — step-by-step lessons in en and pt_BR, `production/qa/evidence/story-041-lesson-explanations-review/`
+**Reviewed by**: self, no independent review

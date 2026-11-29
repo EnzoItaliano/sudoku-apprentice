@@ -39,6 +39,12 @@ const EDGE_MARGIN: int = 12
 const BOX_GAP: int = 4
 ## Gap between cells inside a box, in pixels.
 const CELL_GAP: int = 1
+## Width of a unit outline, in pixels.
+const UNIT_OUTLINE: float = 4.0
+## Length of one dash of a dashed unit outline, in pixels.
+const UNIT_DASH: float = 10.0
+## How far a unit outline sits outside its cells, in pixels, so it mostly covers the gaps.
+const UNIT_OUTSET: float = 1.0
 
 ## Height of digit pad buttons and the pencil toggle (at least [constant MIN_TAP_SIZE]).
 @export var pad_button_height: float = 60.0
@@ -55,6 +61,12 @@ const CELL_GAP: int = 1
 		_update_pad_dim()
 ## Opacity of the digit pad while it is dimmed.
 @export_range(0.0, 1.0) var dimmed_pad_alpha: float = 0.35
+## Draws the selected cell and the tint of its row, column and box. Turn off while the
+## board only illustrates something; the selection itself is kept.
+@export var show_selection: bool = true:
+	set(value):
+		show_selection = value
+		_refresh()
 
 ## The player's own digit per cell (0 = none). Separate from the BoardState.
 var entries: PackedInt32Array = PackedInt32Array()
@@ -82,6 +94,10 @@ var _cells: Array[CellView] = []
 var _cell_highlight: PackedByteArray = PackedByteArray()
 var _candidate_highlight: PackedInt32Array = PackedInt32Array()
 var _cell_marked: PackedByteArray = PackedByteArray()
+var _cell_group: PackedByteArray = PackedByteArray()
+var _cell_letter: PackedStringArray = PackedStringArray()
+var _units: Array[Dictionary] = []
+var _unit_overlay: Control
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _background: ColorRect = %Background
@@ -141,6 +157,8 @@ func _ready() -> void:
 	_cell_highlight.resize(BoardState.CELLS)
 	_candidate_highlight.resize(BoardState.CELLS)
 	_cell_marked.resize(BoardState.CELLS)
+	_cell_group.resize(BoardState.CELLS)
+	_cell_letter.resize(BoardState.CELLS)
 	_pencil_toggle.visible = show_pencil_toggle
 	_background.color = _palette.background
 	_build_board()
@@ -152,7 +170,8 @@ func _ready() -> void:
 
 
 ## Loads [param board] for display. Resets the player's entries, notes,
-## selection, highlights and marks. The view keeps a reference and only reads it.
+## selection, highlights, groups, unit outlines and marks. The view keeps a reference and
+## only reads it.
 func set_board(board: BoardState) -> void:
 	_board = board
 	entries.fill(0)
@@ -160,6 +179,7 @@ func set_board(board: BoardState) -> void:
 	_cell_highlight.fill(0)
 	_candidate_highlight.fill(0)
 	_cell_marked.fill(0)
+	_reset_decorations()
 	selected_cell = -1
 	_refresh()
 
@@ -270,10 +290,38 @@ func mark_cells(cells: Array[int]) -> void:
 	_refresh()
 
 
-## Removes all cell and candidate highlights.
+## Gives cells a group look and an optional letter. [param groups] is an array of
+## [code]{"cells": Array[int], "group": CellView.Group, "letter": String}[/code], the
+## letter already translated. Replaces any earlier groups; highlights are unaffected.
+func show_groups(groups: Array[Dictionary]) -> void:
+	_cell_group.fill(CellView.Group.NONE)
+	_cell_letter.fill("")
+	for entry: Dictionary in groups:
+		for cell: int in entry["cells"]:
+			_cell_group[cell] = entry["group"]
+			_cell_letter[cell] = entry["letter"]
+	_refresh()
+
+
+## Outlines whole units. [param units] is an array of
+## [code]{"cells": Array[int], "dashed": bool}[/code] with the cells of a row, column or
+## box in reading order. A solid (not dashed) outline also tints the unit's cells.
+## Replaces any earlier outlines.
+func outline_units(units: Array[Dictionary]) -> void:
+	_units = units.duplicate()
+	_refresh()
+
+
+## The units outlined now, as given to [method outline_units].
+func outlined_units() -> Array[Dictionary]:
+	return _units.duplicate()
+
+
+## Removes all cell and candidate highlights, cell groups and unit outlines.
 func clear_highlights() -> void:
 	_cell_highlight.fill(0)
 	_candidate_highlight.fill(0)
+	_reset_decorations()
 	_refresh()
 
 
@@ -288,6 +336,31 @@ func _move_selection(row_step: int, col_step: int) -> void:
 	var cell: int = row * BoardState.SIZE + col
 	if cell != selected_cell:
 		select_cell(cell)
+
+
+func _reset_decorations() -> void:
+	_cell_group.fill(CellView.Group.NONE)
+	_cell_letter.fill("")
+	_units.clear()
+
+
+# Draws the unit outlines on the overlay above the cells.
+func _draw_units() -> void:
+	var to_overlay: Transform2D = _unit_overlay.get_global_transform().affine_inverse()
+	for unit: Dictionary in _units:
+		var cells: Array = unit["cells"]
+		var first: Control = _cells[cells.front()]
+		var last: Control = _cells[cells.back()]
+		var area: Rect2 = (to_overlay * first.get_global_rect()).merge(
+				to_overlay * last.get_global_rect()).grow(UNIT_OUTSET)
+		if not unit["dashed"]:
+			_unit_overlay.draw_rect(area, _palette.unit_outline, false, UNIT_OUTLINE)
+			continue
+		var corners: Array[Vector2] = [area.position, Vector2(area.end.x, area.position.y),
+				area.end, Vector2(area.position.x, area.end.y)]
+		for i: int in 4:
+			_unit_overlay.draw_dashed_line(corners[i], corners[(i + 1) % 4],
+					_palette.unit_outline, UNIT_OUTLINE, UNIT_DASH)
 
 
 # Fades the pad when it is locked and the screen asked for it.
@@ -329,6 +402,13 @@ func _build_board() -> void:
 			view.pressed.connect(select_cell.bind(cell))
 			box_node.add_child(view)
 			_cells[cell] = view
+	# Added after the grid so the unit outlines are drawn over the cells.
+	_unit_overlay = Control.new()
+	_unit_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_unit_overlay.draw.connect(_draw_units)
+	_frame.add_child(_unit_overlay)
+	for view: CellView in _cells:
+		view.item_rect_changed.connect(_unit_overlay.queue_redraw)
 
 
 func _build_pad() -> void:
@@ -395,10 +475,18 @@ func _style_button(button: Button, color: Color, pressed_color: Color, text_colo
 func _refresh() -> void:
 	if _cells.is_empty():
 		return
+	var tinted: Dictionary = {}
+	for unit: Dictionary in _units:
+		if not unit["dashed"]:
+			for cell: int in unit["cells"]:
+				tinted[cell] = true
+	_unit_overlay.queue_redraw()
 	for cell: int in BoardState.CELLS:
 		var fixed: bool = _board != null and _board.values[cell] > 0
 		var digit: int = _board.values[cell] if fixed else entries[cell]
 		var is_given: bool = fixed and _board.givens[cell] == 1
-		var related: bool = selected_cell >= 0 and BoardState.PEERS[selected_cell].has(cell)
-		_cells[cell].show_state(digit, is_given, notes[cell], cell == selected_cell,
-				related, _cell_highlight[cell] == 1, _candidate_highlight[cell], _cell_marked[cell] == 1)
+		var cursor: int = selected_cell if show_selection else -1
+		var related: bool = cursor >= 0 and BoardState.PEERS[cursor].has(cell)
+		_cells[cell].show_state(digit, is_given, notes[cell], cell == cursor,
+				related, _cell_highlight[cell] == 1, _candidate_highlight[cell], _cell_marked[cell] == 1,
+				_cell_group[cell] as CellView.Group, _cell_letter[cell], tinted.has(cell))

@@ -3,9 +3,62 @@
 	"title": "Simple Chains",
 	"explain": [
 		"Look at one digit, say 1. When a row, column or box has just two cells that can hold it, exactly one of them is a 1. Link such pairs end to end and you get a chain whose cells alternate: 1, not 1, 1, not 1.",
-		"Color the chain's cells in two alternating colors. One whole color is true and the other is false, though you cannot tell which yet. A cell outside the chain that sees both colors can never be a 1, so erase it."
+		"Mark the chain's cells A and B in turn. One whole letter is true and the other false, though you cannot tell which yet. A cell outside the chain that sees both an A and a B can never be a 1, so erase it."
 	],
-	"pattern_caption": "These four cells form a chain for the 1. Neighbors in the chain are the only two places for a 1 in a shared column, box or row, so the cells alternate: 1, not 1, 1, not 1.",
+	"steps": [
+		{
+			"text": "Follow the 1. The ninth column has only two places for it, so exactly one of these is a 1.",
+			"units": [{"unit": "C9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [53, 62]}],
+			"candidates": [{"cell": 53, "digit": 1}, {"cell": 62, "digit": 1}],
+			"claims": [{"type": "places", "unit": "C9", "digit": 1, "cells": [53, 62]}]
+		},
+		{
+			"text": "The bottom-right box also has only two places for a 1. That links a third cell.",
+			"units": [{"unit": "B9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [53, 62, 78]}],
+			"candidates": [{"cell": 53, "digit": 1}, {"cell": 62, "digit": 1}, {"cell": 78, "digit": 1}],
+			"claims": [{"type": "places", "unit": "B9", "digit": 1, "cells": [62, 78]}]
+		},
+		{
+			"text": "The bottom row has only two places for a 1. That links a fourth cell.",
+			"units": [{"unit": "R9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [53, 62, 78, 73]}],
+			"candidates": [{"cell": 53, "digit": 1}, {"cell": 62, "digit": 1}, {"cell": 78, "digit": 1}, {"cell": 73, "digit": 1}],
+			"claims": [{"type": "places", "unit": "R9", "digit": 1, "cells": [73, 78]}]
+		},
+		{
+			"text": "Along the chain the cells take turns, A and B. Either every A is a 1, or every B is.",
+			"units": [{"unit": "C9", "style": "frame"}, {"unit": "B9", "style": "frame"}, {"unit": "R9", "style": "frame"}],
+			"groups": [{"style": "a", "label": "A", "cells": [53, 78]}, {"style": "b", "label": "B", "cells": [62, 73]}],
+			"candidates": [{"cell": 53, "digit": 1}, {"cell": 62, "digit": 1}, {"cell": 78, "digit": 1}, {"cell": 73, "digit": 1}],
+			"claims": [{"type": "places", "unit": "C9", "digit": 1, "cells": [53, 62]}, {"type": "places", "unit": "B9", "digit": 1, "cells": [62, 78]}, {"type": "places", "unit": "R9", "digit": 1, "cells": [73, 78]}, {"type": "alternates", "units": ["C9", "B9", "R9"], "digit": 1, "first": [53, 78], "second": [62, 73]}]
+		},
+		{
+			"text": "Now check cell X. It shares the sixth row with an A at the end of the chain.",
+			"units": [{"unit": "R6", "style": "dashed"}],
+			"groups": [{"style": "a", "label": "A", "cells": [53, 78]}, {"style": "b", "label": "B", "cells": [62, 73]}, {"style": "x", "label": "X", "cells": [46]}],
+			"candidates": [{"cell": 46, "digit": 1}, {"cell": 53, "digit": 1}],
+			"claims": [{"type": "sees", "unit": "R6", "cells": [46, 53]}]
+		},
+		{
+			"text": "X also shares the second column with a B at the other end of the chain.",
+			"units": [{"unit": "C2", "style": "dashed"}],
+			"groups": [{"style": "a", "label": "A", "cells": [53, 78]}, {"style": "b", "label": "B", "cells": [62, 73]}, {"style": "x", "label": "X", "cells": [46]}],
+			"candidates": [{"cell": 46, "digit": 1}, {"cell": 73, "digit": 1}],
+			"claims": [{"type": "sees", "unit": "C2", "cells": [46, 73]}]
+		},
+		{
+			"text": "That row and column are not links (more 1s there). But X sees a 1 either way: it is not 1.",
+			"units": [{"unit": "R6", "style": "dashed"}, {"unit": "C2", "style": "dashed"}],
+			"groups": [{"style": "a", "label": "A", "cells": [53, 78]}, {"style": "b", "label": "B", "cells": [62, 73]}, {"style": "x", "label": "X", "cells": [46]}],
+			"candidates": [{"cell": 46, "digit": 1}, {"cell": 53, "digit": 1}, {"cell": 73, "digit": 1}],
+			"claims": [{"type": "places", "unit": "R6", "digit": 1, "cells": [46, 48, 50, 53]}, {"type": "places", "unit": "C2", "digit": 1, "cells": [37, 46, 64, 73]}, {"type": "sees_both", "digit": 1, "first": [53, 78], "second": [62, 73], "cells": [46]}]
+		}
+	],
+	"turn_view": {
+		"groups": [{"style": "a", "label": "A", "cells": [53, 78]}, {"style": "b", "label": "B", "cells": [62, 73]}]
+	},
 	"prompt": "Pencil mode is on. Tap the cell that shares a row with one end of the chain and a column with the other end, then tap 1 to erase it.",
 	"success": "Excellent! One end of the chain is always a 1, whichever way it turns out, and this cell sees both ends, so it cannot be a 1. It is now down to a single 7.",
 	"wrong_cell": "1 is the right note to erase, but not from that cell. The cell you need sees both ends of the chain: one in its row and the other in its column. Try again.",

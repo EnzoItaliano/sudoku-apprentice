@@ -5,7 +5,36 @@
 		"Pencil marks list every digit a cell could still hold. A digit can appear only once in each row, column and box. When a cell has just one pencil mark left, that digit has to go there. That is a naked single.",
 		"Naked singles are the easiest way into a puzzle. Whenever you spot a cell with a single note, fill it in. Placing a digit often leaves another cell with only one note, so you can keep going."
 	],
-	"pattern_caption": "Look at the highlighted cell in the bottom row. Its row, column and box together already contain every digit except 5, so 5 is its only pencil mark.",
+	"steps": [
+		{
+			"text": "Look at this cell in the bottom row, second from the left. Which digits can it still hold?",
+			"groups": [{"style": "a", "cells": [73]}],
+			"claims": [{"type": "notes", "cell": 73, "digits": [5]}]
+		},
+		{
+			"text": "The bottom row already has 1, 3, 4, 6, 7, 8 and 9. Here, only 2 or 5 are left.",
+			"units": [{"unit": "R9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [73]}],
+			"claims": [{"type": "values", "unit": "R9", "digits": [1, 3, 4, 6, 7, 8, 9]}, {"type": "in_unit", "unit": "R9", "cells": [73]}]
+		},
+		{
+			"text": "The second column already has a 2, near the top. So 2 is out.",
+			"units": [{"unit": "C2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [73]}, {"style": "b", "cells": [10]}],
+			"claims": [{"type": "value", "unit": "C2", "cell": 10, "digit": 2}, {"type": "in_unit", "unit": "C2", "cells": [73]}]
+		},
+		{
+			"text": "The bottom-left box adds nothing new. Only 5 is left: it is the one pencil mark, so it goes here.",
+			"units": [{"unit": "B7", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [73]}],
+			"candidates": [{"cell": 73, "digit": 5}],
+			"claims": [{"type": "adds_nothing", "unit": "B7", "others": ["R9", "C2"]}, {"type": "notes", "cell": 73, "digits": [5]}]
+		}
+	],
+	"turn_view": {
+		"groups": [{"style": "a", "cells": [73]}],
+		"candidates": [{"cell": 73, "digit": 5}]
+	},
 	"prompt": "Your turn: tap the highlighted cell, then tap the digit on the pad that it must hold.",
 	"success": "Correct! 5 was the only digit that fit, so it goes in. Finish the lesson when you are ready.",
 	"wrong_cell": "That is not the highlighted cell. Look for the cell with just one pencil mark: that is where 5 belongs. Try again.",

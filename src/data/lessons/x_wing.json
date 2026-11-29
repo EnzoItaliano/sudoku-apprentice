@@ -5,8 +5,44 @@
 		"Pick one digit. If, in two columns, it can only go in the same two rows, the four cells form a rectangle. The digit must fill two opposite corners of that rectangle, one in each column and one in each row. That is an X-Wing.",
 		"Either way the corners fall, each of those two rows gets its digit from the rectangle. So the digit can be erased from every other cell in those two rows. The same works with rows and columns swapped."
 	],
-	"pattern_caption": "Look at the digit 3. In both the fifth and the ninth column it is noted only in the second and fourth rows. The four highlighted corners form the X-Wing.",
-	"prompt": "Pencil mode is on. No other cell in the second row can hold a 3. Tap the far-left cell of that row, then tap 3 to erase the note.",
+	"steps": [
+		{
+			"text": "Follow the 3. In the fifth column, only these two cells can hold it.",
+			"units": [{"unit": "C5", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [13, 31]}],
+			"candidates": [{"cell": 13, "digit": 3}, {"cell": 31, "digit": 3}],
+			"claims": [{"type": "places", "unit": "C5", "digit": 3, "cells": [13, 31]}]
+		},
+		{
+			"text": "The ninth column is the same: its 3 fits only in the second or fourth row.",
+			"units": [{"unit": "C5", "style": "frame"}, {"unit": "C9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [13, 31, 17, 35]}],
+			"candidates": [{"cell": 13, "digit": 3}, {"cell": 31, "digit": 3}, {"cell": 17, "digit": 3}, {"cell": 35, "digit": 3}],
+			"claims": [{"type": "places", "unit": "C5", "digit": 3, "cells": [13, 31]}, {"type": "places", "unit": "C9", "digit": 3, "cells": [17, 35]}]
+		},
+		{
+			"text": "These columns need a 3 each, in different rows. So both A cells are 3, or both B cells are.",
+			"units": [{"unit": "C5", "style": "frame"}, {"unit": "C9", "style": "frame"}],
+			"groups": [{"style": "a", "label": "A", "cells": [13, 35]}, {"style": "b", "label": "B", "cells": [31, 17]}],
+			"candidates": [{"cell": 13, "digit": 3}, {"cell": 31, "digit": 3}, {"cell": 17, "digit": 3}, {"cell": 35, "digit": 3}],
+			"claims": [{"type": "arrangements", "units": ["C5", "C9"], "digit": 3, "sets": [[13, 35], [31, 17]]}]
+		},
+		{
+			"text": "Either way, the second and fourth rows each get their 3 from one of these corners.",
+			"units": [{"unit": "R2", "style": "dashed"}, {"unit": "R4", "style": "dashed"}, {"unit": "C5", "style": "frame"}, {"unit": "C9", "style": "frame"}],
+			"groups": [{"style": "a", "label": "A", "cells": [13, 35]}, {"style": "b", "label": "B", "cells": [31, 17]}],
+			"candidates": [{"cell": 13, "digit": 3}, {"cell": 31, "digit": 3}, {"cell": 17, "digit": 3}, {"cell": 35, "digit": 3}],
+			"claims": [{"type": "arrangements", "units": ["C5", "C9"], "digit": 3, "sets": [[13, 35], [31, 17]]}, {"type": "places", "unit": "R2", "digit": 3, "cells": [9, 13, 17]}, {"type": "places", "unit": "R4", "digit": 3, "cells": [31, 35]}]
+		},
+		{
+			"text": "So no other cell in those two rows can be a 3. The fourth row has no other 3 noted.",
+			"units": [{"unit": "R2", "style": "dashed"}, {"unit": "R4", "style": "dashed"}, {"unit": "C5", "style": "frame"}, {"unit": "C9", "style": "frame"}],
+			"groups": [{"style": "a", "label": "A", "cells": [13, 35]}, {"style": "b", "label": "B", "cells": [31, 17]}],
+			"candidates": [{"cell": 13, "digit": 3}, {"cell": 31, "digit": 3}, {"cell": 17, "digit": 3}, {"cell": 35, "digit": 3}],
+			"claims": [{"type": "arrangements", "units": ["C5", "C9"], "digit": 3, "sets": [[13, 35], [31, 17]]}, {"type": "places", "unit": "R2", "digit": 3, "cells": [9, 13, 17]}, {"type": "places", "unit": "R4", "digit": 3, "cells": [31, 35]}]
+		}
+	],
+	"prompt": "Pencil mode is on. The far-left cell of the second row still has a 3 noted. Tap that cell, then tap 3 to erase it.",
 	"success": "Excellent! Each row of the X-Wing gets its 3 from a corner, so the far-left cell cannot be a 3. It is now down to a single 5.",
 	"wrong_cell": "3 is the right note to erase, but not from that cell. The X-Wing clears the 3 only from the two rows it spans, the second and the fourth. Check the far-left cell of the second row. Try again.",
 	"wrong_digit": "That cell is right, but the 5 is not the note to remove. The X-Wing is about the digit 3, so erase the 3. Try again.",

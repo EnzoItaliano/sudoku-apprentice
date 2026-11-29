@@ -24,10 +24,11 @@ const TEXT_PAIRS: Dictionary = {
 	&"digit_entry": CELL_ROLES,
 	&"digit_marked": CELL_ROLES,
 	&"note": CELL_ROLES,
+	&"cell_letter": CELL_ROLES,
 }
 ## Every background a board cell can have.
 const CELL_ROLES: Array[StringName] = [&"cell", &"cell_given", &"cell_related",
-		&"cell_selected", &"cell_highlight", &"cell_marked"]
+		&"cell_selected", &"cell_highlight", &"cell_marked", &"cell_unit", &"cell_group_b"]
 ## Fills the focus ring is drawn on: buttons, the paste field and the pad cursor.
 const FOCUSABLE_ROLES: Array[StringName] = [&"primary", &"secondary", &"completed", &"disabled",
 		&"background"]

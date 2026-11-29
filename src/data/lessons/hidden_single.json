@@ -5,7 +5,39 @@
 		"A cell can have several pencil marks and still be forced. Look at one row, column or box: if a digit can go in only one of its cells, that digit has to go there, even if the cell has other notes. That is a hidden single.",
 		"The digit hides among the other notes. To find one, pick a digit and scan a row, column or box for it. If it is noted in just one cell, you have found a hidden single."
 	],
-	"pattern_caption": "The highlighted cell has two notes, 7 and 8. Check its row: no other cell can hold a 7, so the 7 marked in red must go here.",
+	"steps": [
+		{
+			"text": "Look at this cell in the sixth row. It has two notes, 7 and 8. Which one goes here?",
+			"units": [{"unit": "R6", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [50]}],
+			"claims": [{"type": "in_unit", "unit": "R6", "cells": [50]}, {"type": "notes", "cell": 50, "digits": [7, 8]}]
+		},
+		{
+			"text": "The sixth row has three empty cells. All three can hold an 8, so the 8 is not decided.",
+			"units": [{"unit": "R6", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [50]}],
+			"candidates": [{"cell": 46, "digit": 8}, {"cell": 47, "digit": 8}, {"cell": 50, "digit": 8}],
+			"claims": [{"type": "empty_cells", "unit": "R6", "cells": [46, 47, 50]}, {"type": "places", "unit": "R6", "digit": 8, "cells": [46, 47, 50]}]
+		},
+		{
+			"text": "The other two empty cells cannot hold a 7: this 7 is in the same box as both of them.",
+			"units": [{"unit": "B4", "style": "frame"}],
+			"groups": [{"style": "b", "cells": [37]}],
+			"candidates": [{"cell": 46, "digit": 8}, {"cell": 47, "digit": 8}],
+			"claims": [{"type": "value", "unit": "B4", "cell": 37, "digit": 7}, {"type": "in_unit", "unit": "B4", "cells": [46, 47]}, {"type": "places", "unit": "B4", "digit": 7, "cells": []}]
+		},
+		{
+			"text": "So in the sixth row, only this cell can hold a 7. The 7 must go here.",
+			"units": [{"unit": "R6", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [50]}],
+			"candidates": [{"cell": 50, "digit": 7}],
+			"claims": [{"type": "places", "unit": "R6", "digit": 7, "cells": [50]}]
+		}
+	],
+	"turn_view": {
+		"groups": [{"style": "a", "cells": [50]}],
+		"candidates": [{"cell": 50, "digit": 7}]
+	},
 	"prompt": "Your turn: tap the highlighted cell, then tap the digit that has nowhere else to go in its row.",
 	"success": "Right! Nothing else in that row could take a 7, so it goes here. Finish the lesson when you are ready.",
 	"wrong_cell": "That is not the highlighted cell. The digit is right, but the cell is wrong: the highlighted cell is the only one in its row where a 7 is still possible. Try again.",

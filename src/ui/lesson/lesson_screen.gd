@@ -1,7 +1,7 @@
 class_name LessonScreen
 extends Control
-## A short guided lesson for one sudoku technique: explanation, highlighted
-## pattern, then a guided move on a [BoardView].
+## A short guided lesson for one sudoku technique: explanation, the pattern shown
+## step by step, then a guided move on a [BoardView].
 ##
 ## Lessons are data: one JSON file per technique id inside [member lessons_dir].
 ## All fields are flat; text is passed through [method Object.tr] when shown.
@@ -10,7 +10,9 @@ extends Control
 ##   "technique": "naked_pair",          # id from techniques.json, same as the file name
 ##   "title": "Naked Pair",
 ##   "explain": ["card 1", "card 2"],    # one or two text cards
-##   "pattern_caption": "...",           # shown while the pattern is highlighted
+##   "steps": [{...}],                   # pattern steps in order, see [LessonScreen.View]
+##   "turn_view": {...},                 # optional: marks during the guided move;
+##                                       # absent = those of the last step
 ##   "prompt": "...",                    # asks for the guided move
 ##   "success": "...",                   # shown after a correct move
 ##   "wrong_cell": "...",                # right idea, wrong cell
@@ -19,10 +21,13 @@ extends Control
 ##   "board": "81 chars",                # digits, '.' = empty
 ##   "candidates": ["1259", "", ...],    # optional: 81 digit strings (the pencil marks);
 ##                                       # absent = the basic marks implied by "board"
-##   "pattern": {"cells": [int], "candidates": [{"cell": int, "digit": int}]},
+##   "pattern": {"cells": [int], "candidates": [{"cell": int, "digit": int}]},  # tests only
 ##   "answer": {"type": "place"|"eliminate", "cell": int, "digit": int}
 ## }
 ## [/codeblock]
+## Pencil marks are shown from the first card. While the cards and steps are shown the
+## board takes no digits and draws no selection.
+##
 ## "place" lessons ask for a digit in a cell. "eliminate" lessons switch pencil
 ## mode on and ask the player to erase one note. A wrong move is undone, a
 ## message names why it is wrong, and the player may retry (no penalty).
@@ -45,9 +50,12 @@ signal lesson_completed(technique_id: String)
 const DEFAULT_LESSONS_DIR: String = "res://src/data/lessons/"
 ## Keys every lesson file must have (checked when a file is loaded).
 const REQUIRED_KEYS: PackedStringArray = [
-	"technique", "title", "explain", "pattern_caption", "prompt", "success",
-	"wrong_cell", "wrong_digit", "wrong_generic", "board", "pattern", "answer",
+	"technique", "title", "explain", "steps", "prompt", "success",
+	"wrong_cell", "wrong_digit", "wrong_generic", "board", "answer",
 ]
+
+## Board look of each group style a lesson file names.
+const GROUP_LOOKS: Dictionary = {"a": CellView.Group.A, "b": CellView.Group.B, "x": CellView.Group.X}
 
 enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 
@@ -86,6 +94,9 @@ var _board: BoardState
 var _answer: GuidedStep
 var _phase: _Phase = _Phase.EXPLAIN
 var _card: int = 0
+var _steps: Array[View] = []
+var _turn_view: View
+var _step: int = 0
 
 @onready var _text_panel: PanelContainer = %TextPanel
 @onready var _margin: MarginContainer = %Margin
@@ -120,6 +131,7 @@ func start_lesson(technique_id: String) -> bool:
 				mask |= 1 << (ch.to_int() - 1)
 			_board.candidates[cell] = mask
 	_view.set_board(_board)
+	_view.show_candidates_from(_board)
 	_view.set_pencil_mode(false)
 	_title.text = tr(lesson["title"])
 	_card = 0
@@ -146,29 +158,48 @@ func _load_lesson(technique_id: String) -> Dictionary:
 			or BoardState.from_string(lesson["board"]) == null:
 		push_error("Lesson file has a bad technique, explain or board: " + path)
 		return {}
+	if not _load_views(lesson):
+		push_error("Lesson file has a bad step or turn_view: " + path)
+		return {}
 	return lesson
+
+
+# Parses the steps and the turn view; keeps them only when all are well formed.
+func _load_views(lesson: Dictionary) -> bool:
+	if not (lesson["steps"] is Array) or (lesson["steps"] as Array).is_empty():
+		return false
+	var steps: Array[View] = []
+	for data: Variant in lesson["steps"]:
+		var step: View = View.from_dict(data)
+		if step == null or step.text.is_empty():
+			return false
+		steps.append(step)
+	var turn: View = steps.back()
+	if lesson.has("turn_view"):
+		turn = View.from_dict(lesson["turn_view"])
+		if turn == null:
+			return false
+	_steps = steps
+	_turn_view = turn
+	return true
 
 
 func _enter_phase(phase: _Phase) -> void:
 	_phase = phase
+	var illustrating: bool = phase == _Phase.EXPLAIN or phase == _Phase.PATTERN
+	_view.input_locked = illustrating
+	_view.show_selection = not illustrating
 	match phase:
 		_Phase.EXPLAIN:
 			_view.clear_highlights()
 			_show_text((_lesson["explain"] as Array)[_card], _palette.text)
 			_set_button(next_label, true)
 		_Phase.PATTERN:
-			_view.show_candidates_from(_board)
-			var pattern: Dictionary = _lesson["pattern"]
-			var cells: Array[int] = []
-			cells.assign((pattern["cells"] as Array).map(func(c: Variant) -> int: return int(c)))
-			var marks: Array[Dictionary] = []
-			for entry: Dictionary in pattern["candidates"]:
-				marks.append({"cell": int(entry["cell"]), "digit": int(entry["digit"])})
-			_view.highlight_cells(cells)
-			_view.highlight_candidates(marks)
-			_show_text(_lesson["pattern_caption"], _palette.text)
+			_show_view(_steps[_step])
+			_show_text(_steps[_step].text, _palette.text)
 			_set_button(next_label, true)
 		_Phase.PROMPT:
+			_show_view(_turn_view)
 			# Elimination lessons need Pencil on. Placement lessons leave the
 			# player's own Pencil setting alone instead of silently resetting it.
 			if _answer.type == GuidedStep.TYPE_ELIMINATE:
@@ -190,11 +221,28 @@ func _on_primary_pressed() -> void:
 				_card += 1
 				_enter_phase(_Phase.EXPLAIN)
 			else:
+				_step = 0
 				_enter_phase(_Phase.PATTERN)
 		_Phase.PATTERN:
-			_enter_phase(_Phase.PROMPT)
+			if _step < _steps.size() - 1:
+				_step += 1
+				_enter_phase(_Phase.PATTERN)
+			else:
+				_enter_phase(_Phase.PROMPT)
 		_Phase.DONE:
 			lesson_completed.emit(_lesson["technique"])
+
+
+# Draws one step's (or the turn's) marks on the board, replacing the earlier ones.
+func _show_view(view: View) -> void:
+	var groups: Array[Dictionary] = []
+	for group: Dictionary in view.groups:
+		var label: String = group["label"]
+		groups.append({"cells": group["cells"], "group": GROUP_LOOKS[group["style"]],
+				"letter": "" if label.is_empty() else tr(label)})
+	_view.show_groups(groups)
+	_view.outline_units(view.units)
+	_view.highlight_candidates(view.candidates)
 
 
 func _on_digit_placed(cell: int, digit: int) -> void:
@@ -281,3 +329,103 @@ func _apply_style() -> void:
 	_button.add_theme_color_override(&"font_focus_color", _palette.on_primary)
 	_button.add_theme_color_override(&"font_disabled_color", _palette.on_disabled)
 
+
+## What the board shows during one step of a lesson: a caption, outlined units, groups
+## of cells and highlighted pencil marks.
+##
+## Pure data. A lesson file stores one dictionary per entry of its [code]steps[/code]
+## list, and optionally one as [code]turn_view[/code] (without text). Cells are 0..80,
+## row-major. A unit id is R, C or B followed by 1..9: rows from the top, columns from
+## the left, boxes in reading order.
+## [codeblock]
+## {
+##   "text": "...",
+##   "units": [{"unit": "C9", "style": "frame"}],                # or "dashed"
+##   "groups": [{"style": "a", "label": "A", "cells": [53]}],    # "a", "b" or "x"; label optional
+##   "candidates": [{"cell": 53, "digit": 1}],
+##   "claims": [...]                                             # for the tests only
+## }
+## [/codeblock]
+class View:
+	extends RefCounted
+
+	## Unit styles a lesson file may use.
+	const UNIT_STYLES: PackedStringArray = ["frame", "dashed"]
+	## Cell group styles a lesson file may use.
+	const GROUP_STYLES: PackedStringArray = ["a", "b", "x"]
+
+	## The step's caption (English translation key); empty for a turn view.
+	var text: String = ""
+	## Outlined units, each [code]{"cells": Array[int], "dashed": bool}[/code].
+	var units: Array[Dictionary] = []
+	## Cell groups, each [code]{"cells": Array[int], "style": String, "label": String}[/code];
+	## the label is an English translation key, empty when the group shows no letter.
+	var groups: Array[Dictionary] = []
+	## Highlighted pencil marks, each [code]{"cell": int, "digit": int}[/code].
+	var candidates: Array[Dictionary] = []
+
+
+	## Builds a view from a lesson file's dictionary. Returns null when [param data] is not
+	## a dictionary or holds a wrong type, unit id, style, cell or digit.
+	static func from_dict(data: Variant) -> View:
+		if not (data is Dictionary):
+			return null
+		var source: Dictionary = data
+		var view := View.new()
+		var caption: Variant = source.get("text", "")
+		if not (caption is String):
+			return null
+		view.text = caption
+		for key: String in ["units", "groups", "candidates"]:
+			if not (source.get(key, []) is Array):
+				return null
+		for entry: Variant in source.get("units", []):
+			if not (entry is Dictionary and entry.get("unit") is String and entry.get("style") is String
+					and UNIT_STYLES.has(entry["style"])):
+				return null
+			var cells: Array[int] = unit_cells(entry["unit"])
+			if cells.is_empty():
+				return null
+			view.units.append({"cells": cells, "dashed": entry["style"] == "dashed"})
+		for entry: Variant in source.get("groups", []):
+			if not (entry is Dictionary and entry.get("style") is String and GROUP_STYLES.has(entry["style"])
+					and entry.get("label", "") is String and entry.get("cells") is Array
+					and not (entry["cells"] as Array).is_empty()):
+				return null
+			var cells: Array[int] = []
+			for value: Variant in entry["cells"]:
+				if not _is_whole(value, 0, BoardState.CELLS - 1):
+					return null
+				cells.append(int(value))
+			view.groups.append({"cells": cells, "style": entry["style"], "label": entry.get("label", "")})
+		for entry: Variant in source.get("candidates", []):
+			if not (entry is Dictionary and _is_whole(entry.get("cell"), 0, BoardState.CELLS - 1)
+					and _is_whole(entry.get("digit"), 1, BoardState.SIZE)):
+				return null
+			view.candidates.append({"cell": int(entry["cell"]), "digit": int(entry["digit"])})
+		return view
+
+
+	## The nine cells of the unit [param id] ("R1".."R9", "C1".."C9", "B1".."B9") in
+	## reading order, or an empty array for any other text.
+	static func unit_cells(id: String) -> Array[int]:
+		var cells: Array[int] = []
+		if id.length() != 2 or id[1] < "1" or id[1] > "9" or not ["R", "C", "B"].has(id[0]):
+			return cells
+		var n: int = id[1].to_int() - 1
+		for i: int in BoardState.SIZE:
+			match id[0]:
+				"R":
+					cells.append(n * BoardState.SIZE + i)
+				"C":
+					cells.append(i * BoardState.SIZE + n)
+				"B":
+					cells.append(((n / 3) * 3 + i / 3) * BoardState.SIZE + (n % 3) * 3 + i % 3)
+		return cells
+
+
+	# JSON numbers arrive as floats; accept only whole ones inside the range.
+	static func _is_whole(value: Variant, low: int, high: int) -> bool:
+		if not (value is float or value is int):
+			return false
+		return value == floorf(value) and value >= low and value <= high

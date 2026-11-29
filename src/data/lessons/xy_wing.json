@@ -5,7 +5,48 @@
 		"An XY-Wing uses three cells that each have two notes. The pivot holds two digits, say 1 and 2. One wing sees the pivot and holds 1 and 8. The other wing sees the pivot and holds 2 and 8.",
 		"If the pivot is 1, the wing with the 1 cannot be 1, so it is 8. If the pivot is 2, the other wing is 8. Either way one wing is an 8, so any cell that sees both wings cannot be 8."
 	],
-	"pattern_caption": "The pivot is the top-left cell, with notes 1 and 2. Its wings are the cell in the same box (2 and 8) and the cell in the same column (1 and 8). Both wings share the digit 8.",
+	"steps": [
+		{
+			"text": "Start with the pivot, P, in the top-left corner. Its notes are 1 and 2.",
+			"groups": [{"style": "a", "label": "P", "cells": [0]}],
+			"candidates": [{"cell": 0, "digit": 1}, {"cell": 0, "digit": 2}],
+			"claims": [{"type": "notes", "cell": 0, "digits": [1, 2]}]
+		},
+		{
+			"text": "One wing, W, shares the top-left box with the pivot. Its notes are 2 and 8.",
+			"units": [{"unit": "B1", "style": "frame"}],
+			"groups": [{"style": "a", "label": "P", "cells": [0]}, {"style": "b", "label": "W", "cells": [20]}],
+			"candidates": [{"cell": 20, "digit": 2}, {"cell": 20, "digit": 8}],
+			"claims": [{"type": "sees", "unit": "B1", "cells": [0, 20]}, {"type": "notes", "cell": 20, "digits": [2, 8]}]
+		},
+		{
+			"text": "The other wing shares the first column with the pivot. Its notes are 1 and 8.",
+			"units": [{"unit": "C1", "style": "frame"}],
+			"groups": [{"style": "a", "label": "P", "cells": [0]}, {"style": "b", "label": "W", "cells": [20, 36]}],
+			"candidates": [{"cell": 36, "digit": 1}, {"cell": 36, "digit": 8}],
+			"claims": [{"type": "sees", "unit": "C1", "cells": [0, 36]}, {"type": "notes", "cell": 36, "digits": [1, 8]}]
+		},
+		{
+			"text": "If the pivot is 1, the wing in the first column cannot be 1. So that wing is 8.",
+			"units": [{"unit": "C1", "style": "frame"}],
+			"groups": [{"style": "a", "label": "P", "cells": [0]}, {"style": "b", "label": "W", "cells": [20, 36]}],
+			"candidates": [{"cell": 0, "digit": 1}, {"cell": 36, "digit": 8}],
+			"claims": [{"type": "sees", "unit": "C1", "cells": [0, 36]}, {"type": "notes", "cell": 0, "digits": [1, 2]}, {"type": "notes", "cell": 36, "digits": [1, 8]}]
+		},
+		{
+			"text": "If the pivot is 2, the wing in the top-left box cannot be 2. So that wing is 8.",
+			"units": [{"unit": "B1", "style": "frame"}],
+			"groups": [{"style": "a", "label": "P", "cells": [0]}, {"style": "b", "label": "W", "cells": [20, 36]}],
+			"candidates": [{"cell": 0, "digit": 2}, {"cell": 20, "digit": 8}],
+			"claims": [{"type": "sees", "unit": "B1", "cells": [0, 20]}, {"type": "notes", "cell": 0, "digits": [1, 2]}, {"type": "notes", "cell": 20, "digits": [2, 8]}]
+		},
+		{
+			"text": "Either way, one wing is an 8. A cell that sees both wings can never be 8.",
+			"groups": [{"style": "a", "label": "P", "cells": [0]}, {"style": "b", "label": "W", "cells": [20, 36]}],
+			"candidates": [{"cell": 20, "digit": 8}, {"cell": 36, "digit": 8}],
+			"claims": [{"type": "notes", "cell": 20, "digits": [2, 8]}, {"type": "notes", "cell": 36, "digits": [1, 8]}, {"type": "only_seeing_all", "targets": [20, 36], "digit": 8, "cells": [38]}]
+		}
+	],
 	"prompt": "Pencil mode is on. Tap the cell in the same row as the lower wing and the same column as the upper wing, then tap 8 to erase it.",
 	"success": "Great find! One of the two wings has to be an 8, and that cell sees both of them, so it cannot be an 8. It is now down to a single 7.",
 	"wrong_cell": "8 is the right note to erase, but not from that cell. It must see both wings: it shares a row with the lower wing and a column with the upper wing. Try again.",

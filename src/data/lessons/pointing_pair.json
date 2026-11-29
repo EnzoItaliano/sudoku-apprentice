@@ -5,8 +5,30 @@
 		"Look at one box and one digit. If that digit can go in only two or three cells of the box, and they all lie on one line, then the digit must land on that line inside the box. The cells seem to point along the line.",
 		"So the digit cannot be anywhere else on that line, outside the box: erase it there. The idea also works the other way round: a digit confined to one box within a line is erased from the rest of that box."
 	],
-	"pattern_caption": "In the middle-left box, the 3 is noted in only the two highlighted cells, both in the same column. So the box's 3 must be in that column.",
-	"prompt": "Pencil mode is on. No other cell in that column can hold a 3. Tap the top cell of the column (it has 3 and 6 noted), then tap 3 to erase the note.",
+	"steps": [
+		{
+			"text": "Look at the middle-left box. Only these two cells in it can hold a 3.",
+			"units": [{"unit": "B4", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [29, 47]}],
+			"candidates": [{"cell": 29, "digit": 3}, {"cell": 47, "digit": 3}],
+			"claims": [{"type": "places", "unit": "B4", "digit": 3, "cells": [29, 47]}]
+		},
+		{
+			"text": "Both are in the third column. Wherever the box puts its 3, it lands in this column.",
+			"units": [{"unit": "B4", "style": "frame"}, {"unit": "C3", "style": "dashed"}],
+			"groups": [{"style": "a", "cells": [29, 47]}],
+			"candidates": [{"cell": 29, "digit": 3}, {"cell": 47, "digit": 3}],
+			"claims": [{"type": "places", "unit": "B4", "digit": 3, "cells": [29, 47]}, {"type": "in_unit", "unit": "C3", "cells": [29, 47]}]
+		},
+		{
+			"text": "So the third column gets its 3 inside this box. No 3 can stay in the column outside it.",
+			"units": [{"unit": "B4", "style": "frame"}, {"unit": "C3", "style": "dashed"}],
+			"groups": [{"style": "a", "cells": [29, 47]}],
+			"candidates": [{"cell": 29, "digit": 3}, {"cell": 47, "digit": 3}],
+			"claims": [{"type": "places", "unit": "B4", "digit": 3, "cells": [29, 47]}, {"type": "places", "unit": "C3", "digit": 3, "cells": [2, 29, 47]}]
+		}
+	],
+	"prompt": "Pencil mode is on. The top cell of the third column still has a 3 noted. Tap that cell, then tap 3 to erase it.",
 	"success": "Nice! The box's 3 has to sit in that column, so the top cell cannot be a 3. It is now down to a single 6.",
 	"wrong_cell": "3 is the right note to erase, but not from that cell. Look along the column of the two highlighted cells, outside the box: only its top cell still has a 3. Try again.",
 	"wrong_digit": "That cell is right, but the 6 is not the note to remove. The highlighted cells point out the digit 3 in this column, so erase the 3. Try again.",

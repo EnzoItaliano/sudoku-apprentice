@@ -5,9 +5,59 @@
 		"A Swordfish is a bigger X-Wing. Pick a digit. If, in three rows, it can only go in the same three columns, then it must fill one cell in each of those columns. Not every row needs all three columns.",
 		"So those three columns get their digit from those three rows, and it can be erased from every other cell in those columns. The same works with rows and columns swapped."
 	],
-	"pattern_caption": "Look at the digit 7. In the second, fifth and ninth rows it is noted only in the first, second and ninth columns. The six highlighted cells make the Swordfish.",
-	"prompt": "Pencil mode is on. No other cell in those three columns can hold a 7. Tap the first cell of the third row, then tap 7 to erase the note.",
-	"success": "Brilliant! The first column's 7 must come from the second, fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6.",
+	"steps": [
+		{
+			"text": "Follow the 7. In the second row, it fits only in the second and ninth columns.",
+			"units": [{"unit": "R2", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [10, 17]}],
+			"candidates": [{"cell": 10, "digit": 7}, {"cell": 17, "digit": 7}],
+			"claims": [{"type": "places", "unit": "R2", "digit": 7, "cells": [10, 17]}]
+		},
+		{
+			"text": "In the fifth row, it fits only in the first and second columns.",
+			"units": [{"unit": "R5", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [36, 37]}],
+			"candidates": [{"cell": 36, "digit": 7}, {"cell": 37, "digit": 7}],
+			"claims": [{"type": "places", "unit": "R5", "digit": 7, "cells": [36, 37]}]
+		},
+		{
+			"text": "In the ninth row, it fits only in the first and ninth columns.",
+			"units": [{"unit": "R9", "style": "frame"}],
+			"groups": [{"style": "a", "cells": [72, 80]}],
+			"candidates": [{"cell": 72, "digit": 7}, {"cell": 80, "digit": 7}],
+			"claims": [{"type": "places", "unit": "R9", "digit": 7, "cells": [72, 80]}]
+		},
+		{
+			"text": "Together, these three rows use only three columns: the first, second and ninth.",
+			"units": [{"unit": "R2", "style": "frame"}, {"unit": "R5", "style": "frame"}, {"unit": "R9", "style": "frame"}, {"unit": "C1", "style": "dashed"}, {"unit": "C2", "style": "dashed"}, {"unit": "C9", "style": "dashed"}],
+			"groups": [{"style": "a", "cells": [10, 17, 36, 37, 72, 80]}],
+			"candidates": [{"cell": 10, "digit": 7}, {"cell": 17, "digit": 7}, {"cell": 36, "digit": 7}, {"cell": 37, "digit": 7}, {"cell": 72, "digit": 7}, {"cell": 80, "digit": 7}],
+			"claims": [{"type": "places", "unit": "R2", "digit": 7, "cells": [10, 17]}, {"type": "places", "unit": "R5", "digit": 7, "cells": [36, 37]}, {"type": "places", "unit": "R9", "digit": 7, "cells": [72, 80]}, {"type": "places", "unit": "C1", "digit": 7, "cells": [18, 36, 72]}, {"type": "places", "unit": "C2", "digit": 7, "cells": [10, 37]}, {"type": "places", "unit": "C9", "digit": 7, "cells": [17, 80]}]
+		},
+		{
+			"text": "The rows need a 7 each, in different columns. Only two ways work: all A, or all B.",
+			"units": [{"unit": "R2", "style": "frame"}, {"unit": "R5", "style": "frame"}, {"unit": "R9", "style": "frame"}],
+			"groups": [{"style": "a", "label": "A", "cells": [10, 36, 80]}, {"style": "b", "label": "B", "cells": [17, 37, 72]}],
+			"candidates": [{"cell": 10, "digit": 7}, {"cell": 17, "digit": 7}, {"cell": 36, "digit": 7}, {"cell": 37, "digit": 7}, {"cell": 72, "digit": 7}, {"cell": 80, "digit": 7}],
+			"claims": [{"type": "arrangements", "units": ["R2", "R5", "R9"], "digit": 7, "sets": [[10, 36, 80], [17, 37, 72]]}]
+		},
+		{
+			"text": "Either way, the first, second and ninth columns each get their 7 from these rows.",
+			"units": [{"unit": "R2", "style": "frame"}, {"unit": "R5", "style": "frame"}, {"unit": "R9", "style": "frame"}, {"unit": "C1", "style": "dashed"}, {"unit": "C2", "style": "dashed"}, {"unit": "C9", "style": "dashed"}],
+			"groups": [{"style": "a", "label": "A", "cells": [10, 36, 80]}, {"style": "b", "label": "B", "cells": [17, 37, 72]}],
+			"candidates": [{"cell": 10, "digit": 7}, {"cell": 17, "digit": 7}, {"cell": 36, "digit": 7}, {"cell": 37, "digit": 7}, {"cell": 72, "digit": 7}, {"cell": 80, "digit": 7}],
+			"claims": [{"type": "arrangements", "units": ["R2", "R5", "R9"], "digit": 7, "sets": [[10, 36, 80], [17, 37, 72]]}, {"type": "places", "unit": "C1", "digit": 7, "cells": [18, 36, 72]}, {"type": "places", "unit": "C2", "digit": 7, "cells": [10, 37]}, {"type": "places", "unit": "C9", "digit": 7, "cells": [17, 80]}]
+		},
+		{
+			"text": "So no other cell in those three columns can be a 7.",
+			"units": [{"unit": "R2", "style": "frame"}, {"unit": "R5", "style": "frame"}, {"unit": "R9", "style": "frame"}, {"unit": "C1", "style": "dashed"}, {"unit": "C2", "style": "dashed"}, {"unit": "C9", "style": "dashed"}],
+			"groups": [{"style": "a", "label": "A", "cells": [10, 36, 80]}, {"style": "b", "label": "B", "cells": [17, 37, 72]}],
+			"candidates": [{"cell": 10, "digit": 7}, {"cell": 17, "digit": 7}, {"cell": 36, "digit": 7}, {"cell": 37, "digit": 7}, {"cell": 72, "digit": 7}, {"cell": 80, "digit": 7}],
+			"claims": [{"type": "arrangements", "units": ["R2", "R5", "R9"], "digit": 7, "sets": [[10, 36, 80], [17, 37, 72]]}, {"type": "places", "unit": "C1", "digit": 7, "cells": [18, 36, 72]}, {"type": "places", "unit": "C2", "digit": 7, "cells": [10, 37]}, {"type": "places", "unit": "C9", "digit": 7, "cells": [17, 80]}]
+		}
+	],
+	"prompt": "Pencil mode is on. The first cell of the third row still has a 7 noted. Tap that cell, then tap 7 to erase it.",
+	"success": "Brilliant! The first column's 7 comes from the fifth or ninth row, so the cell in the third row cannot be a 7. It is now down to a 5 and a 6.",
 	"wrong_cell": "7 is the right note to erase, but not from that cell. Only cells in the Swordfish's three columns, outside its three rows, lose the 7. Check the first cell of the third row. Try again.",
 	"wrong_digit": "That cell is right, but the 5 and 6 are not the notes to remove. The Swordfish is about the digit 7, so erase the 7. Try again.",
 	"wrong_generic": "Not quite. Tap the first cell of the third row, then tap 7 to erase its note.",

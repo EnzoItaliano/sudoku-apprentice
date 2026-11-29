@@ -92,6 +92,19 @@ const DEFAULT_PATH: String = "res://src/data/palette_light.tres"
 @export var cell_highlight_border: Color = Color.TRANSPARENT
 ## Marked cell (drill selection, solver trial).
 @export var cell_marked: Color = Color.TRANSPARENT
+@export_group("Lesson marks")
+## Cell of a framed unit (light tint).
+@export var cell_unit: Color = Color.TRANSPARENT
+## Fill of a second-group (B) cell.
+@export var cell_group_b: Color = Color.TRANSPARENT
+## Dashed border of a second-group (B) cell.
+@export var cell_group_b_border: Color = Color.TRANSPARENT
+## Double border of an examined (X) cell.
+@export var cell_group_x_border: Color = Color.TRANSPARENT
+## Group letter written in a note slot.
+@export var cell_letter: Color = Color.TRANSPARENT
+## Solid or dashed outline around a row, column or box.
+@export var unit_outline: Color = Color.TRANSPARENT
 @export_group("Board digits")
 ## Given digit (drawn bold).
 @export var digit_given: Color = Color.TRANSPARENT

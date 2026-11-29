@@ -2,8 +2,18 @@ extends GdUnitTestSuite
 ## Integration test (reads src/data/lessons/*.json from disk): verifies every lesson
 ## against the real TechniqueDetector. Ported from prototypes/lesson-capture/verify_lessons.gd.
 ## Each lesson is its own parameterized case, so a failure names the lesson id.
+## It also checks the pattern steps (story 041): every claim of every step against the
+## lesson's board, and that every outlined unit is named by a claim of its step.
 
 const LESSONS_DIR: String = "res://src/data/lessons/"
+## The guided answer of every lesson as [type, cell, digit]; story 041 keeps them all.
+const ANSWERS: Dictionary = {
+	"naked_single": ["place", 73, 5], "hidden_single": ["place", 50, 7],
+	"naked_pair": ["eliminate", 20, 8], "hidden_pair": ["eliminate", 19, 6],
+	"pointing_pair": ["eliminate", 2, 3], "naked_triple": ["eliminate", 1, 3],
+	"x_wing": ["eliminate", 9, 3], "xy_wing": ["eliminate", 38, 8],
+	"swordfish": ["eliminate", 18, 7], "simple_chains": ["eliminate", 46, 1],
+}
 
 
 func _load_lesson(id: String) -> Dictionary:
@@ -247,3 +257,271 @@ func test_explain_has_at_most_two_cards(id: String, test_parameters := [["hidden
 	var cards: int = (lesson["explain"] as Array).size()
 	# Assert
 	assert_int(cards).is_less_equal(2)
+
+
+func test_guided_answer_is_unchanged(id: String, test_parameters := [["hidden_pair"], ["hidden_single"], ["naked_pair"], ["naked_single"], ["naked_triple"], ["pointing_pair"], ["simple_chains"], ["swordfish"], ["x_wing"], ["xy_wing"]]) -> void:
+	# Arrange
+	var answer: Dictionary = _load_lesson(id)["answer"]
+	# Act
+	var actual: Array = [answer["type"], int(answer["cell"]), int(answer["digit"])]
+	# Assert
+	assert_array(actual).is_equal(ANSWERS[id])
+
+
+func test_steps_and_turn_view_are_well_formed(id: String, test_parameters := [["hidden_pair"], ["hidden_single"], ["naked_pair"], ["naked_single"], ["naked_triple"], ["pointing_pair"], ["simple_chains"], ["swordfish"], ["x_wing"], ["xy_wing"]]) -> void:
+	# Arrange
+	var lesson: Dictionary = _load_lesson(id)
+	var board: BoardState = _lesson_board(lesson)
+	# Act
+	var problems: Array[String] = []
+	var views: Array = _views(lesson)
+	for index: int in views.size():
+		var view: LessonScreen.View = LessonScreen.View.from_dict(views[index])
+		if view == null:
+			problems.append("view %d does not parse" % index)
+			continue
+		if index < (lesson["steps"] as Array).size() and view.text.is_empty():
+			problems.append("view %d has no text" % index)
+		var grouped: Array[int] = []
+		for group: Dictionary in view.groups:
+			for cell: int in group["cells"]:
+				if grouped.has(cell):
+					problems.append("view %d: cell %d is in two groups" % [index, cell])
+				grouped.append(cell)
+		for mark: Dictionary in view.candidates:
+			if not board.has_candidate(mark["cell"], mark["digit"]):
+				problems.append("view %d: pill %s is not a note of the board" % [index, mark])
+	# Assert
+	assert_array(lesson["steps"]).is_not_empty()
+	assert_array(problems).is_empty()
+
+
+func test_every_step_claim_is_true_on_the_board(id: String, test_parameters := [["hidden_pair"], ["hidden_single"], ["naked_pair"], ["naked_single"], ["naked_triple"], ["pointing_pair"], ["simple_chains"], ["swordfish"], ["x_wing"], ["xy_wing"]]) -> void:
+	# Arrange
+	var lesson: Dictionary = _load_lesson(id)
+	var board: BoardState = _lesson_board(lesson)
+	# Act
+	var false_claims: Array[String] = []
+	var steps: Array = lesson["steps"]
+	for index: int in steps.size():
+		var claims: Array = steps[index].get("claims", [])
+		if claims.is_empty():
+			false_claims.append("step %d makes no claim" % (index + 1))
+		for claim: Dictionary in claims:
+			if not _claim_holds(claim, board):
+				false_claims.append("step %d: %s" % [index + 1, claim])
+	# Assert
+	assert_array(false_claims).is_empty()
+
+
+func test_every_outlined_unit_is_backed_by_a_claim_of_its_step(id: String, test_parameters := [["hidden_pair"], ["hidden_single"], ["naked_pair"], ["naked_single"], ["naked_triple"], ["pointing_pair"], ["simple_chains"], ["swordfish"], ["x_wing"], ["xy_wing"]]) -> void:
+	# Arrange
+	var lesson: Dictionary = _load_lesson(id)
+	# Act
+	var unbacked: Array[String] = []
+	var steps: Array = lesson["steps"]
+	for index: int in steps.size():
+		var named: Array = []
+		for claim: Dictionary in steps[index].get("claims", []):
+			if claim.has("unit"):
+				named.append(claim["unit"])
+			named.append_array(claim.get("units", []))
+		for entry: Dictionary in steps[index].get("units", []):
+			if not named.has(entry["unit"]):
+				unbacked.append("step %d: %s" % [index + 1, entry["unit"]])
+	# Assert
+	assert_array(unbacked).is_empty()
+
+
+func test_turn_view_does_not_point_at_an_elimination(id: String, test_parameters := [["hidden_pair"], ["hidden_single"], ["naked_pair"], ["naked_single"], ["naked_triple"], ["pointing_pair"], ["simple_chains"], ["swordfish"], ["x_wing"], ["xy_wing"]]) -> void:
+	# Arrange: the turn view is the lesson's own, else the last step
+	var lesson: Dictionary = _load_lesson(id)
+	var turn: Dictionary = lesson.get("turn_view", (lesson["steps"] as Array).back())
+	var answer: Dictionary = lesson["answer"]
+	# Act: no examined (X) cell, and no pill on the note the player has to erase
+	var examined: Array = (turn.get("groups", []) as Array).filter(
+			func(group: Dictionary) -> bool: return group["style"] == "x")
+	var pills: Array = (turn.get("candidates", []) as Array).filter(
+			func(mark: Dictionary) -> bool:
+				return answer["type"] == "eliminate" and mark["cell"] == answer["cell"] and mark["digit"] == answer["digit"])
+	# Assert
+	assert_array(examined).is_empty()
+	assert_array(pills).is_empty()
+
+
+func test_simple_chains_turn_view_shows_only_the_two_chain_groups() -> void:
+	# Arrange
+	var turn: Dictionary = _load_lesson("simple_chains")["turn_view"]
+	# Act
+	var shown_cells: Array = []
+	for group: Dictionary in turn["groups"]:
+		shown_cells.append_array(group["cells"])
+	# Assert: the answer cell is in no group, and nothing else is marked
+	assert_bool(shown_cells.has(float(ANSWERS["simple_chains"][1]))).is_false()
+	assert_bool(turn.has("units")).is_false()
+	assert_bool(turn.has("candidates")).is_false()
+
+
+func test_claim_check_rejects_false_and_unknown_claims() -> void:
+	# Arrange: the chain lesson's row 6 has four places for 1, not two
+	var board: BoardState = _lesson_board(_load_lesson("simple_chains"))
+	# Act
+	var true_claim: bool = _claim_holds({"type": "places", "unit": "C9", "digit": 1.0, "cells": [53.0, 62.0]}, board)
+	var false_claim: bool = _claim_holds({"type": "places", "unit": "R6", "digit": 1.0, "cells": [46.0, 53.0]}, board)
+	var false_link: bool = _claim_holds({"type": "alternates", "units": ["R6"], "digit": 1.0, "first": [53.0], "second": [46.0]}, board)
+	var unknown: bool = _claim_holds({"type": "guess"}, board)
+	# Assert
+	assert_bool(true_claim).is_true()
+	assert_bool(false_claim).is_false()
+	assert_bool(false_link).is_false()
+	assert_bool(unknown).is_false()
+
+
+func test_unit_cells_cover_rows_columns_and_boxes_only_for_valid_ids() -> void:
+	# Arrange / Act / Assert
+	assert_array(LessonScreen.View.unit_cells("R2")).is_equal([9, 10, 11, 12, 13, 14, 15, 16, 17])
+	assert_array(LessonScreen.View.unit_cells("C9")).is_equal([8, 17, 26, 35, 44, 53, 62, 71, 80])
+	assert_array(LessonScreen.View.unit_cells("B4")).is_equal([27, 28, 29, 36, 37, 38, 45, 46, 47])
+	for bad: String in ["", "R0", "R10", "X1", "9C"]:
+		assert_array(LessonScreen.View.unit_cells(bad)).is_empty()
+
+
+func test_view_with_bad_data_does_not_parse() -> void:
+	# Arrange
+	var bad: Array = [
+		"text",
+		{"text": 3.0},
+		{"units": [{"unit": "R0", "style": "frame"}]},
+		{"units": [{"unit": "R1", "style": "wavy"}]},
+		{"groups": [{"style": "c", "cells": [1.0]}]},
+		{"groups": [{"style": "a", "cells": [81.0]}]},
+		{"groups": [{"style": "a", "cells": []}]},
+		{"candidates": [{"cell": 1.0, "digit": 0.0}]},
+		{"candidates": [{"cell": 1.5, "digit": 1.0}]},
+		{"candidates": {}},
+	]
+	# Act
+	var parsed: Array = bad.filter(func(data: Variant) -> bool: return LessonScreen.View.from_dict(data) != null)
+	# Assert
+	assert_array(parsed).is_empty()
+
+
+# The steps of a lesson followed by its turn view, when it has one.
+func _views(lesson: Dictionary) -> Array:
+	var views: Array = (lesson["steps"] as Array).duplicate()
+	if lesson.has("turn_view"):
+		views.append(lesson["turn_view"])
+	return views
+
+
+# True when [param claim] is a known claim type and holds on [param board].
+func _claim_holds(claim: Dictionary, board: BoardState) -> bool:
+	var unit: Array[int] = LessonScreen.View.unit_cells(claim.get("unit", ""))
+	var cells: Array[int] = _ints(claim.get("cells", []))
+	var digits: Array[int] = _ints(claim.get("digits", []))
+	var digit: int = int(claim.get("digit", 0))
+	match claim["type"]:
+		"notes":
+			return _notes(board, [int(claim["cell"])]) == _sorted(digits)
+		"union":
+			return _notes(board, cells) == _sorted(digits)
+		"in_unit", "sees":
+			return not cells.is_empty() and cells.all(func(c: int) -> bool: return unit.has(c))
+		"values":
+			return _placed(board, unit) == _sorted(digits)
+		"value":
+			return unit.has(int(claim["cell"])) and board.values[int(claim["cell"])] == digit
+		"adds_nothing":
+			var elsewhere: Array[int] = []
+			for other: String in claim["others"]:
+				elsewhere.append_array(_placed(board, LessonScreen.View.unit_cells(other)))
+			return not unit.is_empty() and _placed(board, unit).all(func(d: int) -> bool: return elsewhere.has(d))
+		"places":
+			return not unit.is_empty() and _places(board, unit, digit) == _sorted(cells)
+		"empty_cells":
+			return not unit.is_empty() and _sorted(cells) == _sorted(unit.filter(
+					func(c: int) -> bool: return board.values[c] == 0))
+		"trimmed":
+			# Some cell notes less than its row, column and box alone would give.
+			var basic: BoardState = BoardState.from_string(board.to_string_81())
+			var fewer: int = 0
+			for cell: int in BoardState.CELLS:
+				if board.candidates[cell] & ~basic.candidates[cell]:
+					return false
+				fewer += int(board.candidates[cell] != basic.candidates[cell])
+			return fewer > 0
+		"arrangements":
+			# The only ways to give each unit the digit with no row or column used twice.
+			var found: Array = [[]]
+			for id: String in claim["units"]:
+				var extended: Array = []
+				for chosen: Array in found:
+					for cell: int in _places(board, LessonScreen.View.unit_cells(id), digit):
+						if chosen.all(func(o: int) -> bool: return o / 9 != cell / 9 and o % 9 != cell % 9):
+							extended.append(chosen + [cell])
+				found = extended
+			var expected: Array = (claim["sets"] as Array).map(func(entry: Array) -> String: return str(_sorted(_ints(entry))))
+			var actual: Array = found.map(func(entry: Array) -> String: return str(_sorted(_ints(entry))))
+			expected.sort()
+			actual.sort()
+			return actual == expected
+		"alternates":
+			# Every named unit links one cell of each group: exactly two places for the digit.
+			var first: Array[int] = _ints(claim["first"])
+			var second: Array[int] = _ints(claim["second"])
+			return (claim["units"] as Array).all(func(id: String) -> bool:
+					var ends: Array[int] = _places(board, LessonScreen.View.unit_cells(id), digit)
+					return ends.size() == 2 and ((first.has(ends[0]) and second.has(ends[1]))
+							or (second.has(ends[0]) and first.has(ends[1]))))
+		"only_seeing_all":
+			var targets: Array[int] = _ints(claim["targets"])
+			var seeing: Array[int] = []
+			for cell: int in BoardState.CELLS:
+				if board.has_candidate(cell, digit) and targets.all(
+						func(t: int) -> bool: return BoardState.PEERS[t].has(cell)):
+					seeing.append(cell)
+			return targets.all(func(t: int) -> bool: return board.has_candidate(t, digit)) \
+					and seeing == _sorted(cells)
+		"sees_both":
+			var first: Array[int] = _ints(claim["first"])
+			var second: Array[int] = _ints(claim["second"])
+			var seeing: Array[int] = []
+			for cell: int in BoardState.CELLS:
+				var sees: Callable = func(t: int) -> bool: return BoardState.PEERS[t].has(cell)
+				if board.has_candidate(cell, digit) and not first.has(cell) and not second.has(cell) \
+						and first.any(sees) and second.any(sees):
+					seeing.append(cell)
+			return seeing == _sorted(cells)
+	return false
+
+
+func _ints(values: Array) -> Array[int]:
+	var out: Array[int] = []
+	for value: Variant in values:
+		out.append(int(value))
+	return out
+
+
+func _sorted(values: Array) -> Array[int]:
+	var out: Array[int] = _ints(values)
+	out.sort()
+	return out
+
+
+# The cells of [param unit] that note [param digit], in order.
+func _places(board: BoardState, unit: Array[int], digit: int) -> Array[int]:
+	return _sorted(unit.filter(func(c: int) -> bool: return board.has_candidate(c, digit)))
+
+
+# The digits placed in [param unit], in order.
+func _placed(board: BoardState, unit: Array[int]) -> Array[int]:
+	return _sorted(unit.map(func(c: int) -> int: return board.values[c]).filter(func(d: int) -> bool: return d > 0))
+
+
+# Every digit noted in any of [param cells], in order.
+func _notes(board: BoardState, cells: Array) -> Array[int]:
+	var out: Array[int] = []
+	for digit: int in range(1, 10):
+		if cells.any(func(c: int) -> bool: return board.has_candidate(c, digit)):
+			out.append(digit)
+	return out
