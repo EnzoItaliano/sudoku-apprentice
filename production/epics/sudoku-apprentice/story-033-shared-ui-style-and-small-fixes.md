@@ -1,12 +1,12 @@
 # Story 033: Shared UI style helper and small UI fixes
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-11-08
 
 ## Context
 
@@ -50,11 +50,16 @@
 
 ## Files
 
-- `src/ui/` (new: shared style helper)
-- `src/ui/board/board_view.gd`, `src/ui/path/skill_path_screen.gd`, `src/ui/solver/picture_import_view.gd`, `src/ui/solver/solver_screen.gd`, `src/ui/lesson/lesson_screen.gd`
-- `src/ui/settings/settings_screen.gd`, `src/ui/settings/settings_screen.tscn`
-- `src/ui/packs/packs_screen.gd`, `src/ui/practice/practice_screen.gd`
-- `production/qa/evidence/story-033-shared-ui-style-and-small-fixes/`
+- `src/ui/ui_style.gd`
+- `src/ui/board/board_view.gd`
+- `src/ui/lesson/lesson_screen.gd`
+- `src/ui/packs/packs_screen.gd`
+- `src/ui/path/skill_path_screen.gd`
+- `src/ui/practice/practice_screen.gd`
+- `src/ui/settings/settings_screen.gd`
+- `src/ui/solver/picture_import_view.gd`
+- `src/ui/solver/solver_screen.gd`
+- `src/ui/ui_style.gd.uid`
 
 ---
 
@@ -71,7 +76,7 @@
 **Story Type**: UI
 **Required evidence**: before-and-after screenshots of each screen touched in `production/qa/evidence/story-033-shared-ui-style-and-small-fixes/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: 18 before and 18 after screenshots in `production/qa/evidence/story-033-shared-ui-style-and-small-fixes/`
 
 ---
 
@@ -79,3 +84,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-032-solver-screen-polish.md`, because both change `solver_screen.gd`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-11-08
+**Criteria**: 4/4 passing (14 of 18 screenshots pixel-identical, the other 4 are the two intended fixes)
+**Deviations**: Advisory: screenshots show screens at rest, not keyboard focus, and are rendered in a SubViewport; focus-ring code written by hand remains in four screens (logged as TD-049); the 9 skipped tests in the full suite were not looked at. Out of scope: the packs screen's focus box and the solver's scrollbar styling also moved to the helper; `ui_style.gd.uid` added to `## Files`.
+**Test Evidence**: 18 before and 18 after screenshots in `production/qa/evidence/story-033-shared-ui-style-and-small-fixes/`; tests waived at `qa.level: minimal`
+**Reviewed by**: self, no independent review

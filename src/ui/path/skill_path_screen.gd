@@ -297,10 +297,7 @@ func _build_nodes() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_down.connect(_on_node_down)
 		button.pressed.connect(_on_node_pressed.bind(id))
-		var focus := _flat_box(focus_color, corner_radius)
-		focus.draw_center = false
-		focus.set_border_width_all(4)
-		focus.border_color = focus_color
+		var focus := UiStyle.focus_box(focus_color, corner_radius)
 		button.add_theme_stylebox_override(&"focus", focus)
 		# Zigzag: an empty spacer of twice the offset on one side moves the centred
 		# node by the offset to the other side.
@@ -341,7 +338,7 @@ func _refresh() -> void:
 				text_color = locked_text_color
 				label = tr("Locked")
 		button.text = "%d. %s\n%s" % [i, tr(_names[id]), label]
-		var box := _flat_box(fill, corner_radius)
+		var box := UiStyle.flat_box(fill, corner_radius)
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 			button.add_theme_stylebox_override(state, box)
 		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color", &"font_focus_color"]:
@@ -353,7 +350,7 @@ func _refresh_daily() -> void:
 	var done: bool = progress.is_daily_done()
 	var state: String = tr("Done today. You earned %d XP.") if done else tr("Available: %d XP")
 	_daily_button.text = "%s\n%s" % [tr("Daily challenge"), state % progress.reward("xp_per_daily")]
-	var box := _flat_box(daily_done_color if done else daily_color, corner_radius)
+	var box := UiStyle.flat_box(daily_done_color if done else daily_color, corner_radius)
 	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_daily_button.add_theme_stylebox_override(style, box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -514,16 +511,13 @@ func _apply_style() -> void:
 	_scroll.follow_focus = true
 	_margin.add_theme_constant_override(&"margin_bottom", node_gap)
 	_nodes.add_theme_constant_override(&"separation", node_gap)
-	var header := _flat_box(header_color, 0)
+	var header := UiStyle.flat_box(header_color, 0)
 	_header.add_theme_stylebox_override(&"panel", header)
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", back_font_size)
-	var back_focus := _flat_box(focus_color, corner_radius)
-	back_focus.draw_center = false
-	back_focus.set_border_width_all(4)
-	back_focus.border_color = focus_color
+	var back_focus := UiStyle.focus_box(focus_color, corner_radius)
 	_back_button.add_theme_stylebox_override(&"focus", back_focus)
-	var back := _flat_box(back_button_color, corner_radius)
+	var back := UiStyle.flat_box(back_button_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -543,7 +537,7 @@ func _apply_style() -> void:
 	_packs_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_packs_button.clip_text = true
 	_packs_button.add_theme_stylebox_override(&"focus", back_focus)
-	var packs_box := _flat_box(packs_color, corner_radius)
+	var packs_box := UiStyle.flat_box(packs_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_packs_button.add_theme_stylebox_override(state, packs_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -552,7 +546,7 @@ func _apply_style() -> void:
 	_solver_button.add_theme_font_size_override(&"font_size", node_font_size)
 	_solver_button.clip_text = true
 	_solver_button.add_theme_stylebox_override(&"focus", back_focus)
-	var solver_box := _flat_box(solver_color, corner_radius)
+	var solver_box := UiStyle.flat_box(solver_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_solver_button.add_theme_stylebox_override(state, solver_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -570,9 +564,3 @@ func _apply_texts() -> void:
 	_packs_button.text = tr("Puzzle packs")
 	_solver_button.text = tr("Solver")
 
-
-func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box

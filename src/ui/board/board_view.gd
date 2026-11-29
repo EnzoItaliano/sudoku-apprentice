@@ -321,7 +321,7 @@ func _update_margins() -> void:
 
 
 func _build_board() -> void:
-	var frame_box := _flat_box(board_line_color, 12)
+	var frame_box := UiStyle.flat_box(board_line_color, 12)
 	frame_box.set_content_margin_all(BOX_GAP)
 	_frame.add_theme_stylebox_override(&"panel", frame_box)
 	_box_grid.add_theme_constant_override(&"h_separation", BOX_GAP)
@@ -382,7 +382,7 @@ func _show_pad_cursor() -> void:
 	_pad_cursor_shown = true
 	for i: int in _pad_buttons.size():
 		var button: Button = _pad_buttons[i]
-		var ring := _flat_box(pad_color, 14)
+		var ring := UiStyle.flat_box(pad_color, 14)
 		if i == pad_digit - 1:
 			ring.set_border_width_all(5)
 			ring.border_color = pad_cursor_color
@@ -393,8 +393,8 @@ func _show_pad_cursor() -> void:
 ## Same look for normal and hover (nothing depends on hover); [param pressed_color]
 ## also serves toggled-on buttons.
 func _style_button(button: Button, color: Color, pressed_color: Color, text_color: Color) -> void:
-	var normal := _flat_box(color, 14)
-	var pressed := _flat_box(pressed_color, 14)
+	var normal := UiStyle.flat_box(color, 14)
+	var pressed := UiStyle.flat_box(pressed_color, 14)
 	for state: StringName in [&"normal", &"hover", &"disabled"]:
 		button.add_theme_stylebox_override(state, normal)
 	for state: StringName in [&"pressed", &"hover_pressed"]:
@@ -402,12 +402,6 @@ func _style_button(button: Button, color: Color, pressed_color: Color, text_colo
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		button.add_theme_color_override(color_name, text_color)
 
-
-func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box
 
 
 func _refresh() -> void:

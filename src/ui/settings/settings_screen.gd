@@ -112,7 +112,7 @@ func _build_options() -> void:
 		button.custom_minimum_size.y = maxf(option_height, BoardView.MIN_TAP_SIZE)
 		button.add_theme_font_size_override(&"font_size", font_size)
 		button.clip_text = true
-		button.add_theme_stylebox_override(&"focus", _focus_box())
+		button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(focus_color, corner_radius))
 		button.pressed.connect(_on_option_pressed.bind(entry["code"]))
 		_languages.add_child(button)
 		_buttons[entry["code"]] = button
@@ -125,7 +125,7 @@ func _refresh() -> void:
 		var button: Button = _buttons[entry["code"]]
 		var active: bool = entry["code"] == _settings.language
 		button.text = "%s\n%s" % [entry["name"], tr("Current language")] if active else entry["name"]
-		var box := _flat_box(selected_color if active else option_color)
+		var box := UiStyle.flat_box(selected_color if active else option_color, corner_radius)
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 			button.add_theme_stylebox_override(state, box)
 		var text_color: Color = selected_text_color if active else option_text_color
@@ -146,12 +146,15 @@ func _apply_style() -> void:
 	_heading.add_theme_font_size_override(&"font_size", font_size)
 	_heading.add_theme_color_override(&"font_color", body_color)
 	_heading.custom_minimum_size.y = heading_height
-	%Header.add_theme_stylebox_override(&"panel", _flat_box(header_color, 0))
+	var heading_box := StyleBoxEmpty.new()
+	heading_box.content_margin_left = side_margin
+	_heading.add_theme_stylebox_override(&"normal", heading_box)
+	%Header.add_theme_stylebox_override(&"panel", UiStyle.flat_box(header_color, 0))
 	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
 	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
 	_back_button.add_theme_font_size_override(&"font_size", font_size)
-	_back_button.add_theme_stylebox_override(&"focus", _focus_box())
-	var back := _flat_box(back_button_color)
+	_back_button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(focus_color, corner_radius))
+	var back := UiStyle.flat_box(back_button_color, corner_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -161,18 +164,3 @@ func _apply_style() -> void:
 		margin.add_theme_constant_override(side, side_margin if side != &"margin_bottom" else option_gap)
 	_languages.add_theme_constant_override(&"separation", option_gap)
 	(%Scroll as ScrollContainer).follow_focus = true
-
-
-func _focus_box() -> StyleBoxFlat:
-	var focus := _flat_box(focus_color)
-	focus.draw_center = false
-	focus.set_border_width_all(4)
-	focus.border_color = focus_color
-	return focus
-
-
-func _flat_box(color: Color, radius: int = corner_radius) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box

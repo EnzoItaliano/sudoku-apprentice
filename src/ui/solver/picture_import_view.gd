@@ -368,7 +368,7 @@ func _build() -> void:
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
-	var panel_box := _flat_box(panel_color, 0)
+	var panel_box := UiStyle.flat_box(panel_color, 0)
 	panel_box.border_width_bottom = panel_edge_width
 	panel_box.border_color = panel_edge_color
 	panel.add_theme_stylebox_override(&"panel", panel_box)
@@ -393,15 +393,7 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var bar: VScrollBar = _scroll.get_v_scroll_bar()
-	var track := _flat_box(scrollbar_track_color, scrollbar_width / 2)
-	track.content_margin_left = scrollbar_width / 2.0
-	track.content_margin_right = scrollbar_width / 2.0
-	bar.add_theme_stylebox_override(&"scroll", track)
-	bar.add_theme_stylebox_override(&"scroll_focus", track)
-	bar.add_theme_stylebox_override(&"grabber", _flat_box(scrollbar_grabber_color, scrollbar_width / 2))
-	var active := _flat_box(scrollbar_active_color, scrollbar_width / 2)
-	bar.add_theme_stylebox_override(&"grabber_highlight", active)
-	bar.add_theme_stylebox_override(&"grabber_pressed", active)
+	UiStyle.style_scrollbar(bar, scrollbar_track_color, scrollbar_grabber_color, scrollbar_active_color, scrollbar_width)
 	layout.add_child(_scroll)
 	_content = BoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -448,12 +440,12 @@ func _make_button(color: Color) -> Button:
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	button.add_theme_font_size_override(&"font_size", button_font_size)
-	var normal := _flat_box(color, button_radius)
+	var normal := UiStyle.flat_box(color, button_radius)
 	normal.content_margin_left = button_padding
 	normal.content_margin_right = button_padding
 	for state_name: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state_name, normal)
-	var focus := _flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(focus_color, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
 	focus.border_color = focus_color
@@ -463,9 +455,3 @@ func _make_button(color: Color) -> Button:
 	_button_row.add_child(button)
 	return button
 
-
-func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box

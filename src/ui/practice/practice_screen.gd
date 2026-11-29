@@ -82,6 +82,8 @@ var _locked: bool = false
 var _restarted: bool = false
 var _hint_shown: bool = false
 var _single: bool = false
+var _shown_position: int = 0
+var _shown_total: int = 0
 
 @onready var _top_panel: PanelContainer = %TopPanel
 @onready var _margin: MarginContainer = %Margin
@@ -109,14 +111,19 @@ func _ready() -> void:
 ## the screen is in the scene tree.
 func start_practice(technique_id: String) -> bool:
 	_single = false
+	_shown_total = 0
 	return _start(PuzzleLibrary.from_directory(puzzles_dir), technique_id)
 
 
 ## Starts a one-puzzle session on [param puzzle] ({id, givens, solution, technique}),
 ## with the practice hearts. Returns false (and pushes an error) on a bad settings or
-## technique file. Call after the screen is in the scene tree.
-func start_single(puzzle: Dictionary) -> bool:
+## technique file. Call after the screen is in the scene tree. With [param total] above 0
+## the progress text shows [param pack_position] of [param total] (the place in a pack)
+## instead of the session's own count.
+func start_single(puzzle: Dictionary, pack_position: int = 0, total: int = 0) -> bool:
 	_single = true
+	_shown_position = pack_position
+	_shown_total = total
 	return _start(PuzzleLibrary.from_puzzles([puzzle]), str(puzzle["technique"]))
 
 
@@ -151,7 +158,10 @@ func _show_puzzle() -> void:
 	_hint_button.focus_mode = Control.FOCUS_ALL
 	_action_button.visible = false
 	_hint_button.grab_focus()
-	_progress.text = tr("Puzzle %d of %d") % [session.puzzle_index + 1, session.puzzle_count()]
+	if _shown_total > 0:
+		_progress.text = tr("Puzzle %d of %d") % [_shown_position, _shown_total]
+	else:
+		_progress.text = tr("Puzzle %d of %d") % [session.puzzle_index + 1, session.puzzle_count()]
 	_refresh_hearts()
 
 
@@ -258,7 +268,7 @@ func _build_hearts() -> void:
 func _refresh_hearts() -> void:
 	var i: int = 0
 	for heart: Node in _hearts_row.get_children():
-		var box := _flat_box(heart_full_color if i < session.hearts else heart_empty_color, int(heart_size / 2.0))
+		var box := UiStyle.flat_box(heart_full_color if i < session.hearts else heart_empty_color, int(heart_size / 2.0))
 		(heart as Panel).add_theme_stylebox_override(&"panel", box)
 		i += 1
 
@@ -269,7 +279,7 @@ func _show_text(text: String, color: Color) -> void:
 
 
 func _apply_style() -> void:
-	var panel := _flat_box(panel_color, 0)
+	var panel := UiStyle.flat_box(panel_color, 0)
 	panel.border_width_bottom = panel_edge_width
 	panel.border_color = panel_edge_color
 	_top_panel.add_theme_stylebox_override(&"panel", panel)
@@ -290,12 +300,12 @@ func _apply_style() -> void:
 func _style_button(button: Button, color: Color) -> void:
 	button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	button.add_theme_font_size_override(&"font_size", button_font_size)
-	var normal := _flat_box(color, button_radius)
-	var disabled := _flat_box(panel_edge_color, button_radius)
+	var normal := UiStyle.flat_box(color, button_radius)
+	var disabled := UiStyle.flat_box(panel_edge_color, button_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
 	button.add_theme_stylebox_override(&"disabled", disabled)
-	var focus := _flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(focus_color, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
 	focus.border_color = focus_color
@@ -304,9 +314,3 @@ func _style_button(button: Button, color: Color) -> void:
 		button.add_theme_color_override(color_name, button_text_color)
 	button.add_theme_color_override(&"font_disabled_color", Color("#8A93A8"))
 
-
-func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box

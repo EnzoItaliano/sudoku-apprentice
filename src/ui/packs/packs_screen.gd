@@ -162,10 +162,7 @@ func _build_buttons() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_down.connect(_on_pack_down)
 		button.pressed.connect(_on_pack_pressed.bind(entry["id"]))
-		var focus := _flat_box(focus_color)
-		focus.draw_center = false
-		focus.set_border_width_all(4)
-		focus.border_color = focus_color
+		var focus := UiStyle.focus_box(focus_color, corner_radius)
 		button.add_theme_stylebox_override(&"focus", focus)
 		_packs.add_child(button)
 		_buttons[entry["id"]] = button
@@ -193,7 +190,7 @@ func _refresh() -> void:
 			state = tr("Complete: %d of %d solved") % [solved, total]
 		var pack_name: String = entry["name"]
 		button.text = "%s\n%s" % [tr(pack_name), state]
-		var box := _flat_box(fill)
+		var box := UiStyle.flat_box(fill, corner_radius)
 		for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 			button.add_theme_stylebox_override(style, box)
 		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color", &"font_focus_color"]:
@@ -237,7 +234,7 @@ func _start_puzzle() -> void:
 	_practice = (load(practice_scene_path) as PackedScene).instantiate() as PracticeScreen
 	_play_content.add_child(_practice)
 	_practice.practice_completed.connect(_on_finish_pressed.unbind(1))
-	if not _practice.start_single(_queue[_index]):
+	if not _practice.start_single(_queue[_index], _index + 1, _queue.size()):
 		close_pack()
 		_message.add_theme_color_override(&"font_color", message_color)
 		_message.text = tr("The puzzle could not be started.")
@@ -284,9 +281,3 @@ func _apply_style() -> void:
 	_margin.add_theme_constant_override(&"margin_bottom", pack_gap)
 	_packs.add_theme_constant_override(&"separation", pack_gap)
 
-
-func _flat_box(color: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(corner_radius)
-	return box

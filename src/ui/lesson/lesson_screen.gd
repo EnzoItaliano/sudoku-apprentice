@@ -274,7 +274,7 @@ func _set_button(label: String, enabled: bool) -> void:
 
 
 func _apply_style() -> void:
-	var panel := _flat_box(panel_color, 0)
+	var panel := UiStyle.flat_box(panel_color, 0)
 	panel.border_width_bottom = panel_edge_width
 	panel.border_color = panel_edge_color
 	_text_panel.add_theme_stylebox_override(&"panel", panel)
@@ -286,12 +286,12 @@ func _apply_style() -> void:
 	_body.custom_minimum_size.y = body_min_height
 	_button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_button.add_theme_font_size_override(&"font_size", button_font_size)
-	var normal := _flat_box(button_color, button_radius)
-	var disabled := _flat_box(button_disabled_color, button_radius)
+	var normal := UiStyle.flat_box(button_color, button_radius)
+	var disabled := UiStyle.flat_box(button_disabled_color, button_radius)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		_button.add_theme_stylebox_override(state, normal)
 	_button.add_theme_stylebox_override(&"disabled", disabled)
-	var focus := _flat_box(focus_color, button_radius)
+	var focus := UiStyle.flat_box(focus_color, button_radius)
 	focus.draw_center = false
 	focus.set_border_width_all(4)
 	focus.border_color = focus_color
@@ -300,9 +300,3 @@ func _apply_style() -> void:
 		_button.add_theme_color_override(color_name, button_text_color)
 	_button.add_theme_color_override(&"font_disabled_color", button_disabled_text_color)
 
-
-func _flat_box(color: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(radius)
-	return box

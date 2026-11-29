@@ -1,0 +1,9 @@
+Reviewed-Content-Hash: src/ui/ui_style.gd fc32ad5a186f7b931ae72cf4c08c4ef54d09e467
+Reviewed-Content-Hash: src/ui/board/board_view.gd e1137840af34ce7ae327ddd4eaf5d395c9f2c440
+Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 161bc7ac7ea48466630de49172ce5d4c06323f48
+Reviewed-Content-Hash: src/ui/packs/packs_screen.gd 3cb0cca056eb8ba4a2c5dbad118c11a3ce7f37a5
+Reviewed-Content-Hash: src/ui/path/skill_path_screen.gd 01bc9d5034a6069813470de4807b558a30083947
+Reviewed-Content-Hash: src/ui/practice/practice_screen.gd 18bbbb8ef3ee5eade2df043d3829acb662454f8d
+Reviewed-Content-Hash: src/ui/settings/settings_screen.gd 8f2acb89b87c1a36ca834c168fabef25ebf64bb0
+Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd 7ab9cc199d28f2968a7ce875f99680a63160ddd9
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 564e211f8c27f917ba1b58bc5ffeeeccd52ac3eb
