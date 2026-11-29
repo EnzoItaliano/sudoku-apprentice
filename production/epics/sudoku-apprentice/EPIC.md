@@ -63,3 +63,8 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 037 | pt_BR review and template refresh | Config/Data | Ready | N/A |
 | 038 | App icon | Visual/Feel | Ready | N/A |
 | 039 | Camera capture for picture import | UI | Ready | N/A |
+| 040 | Spot-the-technique drills replace lesson practice puzzles | Logic + UI | Ready | N/A |
+| 041 | Lessons show why the technique works | UI | Ready | N/A |
+| 042 | Shared palette with blue and white main colors | UI | Ready | N/A |
+| 043 | Bottom tab bar and winding lesson path | UI | Ready | N/A |
+| 044 | Dark mode | UI | Ready | N/A |
