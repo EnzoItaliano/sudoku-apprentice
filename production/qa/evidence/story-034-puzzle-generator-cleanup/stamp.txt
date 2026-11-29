@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: tools/puzzles/generate_puzzles.gd 6a330ac4bba35ac909d8bdf9d3e76e59c43f80b9
+Reviewed-Content-Hash: tests/unit/tools/puzzle_generator_test.gd 6a4259a43a372f184ae919ec2fa71f47fe8606ac

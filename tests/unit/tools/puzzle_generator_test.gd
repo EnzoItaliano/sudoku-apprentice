@@ -3,7 +3,6 @@ extends GdUnitTestSuite
 ## Fixtures are small: naked_single generation takes a few attempts, and the
 ## graded puzzles are naked_single-001 and x_wing-001 of the shipped pool.
 
-const Counter: GDScript = preload("res://src/core/solution_counter.gd")
 const Tool: GDScript = preload("res://tools/puzzles/generate_puzzles.gd")
 
 const EMPTY_GRID: String = "................................................................................."
@@ -22,34 +21,34 @@ func _detector() -> TechniqueDetector:
 
 func test_counter_conflicting_givens_returns_zero() -> void:
 	var puzzle: String = "11" + EMPTY_GRID.substr(2)
-	assert_int(Counter.count(puzzle)).is_equal(0)
+	assert_int(SolutionCounter.count(puzzle)).is_equal(0)
 
 
 func test_counter_cell_without_options_returns_zero() -> void:
-	assert_int(Counter.count(DEAD_END_PUZZLE)).is_equal(0)
+	assert_int(SolutionCounter.count(DEAD_END_PUZZLE)).is_equal(0)
 
 
 func test_counter_solved_grid_returns_one() -> void:
-	assert_int(Counter.count(SOLVED_GRID)).is_equal(1)
+	assert_int(SolutionCounter.count(SOLVED_GRID)).is_equal(1)
 
 
 func test_counter_unique_puzzle_returns_one() -> void:
-	assert_int(Counter.count(NAKED_SINGLE_PUZZLE)).is_equal(1)
+	assert_int(SolutionCounter.count(NAKED_SINGLE_PUZZLE)).is_equal(1)
 
 
 func test_counter_two_solutions_after_blanking_a_band_returns_two() -> void:
 	# Blanking the middle band of a solved grid leaves many completions.
 	var puzzle: String = SOLVED_GRID.substr(0, 27) + EMPTY_GRID.substr(0, 27) + SOLVED_GRID.substr(54)
-	assert_int(Counter.count(puzzle, 2)).is_equal(2)
+	assert_int(SolutionCounter.count(puzzle, 2)).is_equal(2)
 
 
 func test_counter_stops_at_the_limit() -> void:
-	assert_int(Counter.count(EMPTY_GRID, 5)).is_equal(5)
-	assert_int(Counter.count(EMPTY_GRID, 1)).is_equal(1)
+	assert_int(SolutionCounter.count(EMPTY_GRID, 5)).is_equal(5)
+	assert_int(SolutionCounter.count(EMPTY_GRID, 1)).is_equal(1)
 
 
 func test_counter_malformed_string_returns_zero() -> void:
-	assert_int(Counter.count("123")).is_equal(0)
+	assert_int(SolutionCounter.count("123")).is_equal(0)
 
 
 # ---- Grading rule on known pool puzzles ----
@@ -106,8 +105,8 @@ func test_generate_puzzles_are_unique_graded_and_in_pool_format() -> void:
 	for p: Dictionary in puzzles:
 		assert_array(p.keys()).contains_exactly(["id", "givens", "solution", "technique"])
 		assert_str(p["technique"]).is_equal("naked_single")
-		assert_int(Counter.count(p["givens"])).is_equal(1)
-		assert_int(Counter.count(p["solution"])).is_equal(1)
+		assert_int(SolutionCounter.count(p["givens"])).is_equal(1)
+		assert_int(SolutionCounter.count(p["solution"])).is_equal(1)
 		assert_bool(Tool.grade_accepts(detector, p["givens"], "naked_single")).is_true()
 
 

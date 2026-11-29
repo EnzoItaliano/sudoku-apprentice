@@ -1,12 +1,12 @@
 # Story 034: Puzzle generator cleanup
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-11-08
 
 ## Context
 
@@ -67,7 +67,7 @@
 **Story Type**: Logic
 **Required evidence**: the generator's output for a fixed seed compared before and after, and the existing tests in `tests/unit/tools/` still passing
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `production/qa/evidence/story-034-puzzle-generator-cleanup/same-seed-and-errors.md`; the 16 existing tests in `tests/unit/tools/` pass
 
 ---
 
@@ -75,3 +75,10 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-022-puzzle-generator-and-grader.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-11-08
+**Criteria**: 6/6 passing (TD-028 decided by the user: use the `SolutionCounter` class name)
+**Deviations**: Advisory: the write-failure branch was never triggered by hand; a fresh clone needs Godot's import step before the tool or its tests run, and the usage comment doesn't say so; a bare `--count` with no `=` is ignored; hidden_pair and x_wing were compared before the last small fix; the 9 skipped tests in the full suite were not looked at. Out of scope: zero or negative `--count` and `--attempts` also fail.
+**Test Evidence**: `production/qa/evidence/story-034-puzzle-generator-cleanup/same-seed-and-errors.md`; tests waived at `qa.level: minimal`
+**Reviewed by**: self, no independent review

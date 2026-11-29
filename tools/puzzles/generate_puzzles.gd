@@ -33,17 +33,30 @@ extends SceneTree
 ## [/codeblock]
 
 const DEFAULT_LIBRARY: String = "res://src/data/puzzles/"
-## Preloaded so the tool works before the editor refreshes the global class cache.
-const Counter: GDScript = preload("res://src/core/solution_counter.gd")
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var args: Dictionary = parse_args(OS.get_cmdline_user_args())
 	var technique: String = args.get("technique", "")
 	var out_path: String = args.get("out", "")
 	var detector: TechniqueDetector = TechniqueDetector.from_file()
 	if detector == null or technique == "" or out_path == "" or level_of(detector, technique) == 0:
 		push_error("usage: -- --technique=<id> --out=<file> [--count=3 --seed=1 --attempts=2000 --library=<dir>]")
+		quit(2)
+		return
+	for key: String in ["count", "seed", "attempts"]:
+		if args.has(key) and not (args[key] as String).is_valid_int():
+			push_error("--%s must be a whole number, got '%s'" % [key, args[key]])
+			quit(2)
+			return
+	for key: String in ["count", "attempts"]:
+		if args.has(key) and int(args[key]) < 1:
+			push_error("--%s must be at least 1, got '%s'" % [key, args[key]])
+			quit(2)
+			return
+	var out_dir: String = out_path.get_base_dir()
+	if out_dir != "" and not DirAccess.dir_exists_absolute(out_dir):
+		push_error("output directory does not exist: %s" % out_dir)
 		quit(2)
 		return
 	var library: Dictionary = load_library(args.get("library", DEFAULT_LIBRARY))
@@ -56,8 +69,12 @@ func _init() -> void:
 		push_error("cannot write %s" % out_path)
 		quit(2)
 		return
-	file.store_string(to_json(technique, result["puzzles"]))
+	var written: bool = file.store_string(to_json(technique, result["puzzles"]))
 	file.close()
+	if not written:
+		push_error("failed writing %s" % out_path)
+		quit(2)
+		return
 	var found: int = (result["puzzles"] as Array).size()
 	print("technique=%s found=%d/%s attempts=%d seed=%s time_ms=%d out=%s" % [technique, found,
 			args.get("count", "3"), result["attempts"], args.get("seed", "1"),
@@ -169,7 +186,7 @@ static func dig(detector: TechniqueDetector, solution: PackedInt32Array, level: 
 		var saved: int = puzzle[cell]
 		puzzle[cell] = 0
 		var text: String = _to_text(puzzle)
-		var keep_removed: bool = Counter.count(text, 2) == 1 \
+		var keep_removed: bool = SolutionCounter.count(text, 2) == 1 \
 				and bool(detector.solve_with(BoardState.from_string(text), level)["solved"])
 		if not keep_removed:
 			puzzle[cell] = saved
