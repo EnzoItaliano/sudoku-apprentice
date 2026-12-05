@@ -63,7 +63,7 @@ const NO_ERROR: int = -1
 @export var button_radius: int = 14
 ## Height of the scrolling explanation area; long text scrolls instead of
 ## shrinking the board.
-@export var explanation_height: float = 150.0
+@export var explanation_height: float = 110.0
 ## Height of buttons and the paste field; at least [constant BoardView.MIN_TAP_SIZE].
 @export var button_height: float = 52.0
 ## Widest the paste field, buttons and text grow in pixels; extra width in a wide window
@@ -193,6 +193,20 @@ func open_picture_import() -> void:
 		return
 	_import_view.open()
 	_update_board_input()
+
+
+## Closes the picture-import flow if it is open. Returns false when it was not.
+func close_picture_import() -> bool:
+	if not _import_view.visible:
+		return false
+	_import_view.close()
+	return true
+
+
+## Puts keyboard focus where the keys currently act, for a return to this screen: no
+## focused control while they drive the board, else the main button.
+func restore_focus() -> void:
+	_apply_focus.call_deferred()
 
 
 ## The puzzle being edited as 81 characters ('.' for blanks), or the givens of
@@ -380,6 +394,15 @@ func _focus_main_button() -> void:
 		if button.visible and not button.disabled:
 			button.grab_focus()
 			return
+
+
+func _apply_focus() -> void:
+	if not is_visible_in_tree() or _import_view.visible:
+		return
+	if _board_active:
+		get_viewport().gui_release_focus()
+	else:
+		_focus_main_button()
 
 
 # Redraws every text, button and the board from the current state.

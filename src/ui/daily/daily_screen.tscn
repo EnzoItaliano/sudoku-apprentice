@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/daily/daily_screen.gd" id="1_s"]
+[ext_resource type="Script" path="res://src/ui/navigation/page_header.gd" id="2_header"]
+[ext_resource type="Script" path="res://src/ui/navigation/line_icon.gd" id="3_icon"]
+
+[node name="DailyScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_s")
+
+[node name="Background" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Page" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_header")
+
+[node name="Scroll" type="ScrollContainer" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Page/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Card" type="PanelContainer" parent="Page/Scroll/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="CardContent" type="VBoxContainer" parent="Page/Scroll/Margin/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Icon" type="Control" parent="Page/Scroll/Margin/Card/CardContent"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_icon")
+kind = 1
+
+[node name="Status" type="Label" parent="Page/Scroll/Margin/Card/CardContent"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartButton" type="Button" parent="Page/Scroll/Margin/Card/CardContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Page/Scroll/Margin/Card/CardContent"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+horizontal_alignment = 1
+autowrap_mode = 3

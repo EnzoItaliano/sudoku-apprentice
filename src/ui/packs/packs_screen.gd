@@ -18,6 +18,9 @@ extends Control
 ## add_child(packs)
 ## [/codeblock]
 
+## Emitted when a pack's puzzle opens (true) or the list comes back (false).
+signal playing_changed(playing: bool)
+
 @export_group("Data")
 ## Pack list file.
 @export_file("*.json") var packs_path: String = PackLibrary.DEFAULT_PACKS_PATH
@@ -102,7 +105,15 @@ func close_pack() -> bool:
 	_list.visible = true
 	_refresh()
 	_focus_list()
+	playing_changed.emit(false)
 	return true
+
+
+## Puts keyboard focus back on the pack last opened (else the first one). Does nothing
+## while a puzzle is open or when the packs could not be loaded.
+func restore_focus() -> void:
+	if library != null and not _play.visible:
+		_focus_list()
 
 
 func _ready() -> void:
@@ -185,7 +196,7 @@ func _focus_list() -> void:
 	if target.is_empty() and not library.packs.is_empty():
 		target = library.packs[0]["id"]
 	if _buttons.has(target):
-		(_buttons[target] as Button).grab_focus.call_deferred()
+		(_buttons[target] as Button).grab_focus.call_deferred(FocusCue.is_hidden())
 
 
 func _on_pack_down() -> void:
@@ -207,6 +218,7 @@ func _on_pack_pressed(pack_id: String) -> void:
 	_index = 0
 	_list.visible = false
 	_play.visible = true
+	playing_changed.emit(true)
 	_start_puzzle()
 
 

@@ -24,10 +24,6 @@ msgstr ""
 msgid "Pencil mode is on, so this changed a note. Turn Pencil off to place the digit."
 msgstr ""
 
-#, c-format
-msgid "XP: %d   Streak: %d"
-msgstr ""
-
 msgid "Completed"
 msgstr ""
 
@@ -45,9 +41,6 @@ msgid "The lesson could not be started."
 msgstr ""
 
 msgid "The practice could not be started."
-msgstr ""
-
-msgid "Sudoku Apprentice"
 msgstr ""
 
 msgid "Back"
@@ -791,4 +784,25 @@ msgid "W"
 msgstr ""
 
 msgid "X"
+msgstr ""
+
+msgid "Learn"
+msgstr ""
+
+msgid "Daily"
+msgstr ""
+
+msgid "Packs"
+msgstr ""
+
+msgid "XP"
+msgstr ""
+
+msgid "Streak"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Play again"
 msgstr ""

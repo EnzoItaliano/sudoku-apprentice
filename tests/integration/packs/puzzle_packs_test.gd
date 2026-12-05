@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## Packs screen and its entry on the path screen. Reads the real pack, puzzle and
 ## technique data; the day is always injected (no system clock, no random seed).
 
-const PATH_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
+const NAVIGATOR_SCENE: String = "res://src/ui/navigation/main_navigator.tscn"
 const PACKS_SCENE: String = "res://src/ui/packs/packs_screen.tscn"
 const SAVE_PATH: String = "user://puzzle_packs_test.json"
 const REWARDS: Dictionary = {"xp_per_lesson": 10, "xp_per_practice": 20, "xp_per_daily": 15}
@@ -69,11 +69,12 @@ func _make_packs(progress: ProgressState) -> PacksScreen:
 	return screen
 
 
-func _make_path(progress: ProgressState) -> SkillPathScreen:
-	var screen: SkillPathScreen = auto_free((load(PATH_SCENE) as PackedScene).instantiate())
-	screen.setup(progress)
-	add_child(screen)
-	return screen
+## The app's navigation showing the Packs tab.
+func _make_navigator(progress: ProgressState) -> MainNavigator:
+	var navigator: MainNavigator = auto_free((load(NAVIGATOR_SCENE) as PackedScene).instantiate())
+	navigator.setup(progress)
+	add_child(navigator)
+	return navigator
 
 
 func _live_child(parent: Node) -> Node:
@@ -241,19 +242,24 @@ func test_pressing_a_locked_pack_shows_the_message_and_stays_on_the_list() -> vo
 
 func test_path_packs_entry_opens_the_packs_screen_and_back_returns() -> void:
 	# Arrange
-	var path: SkillPathScreen = _make_path(_state())
+	var navigator: MainNavigator = _make_navigator(_state())
 	await get_tree().process_frame
+	var tab: NavButton = navigator.nav_bar().button(NavBar.Tab.PACKS)
 
 	# Act
-	path.packs_button().pressed.emit()
-	var opened: Node = _live_child(path.get_node("%Content"))
-	(path.get_node("%BackButton") as Button).pressed.emit()
+	tab.pressed.emit()
+	var page: PacksPage = navigator.packs_page()
+	var opened: bool = page.screen().is_visible_in_tree()
+	var title: String = page.header().title()
+	navigator.handle_back()
 
 	# Assert
-	assert_object(opened).is_instanceof(PacksScreen)
-	assert_str((path.get_node("%FlowTitle") as Label).text).is_equal("Puzzle packs")
-	assert_bool((path.get_node("%Page") as Control).visible).is_true()
-	assert_bool(path.packs_button().get_combined_minimum_size().y >= BoardView.MIN_TAP_SIZE).is_true()
+	assert_bool(opened).is_true()
+	assert_str(title).is_equal("Puzzle packs")
+	assert_bool(navigator.path_screen().is_visible_in_tree()).is_true()
+	assert_bool(page.visible).is_false()
+	assert_bool(tab.get_combined_minimum_size().x >= BoardView.MIN_TAP_SIZE).is_true()
+	assert_bool(tab.size.y >= BoardView.MIN_TAP_SIZE).is_true()
 
 
 # --- AC 4: play ---
@@ -316,18 +322,19 @@ func test_back_while_playing_returns_to_the_pack_list() -> void:
 	# Arrange
 	var progress: ProgressState = _state()
 	_complete(progress, 1)
-	var path: SkillPathScreen = _make_path(progress)
+	var navigator: MainNavigator = _make_navigator(progress)
 	await get_tree().process_frame
-	path.packs_button().pressed.emit()
-	var packs: PacksScreen = _live_child(path.get_node("%Content")) as PacksScreen
+	navigator.show_tab(NavBar.Tab.PACKS)
+	var packs: PacksScreen = navigator.packs_page().screen()
 	packs.pack_button("naked_single").pressed.emit()
 
 	# Act
-	(path.get_node("%BackButton") as Button).pressed.emit()
+	navigator.packs_page().header().back_button().pressed.emit()
 
 	# Assert
 	assert_bool(packs.is_playing()).is_false()
-	assert_bool((path.get_node("%Flow") as Control).visible).is_true()
+	assert_bool(packs.is_visible_in_tree()).is_true()
+	assert_int(navigator.current_tab()).is_equal(NavBar.Tab.PACKS)
 
 
 # --- AC 5: save ---
@@ -510,12 +517,14 @@ func test_gamepad_a_on_an_unlocked_pack_opens_it() -> void:
 
 func test_keyboard_enter_on_path_packs_entry_opens_the_packs_screen() -> void:
 	# Arrange
-	var path: SkillPathScreen = _make_path(_state())
+	var navigator: MainNavigator = _make_navigator(_state())
 	await get_tree().process_frame
-	path.packs_button().grab_focus()
+	await get_tree().process_frame
+	navigator.nav_bar().button(NavBar.Tab.PACKS).grab_focus()
 
 	# Act
 	await _key(KEY_ENTER)
 
 	# Assert
-	assert_object(_live_child(path.get_node("%Content"))).is_instanceof(PacksScreen)
+	assert_int(navigator.current_tab()).is_equal(NavBar.Tab.PACKS)
+	assert_bool(navigator.packs_page().screen().is_visible_in_tree()).is_true()

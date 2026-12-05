@@ -69,9 +69,9 @@ func _lesson_data(id: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://src/data/lessons/%s.json" % id))
 
 
-## The screen currently shown inside the path's flow (lesson or practice).
+## The screen currently shown inside the navigator's flow (lesson or practice).
 func _flow_child() -> Node:
-	for child: Node in (_app.path_screen.get_node("%Content") as Control).get_children():
+	for child: Node in (_app.navigator.flow_host().get_node("%Content") as Control).get_children():
 		if not child.is_queued_for_deletion():
 			return child
 	return null
@@ -127,7 +127,7 @@ func test_enter_on_locked_node_shows_message_without_opening_flow() -> void:
 
 	# Assert
 	assert_str((path.get_node("%Message") as Label).text).is_not_empty()
-	assert_bool((path.get_node("%Flow") as Control).visible).is_false()
+	assert_bool(_app.navigator.is_in_flow()).is_false()
 
 
 func test_tab_and_shift_tab_move_focus_between_nodes() -> void:
@@ -151,7 +151,7 @@ func test_tab_and_shift_tab_move_focus_between_nodes() -> void:
 func test_space_opens_lesson_and_escape_returns_focus_to_the_node() -> void:
 	# Arrange
 	var path: SkillPathScreen = _app.path_screen
-	var flow: Control = path.get_node("%Flow")
+	var flow: FlowHost = _app.navigator.flow_host()
 
 	# Act
 	await _key(KEY_SPACE)
@@ -261,4 +261,4 @@ func test_elimination_lesson_pencil_toggle_and_escape_by_keyboard() -> void:
 	await _key(KEY_ESCAPE)
 
 	# Assert
-	assert_bool((path.get_node("%Flow") as Control).visible).is_false()
+	assert_bool(_app.navigator.is_in_flow()).is_false()

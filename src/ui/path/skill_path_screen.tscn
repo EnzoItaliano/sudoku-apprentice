@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/path/skill_path_screen.gd" id="1_path"]
+[ext_resource type="Script" path="res://src/ui/path/skill_path_screen.gd" id="1_s"]
+[ext_resource type="Script" path="res://src/ui/path/lesson_path.gd" id="2_path"]
+[ext_resource type="Script" path="res://src/ui/navigation/line_icon.gd" id="3_icon"]
 
 [node name="SkillPathScreen" type="Control"]
 layout_mode = 3
@@ -9,7 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_path")
+script = ExtResource("1_s")
 
 [node name="Background" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -22,52 +24,89 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Page" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="Page"]
+[node name="Header" type="PanelContainer" parent="Page"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
 
-[node name="Stats" type="Label" parent="Page"]
+[node name="HeaderMargin" type="MarginContainer" parent="Page/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
-[node name="SettingsButton" type="Button" parent="Page"]
+[node name="Cards" type="HBoxContainer" parent="Page/Header/HeaderMargin"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
 
-[node name="DailyButton" type="Button" parent="Page"]
+[node name="XpCard" type="PanelContainer" parent="Page/Header/HeaderMargin/Cards"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 
-[node name="PacksButton" type="Button" parent="Page"]
+[node name="Row" type="HBoxContainer" parent="Page/Header/HeaderMargin/Cards/XpCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="XpIcon" type="Control" parent="Page/Header/HeaderMargin/Cards/XpCard/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+custom_minimum_size = Vector2(44, 0)
+script = ExtResource("3_icon")
+kind = 5
 
-[node name="SolverButton" type="Button" parent="Page"]
+[node name="Texts" type="VBoxContainer" parent="Page/Header/HeaderMargin/Cards/XpCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -4
+
+[node name="XpValue" type="Label" parent="Page/Header/HeaderMargin/Cards/XpCard/Row/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+clip_text = true
 
-[node name="Message" type="Label" parent="Page"]
+[node name="XpCaption" type="Label" parent="Page/Header/HeaderMargin/Cards/XpCard/Row/Texts"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+
+[node name="StreakCard" type="PanelContainer" parent="Page/Header/HeaderMargin/Cards"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Row" type="HBoxContainer" parent="Page/Header/HeaderMargin/Cards/StreakCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StreakIcon" type="Control" parent="Page/Header/HeaderMargin/Cards/StreakCard/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+script = ExtResource("3_icon")
+kind = 6
+
+[node name="Texts" type="VBoxContainer" parent="Page/Header/HeaderMargin/Cards/StreakCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -4
+
+[node name="StreakValue" type="Label" parent="Page/Header/HeaderMargin/Cards/StreakCard/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+
+[node name="StreakCaption" type="Label" parent="Page/Header/HeaderMargin/Cards/StreakCard/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
 
 [node name="Scroll" type="ScrollContainer" parent="Page"]
 unique_name_in_owner = true
@@ -75,45 +114,21 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="Page/Scroll"]
+[node name="Path" type="Control" parent="Page/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+script = ExtResource("2_path")
 
-[node name="Nodes" type="VBoxContainer" parent="Page/Scroll/Margin"]
+[node name="Banner" type="PanelContainer" parent="Page"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="Flow" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 
-[node name="Header" type="PanelContainer" parent="Flow"]
+[node name="Message" type="Label" parent="Page/Banner"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="HeaderRow" type="HBoxContainer" parent="Flow/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="BackButton" type="Button" parent="Flow/Header/HeaderRow"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="FlowTitle" type="Label" parent="Flow/Header/HeaderRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
+horizontal_alignment = 1
 vertical_alignment = 1
-clip_text = true
-
-[node name="Content" type="Control" parent="Flow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
+autowrap_mode = 3

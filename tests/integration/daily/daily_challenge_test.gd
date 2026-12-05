@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
 ## Integration tests for the daily challenge (story 024): DailyChallenge picking, the
 ## once-a-day reward and streak in ProgressState, save version 2 in ProgressStore, the
-## one-puzzle practice screen and the path screen entry. Reads the real puzzle pool and
+## one-puzzle practice screen and the Daily tab. Reads the real puzzle pool and
 ## technique ladder; the day is always injected (no system clock, no random seed).
 
-const SCREEN_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
+const NAVIGATOR_SCENE: String = "res://src/ui/navigation/main_navigator.tscn"
 const PRACTICE_SCENE: String = "res://src/ui/practice/practice_screen.tscn"
 const SAVE_PATH: String = "user://daily_challenge_test.json"
 const REWARDS: Dictionary = {"xp_per_lesson": 10, "xp_per_practice": 20, "xp_per_daily": 15}
@@ -48,15 +48,21 @@ func _load() -> ProgressState:
 	return ProgressStore.new(SAVE_PATH).load_progress(_ids(), REWARDS, func() -> int: return TODAY)
 
 
-func _make_screen(progress: ProgressState) -> SkillPathScreen:
-	var screen: SkillPathScreen = auto_free((load(SCREEN_SCENE) as PackedScene).instantiate())
-	screen.setup(progress)
-	add_child(screen)
-	return screen
+## The app's navigation showing the Daily tab.
+func _make_screen(progress: ProgressState) -> MainNavigator:
+	var navigator: MainNavigator = auto_free((load(NAVIGATOR_SCENE) as PackedScene).instantiate())
+	navigator.setup(progress)
+	add_child(navigator)
+	navigator.show_tab(NavBar.Tab.DAILY)
+	return navigator
 
 
-func _practice(screen: SkillPathScreen) -> PracticeScreen:
-	for child: Node in (screen.get_node("%Content") as Control).get_children():
+func _start(navigator: MainNavigator) -> Button:
+	return navigator.daily_screen().start_button()
+
+
+func _practice(navigator: MainNavigator) -> PracticeScreen:
+	for child: Node in (navigator.flow_host().get_node("%Content") as Control).get_children():
 		if not child.is_queued_for_deletion():
 			return child as PracticeScreen
 	return null
@@ -70,7 +76,7 @@ func _solve(session: PracticeSession) -> void:
 
 
 ## Solves the open daily puzzle and taps Finish, as the player does.
-func _solve_and_finish(screen: SkillPathScreen) -> void:
+func _solve_and_finish(screen: MainNavigator) -> void:
 	var practice: PracticeScreen = _practice(screen)
 	_solve(practice.session)
 	(practice.get_node("%ActionButton") as Button).pressed.emit()
@@ -378,9 +384,9 @@ func test_out_of_hearts_restarts_same_puzzle_with_full_hearts() -> void:
 func test_out_of_hearts_in_daily_flow_changes_no_progress() -> void:
 	# Arrange
 	var progress: ProgressState = _state([TODAY])
-	var screen: SkillPathScreen = _make_screen(progress)
+	var screen: MainNavigator = _make_screen(progress)
 	await get_tree().process_frame
-	screen.daily_button().pressed.emit()
+	_start(screen).pressed.emit()
 	var before: Dictionary = progress.to_dict()
 
 	# Act
@@ -388,7 +394,7 @@ func test_out_of_hearts_in_daily_flow_changes_no_progress() -> void:
 
 	# Assert
 	assert_dict(progress.to_dict()).is_equal(before)
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+	assert_bool(screen.flow_host().visible).is_true()
 
 
 # --- AC 6: replay ---
@@ -413,21 +419,22 @@ func test_same_day_replay_awards_nothing_and_keeps_streak() -> void:
 func test_path_daily_solved_twice_same_day_rewards_once() -> void:
 	# Arrange
 	var progress: ProgressState = _state([TODAY])
-	var screen: SkillPathScreen = _make_screen(progress)
+	var screen: MainNavigator = _make_screen(progress)
 	await get_tree().process_frame
-	screen.daily_button().pressed.emit()
+	_start(screen).pressed.emit()
 	_solve_and_finish(screen)
 	await get_tree().process_frame
 
 	# Act
-	screen.daily_button().pressed.emit()
+	_start(screen).pressed.emit()
 	_solve_and_finish(screen)
 	await get_tree().process_frame
 
 	# Assert
 	assert_int(progress.xp).is_equal(REWARDS["xp_per_daily"])
 	assert_int(progress.streak).is_equal(1)
-	assert_bool((screen.get_node("%Page") as Control).visible).is_true()
+	assert_bool(screen.daily_screen().is_visible_in_tree()).is_true()
+	assert_bool(screen.flow_host().visible).is_false()
 
 
 # --- AC 7: midnight and clock changes ---
@@ -501,41 +508,46 @@ func test_daily_on_day_before_last_played_day_changes_nothing() -> void:
 func test_path_entry_shows_available_then_done_today() -> void:
 	# Arrange
 	var progress: ProgressState = _state([TODAY])
-	var screen: SkillPathScreen = _make_screen(progress)
+	var screen: MainNavigator = _make_screen(progress)
 	await get_tree().process_frame
-	var available: String = screen.daily_button().text
+	var daily: DailyScreen = screen.daily_screen()
+	var available: String = daily.status_text()
+	var available_button: String = _start(screen).text
 
 	# Act
 	progress.mark_daily_completed(TODAY)
 
 	# Assert
-	assert_str(available).is_equal("Daily challenge\nAvailable: 15 XP")
-	assert_str(screen.daily_button().text).is_equal("Daily challenge\nDone today. You earned 15 XP.")
-	assert_bool(screen.daily_button().get_combined_minimum_size().y >= BoardView.MIN_TAP_SIZE).is_true()
+	assert_str((daily.get_node("%Header") as PageHeader).title()).is_equal("Daily challenge")
+	assert_str(available).is_equal("Available: 15 XP")
+	assert_str(available_button).is_equal("Start")
+	assert_str(daily.status_text()).is_equal("Done today. You earned 15 XP.")
+	assert_str(_start(screen).text).is_equal("Play again")
+	assert_bool(_start(screen).get_combined_minimum_size().y >= BoardView.MIN_TAP_SIZE).is_true()
 
 
 func test_keyboard_enter_on_daily_entry_opens_challenge() -> void:
 	# Arrange
-	var screen: SkillPathScreen = _make_screen(_state([TODAY]))
+	var screen: MainNavigator = _make_screen(_state([TODAY]))
 	await get_tree().process_frame
-	screen.daily_button().grab_focus()
+	_start(screen).grab_focus()
 
 	# Act
 	await _key(KEY_ENTER)
 
 	# Assert
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+	assert_bool(screen.flow_host().visible).is_true()
 	assert_object(_practice(screen)).is_not_null()
 
 
 func test_gamepad_a_on_daily_entry_opens_challenge() -> void:
 	# Arrange
-	var screen: SkillPathScreen = _make_screen(_state([TODAY]))
+	var screen: MainNavigator = _make_screen(_state([TODAY]))
 	await get_tree().process_frame
-	screen.daily_button().grab_focus()
+	_start(screen).grab_focus()
 
 	# Act
 	await _pad(JOY_BUTTON_A)
 
 	# Assert
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+	assert_bool(screen.flow_host().visible).is_true()

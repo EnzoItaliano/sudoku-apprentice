@@ -15,6 +15,10 @@ extends Control
 ## Emitted when the player presses Back (button, Esc or gamepad B).
 signal back_requested
 
+## Whether the header offers Back. Off when the page is a tab (the tab bar leaves it);
+## the back action still emits [signal back_requested].
+@export var show_back_button: bool = true
+
 @export_group("Style")
 ## Page title font size.
 @export var title_font_size: int = 24
@@ -64,9 +68,14 @@ func _ready() -> void:
 	_settings.language_changed.connect(_on_language_changed)
 	_apply_texts()
 	_refresh()
+	restore_focus()
+
+
+## Puts keyboard focus on the current language's button.
+func restore_focus() -> void:
 	var current: Button = _buttons.get(_settings.language) as Button
 	if current != null:
-		current.grab_focus.call_deferred()
+		current.grab_focus.call_deferred(FocusCue.is_hidden())
 
 
 func _notification(what: int) -> void:
@@ -76,7 +85,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"back"):
+	if is_visible_in_tree() and event.is_action_pressed(&"back"):
 		get_viewport().set_input_as_handled()
 		back_requested.emit()
 
@@ -144,6 +153,12 @@ func _apply_style() -> void:
 		_back_button.add_theme_stylebox_override(state, back)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		_back_button.add_theme_color_override(color_name, _palette.on_secondary)
+	_back_button.visible = show_back_button
+	if not show_back_button:
+		_title.custom_minimum_size.y = _back_button.custom_minimum_size.y
+		var title_box := StyleBoxEmpty.new()
+		title_box.content_margin_left = side_margin
+		_title.add_theme_stylebox_override(&"normal", title_box)
 	var margin: MarginContainer = %Margin
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
 		margin.add_theme_constant_override(side, side_margin if side != &"margin_bottom" else option_gap)

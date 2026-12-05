@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## they pass the project's InputMap. Reads only the shipped res:// data.
 
 const SCREEN_SCENE: String = "res://src/ui/solver/solver_screen.tscn"
-const PATH_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
+const NAVIGATOR_SCENE: String = "res://src/ui/navigation/main_navigator.tscn"
 ## A solved grid with its first three cells blank: three naked singles.
 const SOLVED_PUZZLE: String = "...678912672195348198342567859761423426853791713924856961537284287419635345286179"
 ## "AI Escargot" (Arto Inkala, 2006), as in tests/unit/solver/solver_engine_test.gd: the
@@ -74,27 +74,26 @@ func _paste(screen: SolverScreen, text: String) -> void:
 
 func test_path_solver_entry_opens_screen_and_back_returns() -> void:
 	# Arrange
-	var path: SkillPathScreen = auto_free((load(PATH_SCENE) as PackedScene).instantiate())
-	add_child(path)
+	var navigator: MainNavigator = auto_free((load(NAVIGATOR_SCENE) as PackedScene).instantiate())
+	add_child(navigator)
 	await _frames()
+	var tab: NavButton = navigator.nav_bar().button(NavBar.Tab.SOLVER)
 
 	# Act
-	path.solver_button().pressed.emit()
+	tab.pressed.emit()
 	await _frames()
-	var opened: bool = (path.get_node("%Flow") as Control).visible
-	# Checked before Back, which frees the solver screen.
-	var is_solver: bool = path.get_node("%Content").get_child(0) is SolverScreen
-	var title: String = (path.get_node("%FlowTitle") as Label).text
-	(path.get_node("%BackButton") as Button).pressed.emit()
+	var solver: SolverScreen = navigator.solver_screen()
+	var opened: bool = solver != null and solver.is_visible_in_tree()
+	var title: String = (solver.get_node("%Title") as Label).text
+	_key(KEY_ESCAPE)
 	await _frames()
 
 	# Assert
-	assert_bool(path.solver_button().custom_minimum_size.y >= BoardView.MIN_TAP_SIZE).is_true()
+	assert_bool(tab.size.y >= BoardView.MIN_TAP_SIZE).is_true()
 	assert_bool(opened).is_true()
-	assert_bool(is_solver).is_true()
 	assert_str(title).is_equal("Solver")
-	assert_bool((path.get_node("%Flow") as Control).visible).is_false()
-	assert_bool((path.get_node("%Page") as Control).visible).is_true()
+	assert_bool(solver.visible).is_false()
+	assert_bool(navigator.path_screen().is_visible_in_tree()).is_true()
 
 
 func test_keyboard_digit_on_selected_cell_enters_puzzle_digit() -> void:

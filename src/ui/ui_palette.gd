@@ -60,6 +60,11 @@ const DEFAULT_PATH: String = "res://src/data/palette_light.tres"
 @export var on_disabled: Color = Color.TRANSPARENT
 ## Keyboard focus ring and digit pad cursor ring.
 @export var focus: Color = Color.TRANSPARENT
+@export_group("Lesson path")
+## Line joining path nodes up to the furthest unlocked one (solid).
+@export var path_line: Color = Color.TRANSPARENT
+## Line leading to a locked node (dotted).
+@export var path_line_locked: Color = Color.TRANSPARENT
 @export_group("Text field")
 ## Border of a text field (its fill is [member background]).
 @export var field_border: Color = Color.TRANSPARENT

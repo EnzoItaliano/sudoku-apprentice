@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 ## the headless CI command and run when GdUnit is started windowed:
 ## godot --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/integration/path/skill_path_touch_test.gd
 
-const SCREEN_SCENE: String = "res://src/ui/path/skill_path_screen.tscn"
+const NAVIGATOR_SCENE: String = "res://src/ui/navigation/main_navigator.tscn"
 const EMULATE_TOUCH: String = "input_devices/pointing/emulate_touch_from_mouse"
 
 var _old_emulate: Variant
@@ -43,11 +43,17 @@ func _frames() -> void:
 	await get_tree().process_frame
 
 
-func _make_screen() -> SkillPathScreen:
-	var screen: SkillPathScreen = auto_free((load(SCREEN_SCENE) as PackedScene).instantiate())
-	add_child(screen)
+func _make_navigator(progress: ProgressState = null) -> MainNavigator:
+	var navigator: MainNavigator = auto_free((load(NAVIGATOR_SCENE) as PackedScene).instantiate())
+	if progress != null:
+		navigator.setup(progress)
+	add_child(navigator)
 	await _frames()
-	return screen
+	return navigator
+
+
+func _make_screen() -> SkillPathScreen:
+	return (await _make_navigator()).path_screen()
 
 
 func _hover(pos: Vector2) -> void:
@@ -141,7 +147,7 @@ func test_mouse_drag_starting_on_a_node_does_not_open_or_show_message(_do_skip :
 
 	# Assert
 	assert_str((screen.get_node("%Message") as Label).text).is_empty()
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_false()
+	assert_bool(screen.is_visible_in_tree()).is_true()
 
 
 func test_touch_drag_starting_on_a_node_does_not_open_or_show_message(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
@@ -154,7 +160,7 @@ func test_touch_drag_starting_on_a_node_does_not_open_or_show_message(_do_skip :
 
 	# Assert
 	assert_str((screen.get_node("%Message") as Label).text).is_empty()
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_false()
+	assert_bool(screen.is_visible_in_tree()).is_true()
 
 
 func test_touch_tap_on_locked_node_shows_message(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
@@ -169,44 +175,46 @@ func test_touch_tap_on_locked_node_shows_message(_do_skip := DisplayServer.get_n
 	assert_str((screen.get_node("%Message") as Label).text).is_not_empty()
 
 
-func test_touch_tap_on_daily_entry_opens_the_daily_challenge(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+func test_touch_tap_on_daily_tab_and_start_opens_the_daily_challenge(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
 	# Arrange
-	var screen: SkillPathScreen = await _make_screen()
-	var center: Vector2 = screen.daily_button().get_global_rect().get_center()
+	var navigator: MainNavigator = await _make_navigator()
+	await _touch_tap(_window_center(navigator.nav_bar().button(NavBar.Tab.DAILY)))
 
 	# Act
-	await _touch_tap(center)
+	await _touch_tap(_window_center(navigator.daily_screen().start_button()))
 
 	# Assert
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
-	assert_str((screen.get_node("%FlowTitle") as Label).text).is_equal("Daily challenge")
-	assert_object(screen.get_node("%Content").get_child(0)).is_instanceof(PracticeScreen)
+	assert_bool(navigator.is_in_flow()).is_true()
+	assert_str((navigator.flow_host().get_node("%Header") as PageHeader).title()).is_equal("Daily challenge")
+	assert_object(navigator.flow_host().get_node("%Content").get_child(0)).is_instanceof(PracticeScreen)
 
 
 func test_mouse_tap_on_available_node_opens_the_flow(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
 	# Arrange
-	var screen: SkillPathScreen = await _make_screen()
-	var center: Vector2 = screen.node_button(_ids()[0]).get_global_rect().get_center()
+	var navigator: MainNavigator = await _make_navigator()
+	var center: Vector2 = navigator.path_screen().node_button(_ids()[0]).get_global_rect().get_center()
 
 	# Act
 	await _mouse_tap(center)
 
 	# Assert
-	assert_bool((screen.get_node("%Flow") as Control).visible).is_true()
+	assert_bool(navigator.is_in_flow()).is_true()
 
 
-## Opens the Packs screen from the path (story 025) with the first technique completed,
-## so the Naked Single pack is unlocked and the Beginner pack is still locked.
+func _window_center(control: Control) -> Vector2:
+	return get_tree().root.get_final_transform() * control.get_global_rect().get_center()
+
+
+## Opens the Packs tab (story 025) with the first technique completed, so the Naked
+## Single pack is unlocked and the Beginner pack is still locked.
 func _open_packs() -> PacksScreen:
 	var progress := ProgressState.new(_ids())
 	progress.mark_lesson_completed(_ids()[0])
 	progress.mark_practice_completed(_ids()[0])
-	var screen: SkillPathScreen = auto_free((load(SCREEN_SCENE) as PackedScene).instantiate())
-	screen.setup(progress)
-	add_child(screen)
+	var navigator: MainNavigator = await _make_navigator(progress)
+	await _touch_tap(_window_center(navigator.nav_bar().button(NavBar.Tab.PACKS)))
 	await _frames()
-	await _touch_tap(screen.packs_button().get_global_rect().get_center())
-	return screen.get_node("%Content").get_child(0) as PacksScreen
+	return navigator.packs_page().screen()
 
 
 func test_touch_tap_on_unlocked_pack_opens_it(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
@@ -234,11 +242,11 @@ func test_touch_tap_on_locked_pack_shows_message(_do_skip := DisplayServer.get_n
 	assert_bool(packs.is_playing()).is_false()
 
 
-func test_touch_tap_on_solver_entry_then_cell_and_digit_enters_digit(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
-	# Arrange: open the Solver from its path entry (story 027)
-	var screen: SkillPathScreen = await _make_screen()
-	await _touch_tap(screen.solver_button().get_global_rect().get_center())
-	var solver: SolverScreen = screen.get_node("%Content").get_child(0) as SolverScreen
+func test_touch_tap_on_solver_tab_then_cell_and_digit_enters_digit(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
+	# Arrange: open the Solver from its tab
+	var navigator: MainNavigator = await _make_navigator()
+	await _touch_tap(_window_center(navigator.nav_bar().button(NavBar.Tab.SOLVER)))
+	var solver: SolverScreen = navigator.solver_screen()
 	# Wrapped panel text settles over a few frames and moves the board down.
 	for i: int in 3:
 		await _frames()
@@ -248,13 +256,11 @@ func test_touch_tap_on_solver_entry_then_cell_and_digit_enters_digit(_do_skip :=
 
 	# Cells are small, so map canvas positions to window positions (the window may
 	# be scaled from 540x960 to fit the display).
-	var to_window: Transform2D = get_tree().root.get_final_transform()
-
 	# Act
-	await _touch_tap(to_window * first_cell.get_global_rect().get_center())
-	await _touch_tap(to_window * pad_three.get_global_rect().get_center())
+	await _touch_tap(_window_center(first_cell))
+	await _touch_tap(_window_center(pad_three))
 
 	# Assert
-	assert_str((screen.get_node("%FlowTitle") as Label).text).is_equal("Solver")
+	assert_int(navigator.current_tab()).is_equal(NavBar.Tab.SOLVER)
 	assert_int(view.selected_cell).is_equal(0)
 	assert_str(solver.puzzle_text()[0]).is_equal("3")

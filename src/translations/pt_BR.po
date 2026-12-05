@@ -24,10 +24,6 @@ msgstr "Concluir"
 msgid "Pencil mode is on, so this changed a note. Turn Pencil off to place the digit."
 msgstr "O modo Lápis está ativado, então isso alterou uma anotação. Desative o Lápis para colocar o dígito."
 
-#, c-format
-msgid "XP: %d   Streak: %d"
-msgstr "XP: %d   Sequência: %d"
-
 msgid "Completed"
 msgstr "Concluída"
 
@@ -46,9 +42,6 @@ msgstr "Não foi possível iniciar a lição."
 
 msgid "The practice could not be started."
 msgstr "Não foi possível iniciar o treino."
-
-msgid "Sudoku Apprentice"
-msgstr "Aprendiz de Sudoku"
 
 msgid "Back"
 msgstr "Voltar"
@@ -812,3 +805,24 @@ msgstr "A"
 
 msgid "X"
 msgstr "X"
+
+msgid "Learn"
+msgstr "Aprender"
+
+msgid "Daily"
+msgstr "Diário"
+
+msgid "Packs"
+msgstr "Pacotes"
+
+msgid "XP"
+msgstr "XP"
+
+msgid "Streak"
+msgstr "Sequência"
+
+msgid "Start"
+msgstr "Começar"
+
+msgid "Play again"
+msgstr "Jogar de novo"

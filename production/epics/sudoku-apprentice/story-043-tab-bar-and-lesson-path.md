@@ -1,12 +1,12 @@
 # Story 043: Bottom tab bar and winding lesson path
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-12-05
 
 ## Context
 
@@ -61,13 +61,42 @@ User request (2026-11-29): the app needs navigation, and the stacked buttons on 
 
 ## Files
 
-- `src/ui/path/`
-- `src/ui/navigation/` (new)
-- `src/ui/daily/` (new)
-- `src/app/`
-- `src/translations/en.pot`, `src/translations/pt_BR.po`
-- `tests/integration/`
-- `production/qa/evidence/story-043-tab-bar-and-lesson-path/`
+project.godot
+src/app/app_root.gd
+src/data/palette_light.tres
+src/translations/en.pot
+src/translations/pt_BR.po
+src/ui/packs/packs_screen.gd
+src/ui/path/skill_path_screen.gd
+src/ui/path/skill_path_screen.tscn
+src/ui/settings/settings_screen.gd
+src/ui/solver/picture_import_view.gd
+src/ui/solver/solver_screen.gd
+src/ui/ui_palette.gd
+src/ui/ui_style.gd
+tests/integration/app/keyboard_play_test.gd
+tests/integration/daily/daily_challenge_test.gd
+tests/integration/packs/puzzle_packs_test.gd
+tests/integration/path/skill_path_screen_test.gd
+tests/integration/path/skill_path_touch_test.gd
+tests/integration/solver/solver_screen_test.gd
+tests/unit/ui/palette_contrast_test.gd
+src/ui/daily/daily_screen.gd
+src/ui/daily/daily_screen.tscn
+src/ui/navigation/flow_host.gd
+src/ui/navigation/flow_host.tscn
+src/ui/navigation/focus_cue.gd
+src/ui/navigation/line_icon.gd
+src/ui/navigation/main_navigator.gd
+src/ui/navigation/main_navigator.tscn
+src/ui/navigation/nav_bar.gd
+src/ui/navigation/nav_button.gd
+src/ui/navigation/packs_page.gd
+src/ui/navigation/page_header.gd
+src/ui/navigation/safe_area.gd
+src/ui/path/lesson_path.gd
+src/ui/path/path_node.gd
+tests/integration/navigation/main_navigator_test.gd
 
 ---
 
@@ -92,3 +121,13 @@ User request (2026-11-29): the app needs navigation, and the stacked buttons on 
 
 - Depends on: `production/epics/sudoku-apprentice/story-042-shared-palette-blue-white.md`, `production/epics/sudoku-apprentice/story-041-lesson-explanations-review.md` (order chosen by the user)
 - Unlocks: `production/epics/sudoku-apprentice/story-044-dark-mode.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-05
+**Criteria**: 11/11 passing (none deferred)
+**Deviations**: Advisory: solver explanation area cut from 150 to 110 px, and with phone insets at 540x960 the solver page scrolls and the digit pad goes off screen; Solver and Packs keep their state across tab switches; a focus ring may still show after a tap on lesson, drill, practice and solver buttons; Android Back and safe area were confirmed by the user on a device, with no retained device screenshot (simulated insets in `15-*` and `16-*`). Out of scope: `project.godot` (`config/quit_on_go_back=false`) and `src/ui/ui_style.gd` changed outside the original file list.
+**Test Evidence**: `production/qa/evidence/story-043-tab-bar-and-lesson-path/`; `tests/integration/navigation/main_navigator_test.gd`
+**Run result**: OBSERVED — five tabs, winding path, lesson with bar hidden, en and pt_BR, `production/qa/evidence/story-043-tab-bar-and-lesson-path/`
+**Reviewed by**: self, no independent review

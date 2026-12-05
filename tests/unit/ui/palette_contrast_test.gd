@@ -16,7 +16,7 @@ const TEXT_PAIRS: Dictionary = {
 	&"muted_text": [&"background", &"surface", &"disabled"],
 	&"on_header": [&"header"],
 	&"on_primary": [&"primary", &"primary_pressed"],
-	&"on_secondary": [&"secondary"],
+	&"on_secondary": [&"secondary", &"surface"],
 	&"on_completed": [&"completed"],
 	&"on_disabled": [&"disabled"],
 	&"on_candidate_mark": [&"candidate_mark"],

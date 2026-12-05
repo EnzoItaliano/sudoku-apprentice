@@ -1,7 +1,7 @@
 class_name AppRoot
 extends Control
-## Composition root and main scene: loads saved progress, shows the skill path and
-## saves whenever progress changes, the window closes or the app is paused/unfocused.
+## Composition root and main scene: loads saved progress, shows the [MainNavigator]
+## and saves whenever progress changes, the window closes or the app is paused/unfocused.
 ##
 ## Example: [code]var root: AppRoot = preload("res://src/app/app_root.tscn").instantiate()[/code]
 ## (set [member save_path] before add_child to use a test file).
@@ -20,11 +20,11 @@ extends Control
 @export_file("*.json") var rewards_path: String = "res://src/data/progress_rewards.json"
 ## Scene shown as the skill path.
 @export_file("*.tscn") var path_scene_path: String = "res://src/ui/path/skill_path_screen.tscn"
-## Scene shown as the settings page.
-@export_file("*.tscn") var settings_scene_path: String = "res://src/ui/settings/settings_screen.tscn"
+## Scene holding the tab bar and the pages.
+@export_file("*.tscn") var navigator_scene_path: String = "res://src/ui/navigation/main_navigator.tscn"
 ## Testing aid: unlock every technique and save nothing. Also switched on by the
 ## launch option [code]--unlock-all[/code] (after [code]--[/code]). Leave this off in commits.
-## (The launch option [code]--settings[/code] opens the settings page at start.)
+## (The launch option [code]--settings[/code] opens the Settings tab at start.)
 @export var unlock_all_for_testing: bool = false
 
 ## The live progress (null until ready).
@@ -37,8 +37,8 @@ var settings: SettingsState
 var settings_store: SettingsStore
 ## The skill path screen (null until ready).
 var path_screen: SkillPathScreen
-## The settings page while it is open, else null.
-var settings_screen: SettingsScreen
+## The navigation shell holding every page (null until ready).
+var navigator: MainNavigator
 
 var _testing_unlock: bool = false
 
@@ -75,45 +75,33 @@ func _ready() -> void:
 		_show_error(tr("The skill path could not be loaded."), "Path scene could not be loaded: %s" % path_scene_path)
 		return
 	path_screen = screen
-	path_screen.setup(progress)
-	path_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	path_screen.settings_requested.connect(_open_settings)
-	add_child(path_screen)
+	navigator = (load(navigator_scene_path) as PackedScene).instantiate() as MainNavigator
+	navigator.setup(progress, settings, SettingsStore.load_language_entries(languages_path), path_screen)
+	navigator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	navigator.exit_requested.connect(_exit)
+	add_child(navigator)
 	progress.progress_changed.connect(_save)
 	if OS.get_cmdline_user_args().has("--settings"):
-		_open_settings()
+		navigator.show_tab(NavBar.Tab.SETTINGS)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_save()
-
-
-# Shows the settings page over the path screen. The path screen is only hidden, so its
-# scroll position is still there when the page closes.
-func _open_settings() -> void:
-	if settings_screen != null:
-		return
-	var screen: SettingsScreen = (load(settings_scene_path) as PackedScene).instantiate() as SettingsScreen
-	screen.setup(settings, SettingsStore.load_language_entries(languages_path))
-	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.back_requested.connect(_close_settings)
-	settings_screen = screen
-	path_screen.visible = false
-	add_child(screen)
-
-
-func _close_settings() -> void:
-	settings_screen.queue_free()
-	settings_screen = null
-	path_screen.visible = true
-	path_screen.focus_settings_button()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and navigator == null:
+		_exit()  # only the error message is shown: Back leaves, as it does by default
 
 
 func _save() -> void:
 	if progress != null and not _testing_unlock:
 		store.save(progress)
+
+
+# Android Back on the Learn tab: project.godot turns off quit_on_go_back, so quit here.
+func _exit() -> void:
+	_save()
+	get_tree().quit()
 
 
 # Logs the problem and shows the player a message instead of a blank screen.

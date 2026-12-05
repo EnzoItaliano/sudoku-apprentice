@@ -115,7 +115,7 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or event is InputEventJoypadMotion:
+	if not is_visible_in_tree() or event is InputEventJoypadMotion:
 		return
 	if event.is_action_pressed(&"back"):
 		close()

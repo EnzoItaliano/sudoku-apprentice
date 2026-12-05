@@ -1,90 +1,56 @@
 class_name SkillPathScreen
 extends Control
-## The start screen (story 006): a scrollable vertical path of the techniques from
-## the technique data file, each locked / available / completed. Tapping an
-## available or completed node runs lesson then practice; a thin header with a
-## Back button lets the player leave without changing progress.
+## The Learn tab (stories 006 and 043): XP and streak above a scrollable winding path
+## of the techniques from the technique data file, each locked / available / completed.
+## Tapping an available or completed node asks for its lesson; tapping a locked one
+## shows why in a banner at the bottom.
 ##
-## Progress lives in a [ProgressState]; this screen only displays it and reports
-## finished lessons/practices to it.
+## Progress lives in a [ProgressState]; this screen only displays it. Navigation is the
+## [MainNavigator]'s: it answers [signal lesson_requested].
 ##
-## Daily challenge entry (story 024): shows "available" with the XP it gives or "done
-## today", and opens the day's [DailyChallenge] puzzle in the practice screen (one
-## puzzle). Solving it reports to the challenge, which applies the once-a-day reward.
-##
-## Puzzle packs entry (story 025): opens the [PacksScreen] in the same flow. While a
-## pack is being played, Back returns to the pack list; from the list it returns here.
-##
-## Solver entry (story 027): opens the [SolverScreen] in the same flow; Back returns here.
+## The path opens scrolled to the first technique still to be finished and from then on
+## stays where the player left it.
 ##
 ## Example:
 ## [codeblock]
 ## var screen: SkillPathScreen = preload("res://src/ui/path/skill_path_screen.tscn").instantiate()
 ## screen.setup(my_progress)  # optional; before add_child
+## screen.lesson_requested.connect(open_lesson)
 ## add_child(screen)
 ## [/codeblock]
+
+## Emitted when the player taps an unlocked node.
+signal lesson_requested(technique_id: String)
 
 @export_group("Data")
 ## Technique ladder file: path order and names come from here.
 @export_file("*.json") var techniques_path: String = TechniqueDetector.DEFAULT_TECHNIQUES_PATH
-## Scene opened for a technique's lesson.
-@export_file("*.tscn") var lesson_scene_path: String = "res://src/ui/lesson/lesson_screen.tscn"
-## Scene that plays one puzzle with hearts (the daily challenge).
-@export_file("*.tscn") var practice_scene_path: String = "res://src/ui/practice/practice_screen.tscn"
-## Scene opened for a technique's practice after its lesson: drills (story 040).
-@export_file("*.tscn") var drill_scene_path: String = "res://src/ui/practice/drill_screen.tscn"
-## Scene opened by the Puzzle packs entry.
-@export_file("*.tscn") var packs_scene_path: String = "res://src/ui/packs/packs_screen.tscn"
-## Scene opened by the Solver entry.
-@export_file("*.tscn") var solver_scene_path: String = "res://src/ui/solver/solver_screen.tscn"
-## Folder with one puzzle file per technique (the daily challenge picks from it).
-@export_dir var puzzles_dir: String = PuzzleLibrary.DEFAULT_PUZZLES_DIR
 
 @export_group("Style")
-## Height of the daily challenge entry; at least [constant BoardView.MIN_TAP_SIZE].
-@export var daily_height: float = 72.0
-## Height of the Puzzle packs entry; at least [constant BoardView.MIN_TAP_SIZE].
-@export var packs_height: float = 56.0
-## Height of the Solver entry; at least [constant BoardView.MIN_TAP_SIZE].
-@export var solver_height: float = 56.0
-## Title font size.
-@export var title_font_size: int = 28
-## Message font size.
-@export var message_font_size: int = 18
-## XP and streak line font size.
-@export var stats_font_size: int = 22
-## Height of the XP and streak line, in pixels.
-@export var stats_min_height: float = 36.0
-## Node name font size.
-@export var node_font_size: int = 20
-## Back button font size.
-@export var back_font_size: int = 20
-## Height of a path node; at least [constant BoardView.MIN_TAP_SIZE].
-@export var node_height: float = 72.0
-## Width of a path node, in pixels.
-@export var node_width: float = 420.0
-## Vertical gap between nodes, in pixels.
-@export var node_gap: int = 16
-## Horizontal zigzag: nodes alternate this many pixels left and right of centre
-## (so neighbours differ by twice this). 0 = a straight column. The node width plus
-## twice this must fit the screen width.
-@export var zigzag_offset: int = 24
-## Corner radius of nodes and buttons, in pixels.
+## XP and streak number font size.
+@export var stat_value_font_size: int = 28
+## XP and streak caption font size.
+@export var stat_caption_font_size: int = 17
+## Height of an XP or streak card, in pixels.
+@export var stat_card_height: float = 72.0
+## Space around the cards, in pixels: sides.
+@export var header_side_margin: int = 20
+## Space around the cards, in pixels: top and bottom.
+@export var header_vertical_margin: int = 16
+## Gap between the cards, in pixels.
+@export var card_gap: int = 16
+## Space inside a card, left of its icon, in pixels.
+@export var card_padding: int = 18
+## Corner radius of the cards, in pixels.
 @export var corner_radius: int = 18
 ## Width of the path's scrollbar, in pixels.
 @export var scrollbar_width: int = 8
-## Height of the header bar's buttons; at least [constant BoardView.MIN_TAP_SIZE].
-@export var back_button_height: float = 52.0
-## Width of the Back button, in pixels.
-@export var back_button_width: float = 110.0
-## Width of the Settings button, in pixels.
-@export var settings_button_width: float = 200.0
-## Height of the message line so the list does not jump, in pixels.
-@export var message_min_height: float = 40.0
-## Height of the title label, in pixels.
-@export var title_height: float = 48.0
-## Gap between the Back button and the technique name in the flow header, in pixels.
-@export var header_gap: int = 14
+## Message banner font size.
+@export var message_font_size: int = 18
+## Height of the message banner, in pixels.
+@export var banner_height: float = 56.0
+## Height of the line along the top of the banner, in pixels.
+@export var banner_edge_width: int = 3
 
 @export_group("Touch")
 ## Pixels a touch or mouse drag must move before the list scrolls instead of tapping.
@@ -92,93 +58,106 @@ extends Control
 ## A press that scrolled the list by more than this many pixels is a scroll, not a tap.
 @export var tap_scroll_tolerance: int = 4
 
-## Emitted when the player presses the Settings button.
-signal settings_requested
-
 ## The progress being displayed. Null before ready unless set via [method setup].
 var progress: ProgressState
 
 var _palette: UiPalette = UiPalette.current()
 var _ids: Array[String] = []
 var _names: Dictionary = {}
-var _buttons: Dictionary = {}
-var _child: Node
 var _last_id: String = ""
-var _press_scroll: int = 0
-## The daily challenge while its puzzle is open, else null.
-var _daily: DailyChallenge
-## True when the last flow opened was the daily challenge (focus returns to its entry).
-var _last_was_daily: bool = false
-## True when the last flow opened was the Packs screen (focus returns to its entry).
-var _last_was_packs: bool = false
-## True when the last flow opened was the Solver (focus returns to its entry).
-var _last_was_solver: bool = false
-## Which flow step is live: ignores completions that arrive twice or after Back.
-var _stage: Stage = Stage.NONE
+## Scroll position when the current press started; negative when there is no press.
+var _press_scroll: int = -1
+## True until the first scroll to the current node has been done.
+var _opening: bool = true
+var _exit_focus: Control
 
-enum Stage { NONE, LESSON, PRACTICE, DAILY, PACKS, SOLVER }
-
-@onready var _page: VBoxContainer = %Page
-@onready var _title: Label = %Title
-@onready var _stats: Label = %Stats
-@onready var _message: Label = %Message
 @onready var _scroll: ScrollContainer = %Scroll
-@onready var _margin: MarginContainer = %Margin
-@onready var _nodes: VBoxContainer = %Nodes
-@onready var _flow: VBoxContainer = %Flow
-@onready var _header: PanelContainer = %Header
-@onready var _back_button: Button = %BackButton
-@onready var _settings_button: Button = %SettingsButton
-@onready var _daily_button: Button = %DailyButton
-@onready var _packs_button: Button = %PacksButton
-@onready var _solver_button: Button = %SolverButton
-@onready var _flow_title: Label = %FlowTitle
-@onready var _content: Control = %Content
+@onready var _path: LessonPath = %Path
+@onready var _banner: PanelContainer = %Banner
+@onready var _message: Label = %Message
 
 
 ## Supplies the progress to display (for tests and the save story). Call before
 ## the screen enters the tree, or any time to swap it and refresh.
 func setup(new_progress: ProgressState) -> void:
-	if progress != null and progress.progress_changed.is_connected(_refresh):
-		progress.progress_changed.disconnect(_refresh)
+	if progress != null and progress.progress_changed.is_connected(refresh):
+		progress.progress_changed.disconnect(refresh)
 	progress = new_progress
 	if is_node_ready():
 		_connect_progress()
-		_refresh()
-
-
-## Gives keyboard focus to the Settings button (used when returning from settings;
-## it sits outside the scroll list, so the scroll position is left alone).
-func focus_settings_button() -> void:
-	_settings_button.grab_focus()
-
-
-## The daily challenge entry button.
-func daily_button() -> Button:
-	return _daily_button
-
-
-## The Puzzle packs entry button.
-func packs_button() -> Button:
-	return _packs_button
-
-
-## The Solver entry button.
-func solver_button() -> Button:
-	return _solver_button
+		refresh()
 
 
 ## The path node button for [param technique_id] (null if unknown).
-func node_button(technique_id: String) -> Button:
-	return _buttons.get(technique_id) as Button
+func node_button(technique_id: String) -> PathNode:
+	var index: int = _ids.find(technique_id)
+	return _path.node_at(index) if index >= 0 else null
+
+
+## Redraws XP, streak and node states from the progress (a new day changes the streak).
+func refresh() -> void:
+	if progress == null or _ids.is_empty() or not is_node_ready():
+		return
+	%XpValue.text = str(progress.xp)
+	# Streak comes from current_streak() so a missed day reads 0 (the progress clock).
+	%StreakValue.text = str(progress.current_streak())
+	for i: int in _ids.size():
+		var status: ProgressState.Status = progress.status(_ids[i])
+		var state: String
+		match status:
+			ProgressState.Status.COMPLETED:
+				state = tr("Completed")
+			ProgressState.Status.AVAILABLE:
+				state = tr("Available")
+			_:
+				state = tr("Locked")
+		var technique_name: String = _names[_ids[i]]
+		_path.node_at(i).show_technique(i + 1, tr(technique_name), state, status)
+		_path.set_open(i, status != ProgressState.Status.LOCKED)
+
+
+## Shows [param text] (already translated) in the banner at the bottom.
+func show_message(text: String) -> void:
+	_message.text = text
+	_banner.visible = not text.is_empty()
+
+
+## Hides the banner.
+func clear_message() -> void:
+	show_message("")
+
+
+## The node keyboard focus belongs on: the one last opened (else the current one) when
+## it is on screen, otherwise the first node that is, so focusing never scrolls the path.
+## Null when there are no nodes.
+func focus_target() -> PathNode:
+	if _ids.is_empty():
+		return null
+	var wanted: int = _ids.find(_last_id if not _last_id.is_empty() else _current_id())
+	if _is_on_screen(wanted):
+		return _path.node_at(wanted)
+	for i: int in _ids.size():
+		if _is_on_screen(i):
+			return _path.node_at(i)
+	return _path.node_at(wanted)
+
+
+## Gives keyboard focus to [method focus_target] without moving the path. Before the
+## first scroll has been done, that scroll takes care of the focus.
+func restore_focus() -> void:
+	if not _opening:
+		_grab_target.call_deferred()
+
+
+## Sets the control that keyboard Down reaches from the last node.
+func set_exit_focus(control: Control) -> void:
+	_exit_focus = control
+	if is_node_ready():
+		_link_focus()
 
 
 func _ready() -> void:
-	_back_button.pressed.connect(_on_back)
-	_settings_button.pressed.connect(settings_requested.emit)
-	_daily_button.pressed.connect(_open_daily)
-	_packs_button.pressed.connect(_open_packs)
-	_solver_button.pressed.connect(_open_solver)
+	_apply_style()
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -188,138 +167,78 @@ func _ready() -> void:
 		_names[entry["id"]] = entry["name"]
 	if progress == null:
 		progress = ProgressState.new(_ids)
-	_apply_style()
 	_build_nodes()
 	_connect_progress()
-	_refresh()
-	_focus_path()
+	refresh()
+	_open_at_current()
 
 
 func _notification(what: int) -> void:
-	# Text set once in code is re-applied when the language changes.
+	# Text set in code is re-applied when the language changes.
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_apply_texts()
-		_message.text = ""  # a shown message is in the old language
-		if _flow.visible and _last_was_daily:
-			_flow_title.text = tr("Daily challenge")
-		elif _flow.visible and _last_was_packs:
-			_flow_title.text = tr("Puzzle packs")
-		elif _flow.visible and _last_was_solver:
-			_flow_title.text = tr("Solver")
-		elif _flow.visible and _names.has(_last_id):
-			_flow_title.text = tr(_names[_last_id])
-		_refresh()
+		clear_message()  # a shown message is in the old language
+		refresh()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _flow.visible and event.is_action_pressed(&"back"):
-		_on_back()
-		get_viewport().set_input_as_handled()
+# Centres the path on the current node once it has a size, then focuses that node.
+func _open_at_current() -> void:
+	await get_tree().process_frame
+	while not is_visible_in_tree():
+		await visibility_changed
+		await get_tree().process_frame
+	var index: int = _ids.find(_current_id())
+	_scroll.scroll_vertical = roundi(_path.node_center(index).y - _scroll.size.y / 2.0)
+	_opening = false
+	_grab_target()
 
 
-# Back from a pack being played returns to the pack list; otherwise to the path.
-func _on_back() -> void:
-	if _stage == Stage.PACKS and (_child as PacksScreen).close_pack():
+# The first technique still to be finished; the last one when all are completed.
+func _current_id() -> String:
+	for id: String in _ids:
+		if progress.status(id) == ProgressState.Status.AVAILABLE:
+			return id
+	return _ids.back()
+
+
+func _is_on_screen(index: int) -> bool:
+	var center: float = _path.node_center(index).y - _scroll.scroll_vertical
+	return center >= 0.0 and center <= _scroll.size.y
+
+
+func _grab_target() -> void:
+	var target: PathNode = focus_target()
+	if target == null or not is_visible_in_tree():
 		return
-	_close_flow()
-
-
-## Gives keyboard focus to the node or entry last opened, else the first available node.
-func _focus_path() -> void:
-	if _last_was_daily:
-		_daily_button.grab_focus.call_deferred()
-		return
-	if _last_was_packs:
-		_packs_button.grab_focus.call_deferred()
-		return
-	if _last_was_solver:
-		_solver_button.grab_focus.call_deferred()
-		return
-	var target: String = _last_id
-	if target.is_empty():
-		for id: String in _ids:
-			if progress.status(id) == ProgressState.Status.AVAILABLE:
-				target = id
-				break
-	if _buttons.has(target):
-		(_buttons[target] as Button).grab_focus.call_deferred()
+	_scroll.follow_focus = false
+	target.grab_focus(FocusCue.is_hidden())
+	_scroll.follow_focus = true
 
 
 func _connect_progress() -> void:
-	if not progress.progress_changed.is_connected(_refresh):
-		progress.progress_changed.connect(_refresh)
+	if not progress.progress_changed.is_connected(refresh):
+		progress.progress_changed.connect(refresh)
 
 
 func _build_nodes() -> void:
-	var i: int = 0
-	for id: String in _ids:
-		var row := HBoxContainer.new()
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(node_width, maxf(node_height, BoardView.MIN_TAP_SIZE))
-		button.add_theme_font_size_override(&"font_size", node_font_size)
-		button.clip_text = true
-		button.mouse_filter = Control.MOUSE_FILTER_PASS
-		button.button_down.connect(_on_node_down)
-		button.pressed.connect(_on_node_pressed.bind(id))
-		var focus := UiStyle.focus_box(_palette.focus, corner_radius)
-		button.add_theme_stylebox_override(&"focus", focus)
-		# Zigzag: an empty spacer of twice the offset on one side moves the centred
-		# node by the offset to the other side.
-		var spacer := Control.new()
-		spacer.custom_minimum_size.x = zigzag_offset * 2
-		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(button)
-		row.add_child(spacer)
-		if i % 2 == 1:
-			row.move_child(spacer, 0)
-		_nodes.add_child(row)
-		_buttons[id] = button
-		i += 1
+	_path.build(_ids.size())
+	for i: int in _ids.size():
+		var node: PathNode = _path.node_at(i)
+		node.button_down.connect(_on_node_down)
+		node.pressed.connect(_on_node_pressed.bind(_ids[i]))
+	_link_focus()
 
 
-func _refresh() -> void:
-	# Streak comes from current_streak() so a missed day reads 0 (the progress clock).
-	_stats.text = tr("XP: %d   Streak: %d") % [progress.xp, progress.current_streak()]
-	_refresh_daily()
-	var i: int = 1
-	for id: String in _ids:
-		var button: Button = _buttons[id]
-		var status: ProgressState.Status = progress.status(id)
-		var fill: Color
-		var text_color: Color
-		var label: String
-		match status:
-			ProgressState.Status.COMPLETED:
-				fill = _palette.completed
-				text_color = _palette.on_completed
-				label = tr("Completed")
-			ProgressState.Status.AVAILABLE:
-				fill = _palette.primary
-				text_color = _palette.on_primary
-				label = tr("Available")
-			_:
-				fill = _palette.disabled
-				text_color = _palette.on_disabled
-				label = tr("Locked")
-		button.text = "%d. %s\n%s" % [i, tr(_names[id]), label]
-		var box := UiStyle.flat_box(fill, corner_radius)
-		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
-			button.add_theme_stylebox_override(state, box)
-		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color", &"font_focus_color"]:
-			button.add_theme_color_override(color_name, text_color)
-		i += 1
-
-
-func _refresh_daily() -> void:
-	var done: bool = progress.is_daily_done()
-	var state: String = tr("Done today. You earned %d XP.") if done else tr("Available: %d XP")
-	_daily_button.text = "%s\n%s" % [tr("Daily challenge"), state % progress.reward("xp_per_daily")]
-	var box := UiStyle.flat_box(_palette.completed if done else _palette.primary, corner_radius)
-	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_daily_button.add_theme_stylebox_override(style, box)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_daily_button.add_theme_color_override(color_name, _palette.on_completed if done else _palette.on_primary)
+# Up and Down walk the path in order, whatever the zigzag puts nearest.
+func _link_focus() -> void:
+	for i: int in _ids.size():
+		var node: PathNode = _path.node_at(i)
+		var previous: Control = _path.node_at(maxi(i - 1, 0))
+		var next: Control = _path.node_at(i + 1) if i + 1 < _ids.size() else _exit_focus
+		node.focus_neighbor_top = node.get_path_to(previous)
+		node.focus_neighbor_bottom = node.get_path_to(next if next != null else node)
+		node.focus_neighbor_left = node.get_path_to(node)
+		node.focus_neighbor_right = node.get_path_to(node)
 
 
 func _on_node_down() -> void:
@@ -327,207 +246,58 @@ func _on_node_down() -> void:
 
 
 func _on_node_pressed(id: String) -> void:
-	if absi(_scroll.scroll_vertical - _press_scroll) > tap_scroll_tolerance:
+	var scrolled: bool = _press_scroll >= 0 and absi(_scroll.scroll_vertical - _press_scroll) > tap_scroll_tolerance
+	_press_scroll = -1
+	if scrolled:
 		return
 	if progress.status(id) == ProgressState.Status.LOCKED:
 		var index: int = _ids.find(id)
-		_message.text = tr("Locked. Finish \"%s\" first.") % tr(_names[_ids[maxi(index - 1, 0)]])
+		var blocker: String = _names[_ids[maxi(index - 1, 0)]]
+		show_message(tr("Locked. Finish \"%s\" first.") % tr(blocker))
 		return
-	_message.text = ""
-	_open_flow(id)
-
-
-func _open_flow(id: String) -> void:
+	clear_message()
 	_last_id = id
-	_last_was_daily = false
-	_last_was_packs = false
-	_last_was_solver = false
-	_page.visible = false
-	_flow.visible = true
-	_flow_title.text = tr(_names[id])
-	_show_child(lesson_scene_path)
-	_stage = Stage.LESSON
-	var lesson: LessonScreen = _child as LessonScreen
-	lesson.lesson_completed.connect(_on_lesson_completed)
-	if not lesson.start_lesson(id):
-		_fail_flow(tr("The lesson could not be started."))
-
-
-## Opens today's daily challenge puzzle in the practice screen. The challenge keeps the
-## day it was opened on, so solving it after midnight still counts for that day.
-func _open_daily() -> void:
-	var library: PuzzleLibrary = PuzzleLibrary.from_directory(puzzles_dir)
-	var challenge: DailyChallenge = DailyChallenge.create(library, progress) if library != null else null
-	if challenge == null:
-		_message.text = tr("The daily challenge could not be started.")
-		return
-	_message.text = ""
-	_daily = challenge
-	_last_was_daily = true
-	_last_was_packs = false
-	_last_was_solver = false
-	_page.visible = false
-	_flow.visible = true
-	_flow_title.text = tr("Daily challenge")
-	_show_child(practice_scene_path)
-	_stage = Stage.DAILY
-	var practice: PracticeScreen = _child as PracticeScreen
-	practice.practice_completed.connect(_on_daily_completed.unbind(1))
-	if not practice.start_single(challenge.puzzle):
-		_fail_flow(tr("The daily challenge could not be started."))
-
-
-## Opens the Packs screen in the flow; it records solved pack puzzles on [member progress].
-func _open_packs() -> void:
-	_message.text = ""
-	_last_was_daily = false
-	_last_was_packs = true
-	_last_was_solver = false
-	_page.visible = false
-	_flow.visible = true
-	_flow_title.text = tr("Puzzle packs")
-	if _child != null:
-		_child.queue_free()
-	var packs: PacksScreen = (load(packs_scene_path) as PackedScene).instantiate() as PacksScreen
-	packs.setup(progress)
-	_child = packs
-	_content.add_child(packs)
-	_stage = Stage.PACKS
-
-
-## Opens the Solver screen in the flow; it keeps no progress.
-func _open_solver() -> void:
-	_message.text = ""
-	_last_was_daily = false
-	_last_was_packs = false
-	_last_was_solver = true
-	_page.visible = false
-	_flow.visible = true
-	_flow_title.text = tr("Solver")
-	_show_child(solver_scene_path)
-	_stage = Stage.SOLVER
-
-
-func _on_daily_completed() -> void:
-	if _stage != Stage.DAILY:
-		return
-	_daily.complete()
-	_close_flow()
-
-
-func _show_child(scene_path: String) -> void:
-	if _child != null:
-		_child.queue_free()
-	_child = (load(scene_path) as PackedScene).instantiate()
-	_content.add_child(_child)
-
-
-func _on_lesson_completed(id: String) -> void:
-	if _stage != Stage.LESSON:
-		return
-	_stage = Stage.PRACTICE
-	progress.mark_lesson_completed(id)
-	_show_child(drill_scene_path)
-	var drills: DrillScreen = _child as DrillScreen
-	drills.practice_completed.connect(_on_practice_completed)
-	if not drills.start_practice(id):
-		_fail_flow(tr("The practice could not be started."))
-
-
-func _on_practice_completed(id: String) -> void:
-	if _stage != Stage.PRACTICE:
-		return
-	progress.mark_practice_completed(id)
-	_close_flow()
-
-
-## Returns to the path and shows [param text] (already translated) as the reason the lesson or practice did not open.
-func _fail_flow(text: String) -> void:
-	_close_flow()
-	_message.text = text
-
-
-## Frees the lesson/practice and returns to the path; progress is left as it is.
-func _close_flow() -> void:
-	_stage = Stage.NONE
-	_daily = null
-	if _child != null:
-		_child.queue_free()
-		_child = null
-	_flow.visible = false
-	_page.visible = true
-	_refresh()
-	_focus_path()
+	lesson_requested.emit(id)
 
 
 func _apply_style() -> void:
 	%Background.color = _palette.background
 	_apply_texts()
-	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", _palette.title_text)
-	_title.custom_minimum_size.y = title_height
-	_stats.add_theme_font_size_override(&"font_size", stats_font_size)
-	_stats.add_theme_color_override(&"font_color", _palette.text)
-	_stats.custom_minimum_size.y = stats_min_height
+	%Header.add_theme_stylebox_override(&"panel", UiStyle.flat_box(_palette.header, 0))
+	for side: StringName in [&"margin_left", &"margin_right"]:
+		%HeaderMargin.add_theme_constant_override(side, header_side_margin)
+	for side: StringName in [&"margin_top", &"margin_bottom"]:
+		%HeaderMargin.add_theme_constant_override(side, header_vertical_margin)
+	%Cards.add_theme_constant_override(&"separation", card_gap)
+	var card := UiStyle.flat_box(_palette.surface, corner_radius)
+	card.content_margin_left = card_padding
+	for panel: PanelContainer in [%XpCard, %StreakCard]:
+		panel.custom_minimum_size.y = stat_card_height
+		panel.add_theme_stylebox_override(&"panel", card)
+	for icon: LineIcon in [%XpIcon, %StreakIcon]:
+		icon.color = _palette.primary
+	var bold: Font = UiStyle.bold_font(get_theme_default_font())
+	for value: Label in [%XpValue, %StreakValue]:
+		value.add_theme_font_override(&"font", bold)
+		value.add_theme_font_size_override(&"font_size", stat_value_font_size)
+		value.add_theme_color_override(&"font_color", _palette.text)
+	for caption: Label in [%XpCaption, %StreakCaption]:
+		caption.add_theme_font_size_override(&"font_size", stat_caption_font_size)
+		caption.add_theme_color_override(&"font_color", _palette.muted_text)
+	var banner := UiStyle.flat_box(_palette.surface, 0)
+	banner.border_width_top = banner_edge_width
+	banner.border_color = _palette.surface_edge
+	_banner.add_theme_stylebox_override(&"panel", banner)
+	_banner.custom_minimum_size.y = banner_height
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
 	_message.add_theme_color_override(&"font_color", _palette.error_text)
-	_message.custom_minimum_size.y = message_min_height
 	_scroll.scroll_deadzone = scroll_deadzone
 	_scroll.follow_focus = true
 	UiStyle.style_scrollbar(_scroll.get_v_scroll_bar(), _palette.scrollbar_track,
 			_palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
-	_margin.add_theme_constant_override(&"margin_bottom", node_gap)
-	_nodes.add_theme_constant_override(&"separation", node_gap)
-	var header := UiStyle.flat_box(_palette.header, 0)
-	_header.add_theme_stylebox_override(&"panel", header)
-	_back_button.custom_minimum_size = Vector2(back_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
-	_back_button.add_theme_font_size_override(&"font_size", back_font_size)
-	var back_focus := UiStyle.focus_box(_palette.focus, corner_radius)
-	_back_button.add_theme_stylebox_override(&"focus", back_focus)
-	var back := UiStyle.flat_box(_palette.secondary, corner_radius)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_back_button.add_theme_stylebox_override(state, back)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_back_button.add_theme_color_override(color_name, _palette.on_secondary)
-	_settings_button.custom_minimum_size = Vector2(settings_button_width, maxf(back_button_height, BoardView.MIN_TAP_SIZE))
-	_settings_button.add_theme_font_size_override(&"font_size", back_font_size)
-	_settings_button.add_theme_stylebox_override(&"focus", back_focus)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_settings_button.add_theme_stylebox_override(state, back)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_settings_button.add_theme_color_override(color_name, _palette.on_secondary)
-	_daily_button.custom_minimum_size = Vector2(node_width, maxf(daily_height, BoardView.MIN_TAP_SIZE))
-	_daily_button.add_theme_font_size_override(&"font_size", node_font_size)
-	_daily_button.clip_text = true
-	_daily_button.add_theme_stylebox_override(&"focus", back_focus)
-	_packs_button.custom_minimum_size = Vector2(node_width, maxf(packs_height, BoardView.MIN_TAP_SIZE))
-	_packs_button.add_theme_font_size_override(&"font_size", node_font_size)
-	_packs_button.clip_text = true
-	_packs_button.add_theme_stylebox_override(&"focus", back_focus)
-	var packs_box := UiStyle.flat_box(_palette.secondary, corner_radius)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_packs_button.add_theme_stylebox_override(state, packs_box)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_packs_button.add_theme_color_override(color_name, _palette.on_secondary)
-	_solver_button.custom_minimum_size = Vector2(node_width, maxf(solver_height, BoardView.MIN_TAP_SIZE))
-	_solver_button.add_theme_font_size_override(&"font_size", node_font_size)
-	_solver_button.clip_text = true
-	_solver_button.add_theme_stylebox_override(&"focus", back_focus)
-	var solver_box := UiStyle.flat_box(_palette.secondary, corner_radius)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_solver_button.add_theme_stylebox_override(state, solver_box)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_solver_button.add_theme_color_override(color_name, _palette.on_secondary)
-	%HeaderRow.add_theme_constant_override(&"separation", header_gap)
-	_flow_title.add_theme_font_size_override(&"font_size", back_font_size)
-	_flow_title.add_theme_color_override(&"font_color", _palette.on_header)
 
 
 # Texts that do not change with progress; called again on a language change.
 func _apply_texts() -> void:
-	_title.text = tr("Sudoku Apprentice")
-	_back_button.text = tr("Back")
-	_settings_button.text = tr("Settings")
-	_packs_button.text = tr("Puzzle packs")
-	_solver_button.text = tr("Solver")
-
+	%XpCaption.text = tr("XP")
+	%StreakCaption.text = tr("Streak")
