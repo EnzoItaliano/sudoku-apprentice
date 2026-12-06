@@ -1,12 +1,12 @@
 # Story 036: Real-device checks
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-12-06
 
 ## Context
 
@@ -55,9 +55,8 @@
 
 ## Files
 
-- `docs/android-setup.md`, `docs/export-notes.md`
-- `src/app/app_root.gd`, `src/features/progress/progress_store.gd` and `project.godot`, only if a check finds a fault
-- `production/qa/evidence/story-036-real-device-checks/`
+docs/android-setup.md
+docs/export-notes.md
 
 ---
 
@@ -82,3 +81,13 @@
 
 - Depends on: None
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-06
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Advisory: the pack completion message and daily challenge checks used a test build with one empty cell per puzzle; progress saving was checked on the debug build, not repeated on the release.
+**Test Evidence**: `production/qa/evidence/story-036-real-device-checks/`
+**Run result**: OBSERVED — signed release running on a real Android 17 phone, pack completion message, daily done, and the Web build in Brave, `production/qa/evidence/story-036-real-device-checks/`
+**Reviewed by**: self, no independent review

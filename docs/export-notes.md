@@ -102,6 +102,20 @@ screen/immersive_mode=true
 Export: `godot --headless --path . --export-debug "Android" build/android/sudoku-apprentice.apk`.
 The `unique_name` is a placeholder; change it before any real release (out of scope here).
 
+## Real phone and phone browser (story 036, 2026-12-06)
+
+Checked on a real phone (model 2506BPN68G, Android 17, Mali-G925), with unlock-all off. These
+results supersede the "emulator only" and "Firefox only" limits recorded further down.
+
+- HOME and resume, Back, and a force-stop lose no progress; pack and daily solves survive a restart.
+- The app stays in portrait with auto-rotate on, and renders with no shader error (the emulator's
+  software GPU limit does not apply to this phone).
+- A signed release APK installs and runs (see `docs/android-setup.md`).
+- The Web build works and keeps progress across a reload in Brave 1.100.62 on the phone, served over
+  USB with `adb reverse tcp:8060 tcp:8060`.
+
+Details: `production/qa/evidence/story-036-real-device-checks/results.md`.
+
 ## Save hardening (story 012)
 
 - `ProgressStore.save()` writes `<path>.tmp` then renames. A failed open, failed write or failed

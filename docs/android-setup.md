@@ -73,6 +73,35 @@ the phone, then:
 
 Record only what was actually seen, in `docs/export-notes.md`.
 
+## Signed release build (story 036)
+
+The release key is outside the project and must never be committed:
+
+| File | What it is |
+|---|---|
+| `~/Android/keys/sudoku-apprentice-release.keystore` | PKCS12 keystore, RSA 4096, alias `sudoku-apprentice` |
+| `~/Android/keys/sudoku-apprentice-release.password` | its password (readable by the owner only) |
+
+**Back up both.** An update to an installed or published app must be signed with the same key; if it
+is lost, users have to uninstall, which erases their progress.
+
+Godot reads the key from environment variables, so no password goes into `export_presets.cfg`:
+
+```
+K=$HOME/Android/keys
+GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$K/sudoku-apprentice-release.keystore \
+GODOT_ANDROID_KEYSTORE_RELEASE_USER=sudoku-apprentice \
+GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat $K/sudoku-apprentice-release.password)" \
+godot --headless --path . --export-release "Android" build/android/sudoku-apprentice-release.apk
+```
+
+Check the signature with `~/Android/Sdk/build-tools/35.0.1/apksigner verify --print-certs <apk>`
+(`JAVA_HOME` must point at the JDK). It should show `CN=Sudoku Apprentice`.
+
+A release cannot be installed over a debug build (different key): uninstall first, which erases the
+app's save. On the Xiaomi phone, `adb install` of a new package shows a prompt on the phone that
+must be accepted quickly, or it fails with `INSTALL_FAILED_USER_RESTRICTED`.
+
 ## Emulator (optional, used in story 018)
 
 Installed: `emulator` and `system-images;android-35;google_apis;x86_64` (about 2 GB). Virtual phone `sudoku_test`
