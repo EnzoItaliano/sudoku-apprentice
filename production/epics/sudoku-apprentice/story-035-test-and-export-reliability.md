@@ -1,12 +1,12 @@
 # Story 035: Test and export reliability
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-12-06
 
 ## Context
 
@@ -51,9 +51,9 @@
 
 ## Files
 
-- `tests/integration/path/skill_path_touch_test.gd`
-- `.github/workflows/tests.yml`
-- `export_presets.cfg` (gitignored), `docs/export-notes.md`
+.github/workflows/tests.yml
+docs/export-notes.md
+tests/integration/path/skill_path_touch_test.gd
 
 ---
 
@@ -78,3 +78,13 @@
 
 - Depends on: None
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-06
+**Criteria**: 5/5 passing (none deferred)
+**Deviations**: Advisory: at close, the new CI step and drag scroll assertions had only run locally; the TD-038 failure never happened on its own, its cause was shown by injection; which engine object is null in the Web export crash is unknown, the documented exclude filter avoids it.
+**Test Evidence**: `production/qa/evidence/story-035-test-and-export-reliability/`
+**Run result**: N/A — no game code, scene or screen changed; only a test, the CI workflow and export docs
+**Reviewed by**: self, no independent review

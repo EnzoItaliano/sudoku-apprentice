@@ -5,13 +5,13 @@ extends GdUnitTestSuite
 ## must scroll the list without opening the node or showing the locked message.
 ##
 ## Mouse and touch reach Controls only in a real window, so these tests skip under
-## the headless CI command and run when GdUnit is started windowed:
+## a headless run. CI runs them in a window on a virtual display (see
+## .github/workflows/tests.yml). Locally, start GdUnit windowed:
 ## godot --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/integration/path/skill_path_touch_test.gd
 
 const NAVIGATOR_SCENE: String = "res://src/ui/navigation/main_navigator.tscn"
-const EMULATE_TOUCH: String = "input_devices/pointing/emulate_touch_from_mouse"
 
-var _old_emulate: Variant
+var _old_emulate: bool = false
 var _old_scale_size: Vector2i
 var _old_locale: String = ""
 
@@ -19,15 +19,17 @@ var _old_locale: String = ""
 func before_test() -> void:
 	_old_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	_old_emulate = ProjectSettings.get_setting(EMULATE_TOUCH)
-	ProjectSettings.set_setting(EMULATE_TOUCH, true)
+	# A ScrollContainer drags only on a touchscreen; this makes the desktop count as one.
+	# The project setting of the same name is read at startup only.
+	_old_emulate = Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
 	_old_scale_size = get_tree().root.content_scale_size
 	get_tree().root.content_scale_size = Vector2i(540, 960)
 
 
 func after_test() -> void:
 	TranslationServer.set_locale(_old_locale)
-	ProjectSettings.set_setting(EMULATE_TOUCH, _old_emulate)
+	Input.emulate_touch_from_mouse = _old_emulate
 	get_tree().root.content_scale_size = _old_scale_size
 
 
@@ -56,63 +58,64 @@ func _make_screen() -> SkillPathScreen:
 	return (await _make_navigator()).path_screen()
 
 
-func _hover(pos: Vector2) -> void:
-	var motion := InputEventMouseMotion.new()
-	motion.position = pos
-	motion.global_position = pos
-	Input.parse_input_event(motion)
+## Delivers [param events] in one go, then waits. A tap must be sent this way: the
+## desktop's own events (the real cursor over the window, the window losing focus)
+## arrive between frames, and either one cancels a button that is still held (TD-038).
+func _send(events: Array[InputEvent]) -> void:
+	for event: InputEvent in events:
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
 	await _frames()
 
 
-func _mouse_button(pos: Vector2, pressed: bool) -> void:
+func _motion_event(pos: Vector2) -> InputEventMouseMotion:
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	motion.global_position = pos
+	return motion
+
+
+func _button_event(pos: Vector2, pressed: bool) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
 	event.position = pos
 	event.global_position = pos
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
-	Input.parse_input_event(event)
-	await _frames()
+	return event
 
 
 func _mouse_tap(pos: Vector2) -> void:
-	await _hover(pos)
-	await _mouse_button(pos, true)
-	await _mouse_button(pos, false)
+	await _send([_motion_event(pos), _button_event(pos, true), _button_event(pos, false)])
 
 
 func _mouse_drag_up(pos: Vector2) -> void:
-	await _hover(pos)
-	await _mouse_button(pos, true)
+	await _send([_motion_event(pos)])
+	await _send([_button_event(pos, true)])
 	var current: Vector2 = pos
 	for i: int in 12:
 		current += Vector2(0, -20)
-		var motion := InputEventMouseMotion.new()
-		motion.position = current
-		motion.global_position = current
+		var motion: InputEventMouseMotion = _motion_event(current)
 		motion.relative = Vector2(0, -20)
 		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-		Input.parse_input_event(motion)
-		await _frames()
-	await _mouse_button(current, false)
+		await _send([motion])
+	await _send([_button_event(current, false)])
 
 
-func _touch(pos: Vector2, pressed: bool) -> void:
+func _touch_event(pos: Vector2, pressed: bool) -> InputEventScreenTouch:
 	var event := InputEventScreenTouch.new()
 	event.index = 0
 	event.position = pos
 	event.pressed = pressed
-	Input.parse_input_event(event)
-	await _frames()
+	return event
 
 
 func _touch_tap(pos: Vector2) -> void:
-	await _touch(pos, true)
-	await _touch(pos, false)
+	await _send([_touch_event(pos, true), _touch_event(pos, false)])
 
 
 func _touch_drag_up(pos: Vector2) -> void:
-	await _touch(pos, true)
+	await _send([_touch_event(pos, true)])
 	var current: Vector2 = pos
 	for i: int in 12:
 		current += Vector2(0, -20)
@@ -120,9 +123,8 @@ func _touch_drag_up(pos: Vector2) -> void:
 		drag.index = 0
 		drag.position = current
 		drag.relative = Vector2(0, -20)
-		Input.parse_input_event(drag)
-		await _frames()
-	await _touch(current, false)
+		await _send([drag])
+	await _send([_touch_event(current, false)])
 
 
 func test_mouse_tap_on_locked_node_shows_message(_do_skip := DisplayServer.get_name() == "headless", _skip_reason := "mouse and touch need a real window; run GdUnit without --headless") -> void:
@@ -141,11 +143,14 @@ func test_mouse_drag_starting_on_a_node_does_not_open_or_show_message(_do_skip :
 	# Arrange
 	var screen: SkillPathScreen = await _make_screen()
 	var center: Vector2 = screen.node_button(_ids()[1]).get_global_rect().get_center()
+	var scroll: ScrollContainer = screen.get_node("%Scroll")
+	var scroll_before: int = scroll.scroll_vertical
 
 	# Act
 	await _mouse_drag_up(center)
 
 	# Assert
+	assert_int(scroll.scroll_vertical).is_greater(scroll_before)
 	assert_str((screen.get_node("%Message") as Label).text).is_empty()
 	assert_bool(screen.is_visible_in_tree()).is_true()
 
@@ -154,11 +159,14 @@ func test_touch_drag_starting_on_a_node_does_not_open_or_show_message(_do_skip :
 	# Arrange
 	var screen: SkillPathScreen = await _make_screen()
 	var center: Vector2 = screen.node_button(_ids()[1]).get_global_rect().get_center()
+	var scroll: ScrollContainer = screen.get_node("%Scroll")
+	var scroll_before: int = scroll.scroll_vertical
 
 	# Act
 	await _touch_drag_up(center)
 
 	# Assert
+	assert_int(scroll.scroll_vertical).is_greater(scroll_before)
 	assert_str((screen.get_node("%Message") as Label).text).is_empty()
 	assert_bool(screen.is_visible_in_tree()).is_true()
 

@@ -1,0 +1,16 @@
+Story 035, TD-021: the touch suite in CI
+
+== Existing CI run 47711478094 (main, f2a114b, 2026-12-06), before this story's change
+ Running GdUnit4 v6.2.2 tests at /home/runner/work/sudoku-apprentice/sudoku-apprentice/ with: xvfb-run --auto-servernum ./addons/gdUnit4/runtest.sh --audio-driver Dummy --display-driver x11 --rendering-driver opengl3 --single-window --continue --add tests/unit --add tests/integration  
+OpenGL API 4.5 (Core Profile) Mesa 26.0.8-1ubuntu0.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 21.1.8, 256 bits)
+Overall Summary: 572 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |
+Exit code: 0
+<testsuite id="27" name="skill_path_touch_test" package="tests/integration/path" timestamp="2026-12-06T22:42:56" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" flaky="0" time="5.676">
+
+== New workflow step 'Check the touch suite ran', run locally with bash -eo pipefail
+ci-report-of-run-47711478094: step exit=0 
+headless-report-touch-skipped: step exit=1 ::error::The touch suite did not run in full: 	<testsuite id="22" name="skill_path_touch_t
+no-report: step exit=1 grep: reports/report_*/results.xml: Arquivo ou diretório inexistente
+::error::The touch suite did not run in full: not in the test report
+
+NOT verified: the edited workflow has not run on GitHub (nothing was pushed).

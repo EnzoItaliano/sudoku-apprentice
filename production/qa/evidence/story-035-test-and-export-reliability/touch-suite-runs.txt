@@ -1,0 +1,99 @@
+Story 035, TD-038: windowed touch suite runs (2026-12-06, Godot 4.7.2, X11 on Hyprland)
+Command: godot --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/integration/path/skill_path_touch_test.gd
+Each run was dispatched to workspace 3, which was VISIBLE on eDP-1; the real cursor was on the other monitor.
+
+== 1. Unfixed suite, 40 runs: the failure did not occur by itself
+run 1 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 2 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 40 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+passed: 40 of 40
+
+== 2. Probe: the first test's tap with one event added (message_shown=false is the TD-038 failure)
+none before_press: message_shown=true
+none while_pressed: message_shown=true
+foreign_motion_outside before_press: message_shown=true
+foreign_motion_outside while_pressed: message_shown=false
+foreign_motion_same_button before_press: message_shown=true
+foreign_motion_same_button while_pressed: message_shown=true
+wm_mouse_exit before_press: message_shown=true
+wm_mouse_exit while_pressed: message_shown=true
+window_focus_out before_press: message_shown=true
+window_focus_out while_pressed: message_shown=false
+application_focus_out before_press: message_shown=true
+application_focus_out while_pressed: message_shown=true
+application_focus_in before_press: message_shown=true
+application_focus_in while_pressed: message_shown=true
+
+== 3. Real suite with a temporary injector sending the event at the first frame boundary with the button held
+unfixed-motion: exit=100| 1 test cases | 0 errors | 1 failures | 0 skipped
+    failed: test_mouse_tap_on_locked_node_shows_message
+unfixed-focus_out: exit=100| 1 test cases | 0 errors | 1 failures | 0 skipped
+    failed: test_mouse_tap_on_locked_node_shows_message
+fixed-motion: exit=0| 9 test cases | 0 errors | 0 failures | 0 skipped
+fixed-focus_out: exit=0| 9 test cases | 0 errors | 0 failures | 0 skipped
+(gdUnit stops at the first failure, hence 1 test case in the unfixed runs.)
+
+== 4. Fixed suite, consecutive runs
+run 1 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 2 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 3 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 4 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 5 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 6 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 7 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 8 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 9 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 10 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 11 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 12 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 13 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 14 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 15 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 16 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 17 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 18 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 19 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 20 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 21 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 22 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 23 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 24 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+run 25 exit=0 | ws3 visible on: eDP-1 | cursor 1312, 931 | 9 test cases | 0 errors | 0 failures | 0 skipped | window workspace=3 size=[450, 800]
+passed: 25 of 25, in a row
+
+== Note: with workspace 3 hidden, frames took about 1 s each and one run exceeded 120 s (exit 124).
+Windowed runs on this machine need the workspace visible.
+
+== Full headless suite after the change
+Overall Summary: 572 test cases | 0 errors | 0 failures | 0 flaky | 9 skipped | 0 orphans |
+Executed test suites: (31/31)
+Executed test cases : (563/572), 9 skipped
+Exit code: 0
+
+== 5. Later change: both drag tests now assert that the path scrolled (supersedes section 4 as the final file)
+New assertion with ProjectSettings emulation (as before): both drags FAILED, scroll_vertical 0 -> 0, so neither drag had been scrolling.
+Fix: set Input.emulate_touch_from_mouse in before_test, restore in after_test.
+With the drag motion events temporarily removed: 9 test cases | 0 errors | 4 failures (both drags, scroll and message assertions)
+With them: 9 test cases | 0 errors | 0 failures
+20 consecutive runs of the final file, workspace 3 visible on eDP-1: passed 20 of 20
+run 1 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 2 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 3 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 4 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 5 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 6 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 7 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 8 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 9 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 10 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 11 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 12 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 13 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 14 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 15 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 16 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 17 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 18 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 19 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+run 20 exit=0| 9 test cases | 0 errors | 0 failures | workspace=3 size=[450, 800] focusHistoryID=2;
+Headless run of this file afterwards: exit=0, Overall Summary: 9 test cases | 0 errors | 0 failures | 0 flaky | 9 skipped | 0 orphans |

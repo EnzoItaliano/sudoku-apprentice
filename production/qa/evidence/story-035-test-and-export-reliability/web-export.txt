@@ -1,0 +1,35 @@
+Story 035, TD-023: Web export exit codes (2026-12-06, Godot 4.7.2, scratch copies of the project)
+
+== Real project, current local preset (has the exclude filter): 21 exports, all exit 0
+
+== Story 017 tree + its preset (no exclude filter), same folder exported 6 times
+run 1 exit=134; runs 2-6 exit=0
+then, after moving only .godot/exported away: exit=134; next export: exit=0
+
+== Fresh copies, 5 repeats each (all repeats identical)
+A story 017 tree, no exclude filter:                      134
+B story 017 tree, current exclude filter:                   0
+C HEAD tree, no exclude filter:                           134
+D empty project + addons/gdUnit4, no exclude filter:      134
+E story 017 tree, no filter, --import first (import 0):   134
+
+== D bisected
+exclude *.tscn: 0 | exclude *.gd: 134 | exclude *.tres,*.res: 134
+one addon scene at a time: GdUnitServer.tscn 134, GdUnitConsole.tscn 134, GdUnitInspector.tscn 134, the other 13 exit 0
+loading GdUnitServer.tscn with load() in a plain -s script (no export): exit 0
+
+== gdb on D (original signal, before Godot's crash handler turns it into SIGABRT)
+Thread 1 "Godot_v4.7.2-st" received signal SIGSEGV, Segmentation fault.
+$1 = 11
+$2 = (void *) 0x1d0
+=> 0x7ffff7cb0394 <pthread_mutex_lock+4>:	mov    0x10(%rdi),%edx
+#0  0x00007ffff7cb0394 in pthread_mutex_lock () from /usr/lib/libc.so.6
+#1  0x000000000093824f in ?? ()
+#2  0x00000000048c0705 in ?? ()
+#3  0x00000000004b5a98 in ?? ()
+rdi            0x1c0               448
+
+== Documented preset (docs/export-notes.md), clean copy of HEAD
+documented preset, cold cache, --export-debug: exit=0 2/2 of pck+wasm written
+documented preset, cold cache, --export-release: exit=0 2/2 of pck+wasm written
+real failure (unknown preset): exit=1

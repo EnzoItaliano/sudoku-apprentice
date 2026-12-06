@@ -34,10 +34,26 @@ jobs:
         with:
           godot-version: '4.7.2'
           version: 'installed'
+          # 'false' (the action's default, set here so it cannot change under us)
+          # runs Godot in a window on a virtual display (xvfb, software OpenGL).
+          # Mouse and touch reach Controls only that way: with 'true' the touch
+          # suite skips itself and the run still passes.
+          headless: 'false'
           paths: |
             tests/unit
             tests/integration
           report-name: test-results
+
+      # A skipped test does not fail the run, so check the report: every test of
+      # the touch suite must have run. Its failures fail the step above.
+      - name: Check the touch suite ran
+        if: ${{ !cancelled() }}
+        run: |
+          suite=$(grep -h '<testsuite [^>]*name="skill_path_touch_test"' reports/report_*/results.xml || true)
+          if [[ "$suite" != *'skipped="0"'* ]]; then
+            echo "::error::The touch suite did not run in full: ${suite:-not in the test report}"
+            exit 1
+          fi
 
       - name: Upload Test Results
         if: always()

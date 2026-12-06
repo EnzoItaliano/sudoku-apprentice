@@ -10,6 +10,9 @@ The Android SDK/JDK are not installed on the dev machine, so Android was never e
   runtime with `FileAccess`, not as imported resources, so without this filter they are missing
   from the exported pack.
 - Export filter: `all_resources`.
+- Exclude filter (`exclude_filter`):
+  `addons/*, tests/*, prototypes/*, reports/*, build/*, docs/*, production/*, design/*`.
+  **Required**, not only a size saving: without `addons/*` the export aborts (see "Exit 134" below).
 - Orientation: project setting `display/window/handheld/orientation=1` (portrait; the editor enum
   is Landscape, Portrait, Reverse Landscape, Reverse Portrait, Sensor Landscape, Sensor Portrait,
   Sensor). Android reads this setting; it needs no preset option.
@@ -17,7 +20,7 @@ The Android SDK/JDK are not installed on the dev machine, so Android was never e
 ## Web preset
 
 Editor: Project > Export > Add > Web. Set Export Path `build/web/index.html`, Resources > Filters to
-export non-resource files `*.json`, and leave "Thread Support" off (Variant). Thread support off means
+export non-resource files `*.json`, the exclude filter above, and leave "Thread Support" off (Variant). Thread support off means
 no SharedArrayBuffer, so the page does NOT need cross-origin isolation headers (COOP/COEP) and any
 plain static server works. Turn it on only if audio/threads need it, and then the server must send
 `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
@@ -31,7 +34,7 @@ platform="Web"
 runnable=true
 export_filter="all_resources"
 include_filter="*.json"
-exclude_filter=""
+exclude_filter="addons/*, tests/*, prototypes/*, reports/*, build/*, docs/*, production/*, design/*"
 export_path="build/web/index.html"
 script_export_mode=2
 
@@ -48,6 +51,29 @@ Export: `mkdir -p build/web && godot --headless --path . --export-debug "Web" bu
 Run: browsers refuse `.wasm`/`.pck` over `file://`; serve it:
 `cd build/web && python3 -m http.server 8060`, then open `http://localhost:8060/index.html`.
 
+## Exit 134 at the end of a Web export (TD-023)
+
+**Symptom**: the export writes all its files, then Godot 4.7.2 aborts with a core dump (exit 134).
+
+**Cause**: the preset let `addons/gdUnit4` into the pack. Converting some of the addon's scenes
+(`GdUnitServer.tscn`, `GdUnitConsole.tscn` and `GdUnitInspector.tscn` each do it on their own)
+leaves the engine in a state where its shutdown segfaults: SIGSEGV in `pthread_mutex_lock` on a
+member of a null object, which Godot's crash handler turns into the SIGABRT. The files are written
+before that. A project holding nothing but one empty scene and the addon reproduces it, so the
+game's own code is not involved. Which engine object is null is unknown (the official binary has no
+symbols).
+
+**Why it seemed to come and go**: Godot caches converted files in `.godot/exported/`. The first
+export converts them and aborts; the next one reuses the cache and exits 0. A CI runner starts with
+no cache, so it would abort every time. Running `--import` first does not help.
+
+**Fix**: the `exclude_filter` above. No special handling of the exit code is needed, so a CI step can
+run the export command as is and fail on any non-zero exit. Do not ignore exit 134 there: with the
+filter in place it means something new. `export_presets.cfg` is gitignored, so a CI step has to write
+it (with the filter) first.
+
+Evidence: `production/qa/evidence/story-035-test-and-export-reliability/web-export.txt`.
+
 ## Android preset
 
 Needs a JDK, the Android SDK and the editor settings paths (Editor Settings > Export > Android), plus a
@@ -61,6 +87,7 @@ platform="Android"
 runnable=true
 export_filter="all_resources"
 include_filter="*.json"
+exclude_filter="addons/*, tests/*, prototypes/*, reports/*, build/*, docs/*, production/*, design/*"
 export_path="build/android/sudoku-apprentice.apk"
 script_export_mode=2
 
@@ -111,8 +138,8 @@ Firefox only: no Chrome, Safari or phone browser was tried.
 
 - Web export command: `godot --headless --path . --export-debug "Web" build/web/index.html` wrote
   `index.pck` and `index.wasm`; the Godot process then aborted with a core dump (exit 134) at
-  shutdown, after packing finished. The files were written and the build ran, but the abort is
-  unexplained.
+  shutdown, after packing finished. The files were written and the build ran. Explained and fixed
+  later: see "Exit 134 at the end of a Web export" above.
 - Web build starts on the path screen, data loaded: the pack holds all 23 data files (techniques,
   practice, rewards, 10 lessons, 10 puzzles); the build opened on the path screen with all ten
   techniques listed and XP 0 / Streak 0 (`01-web-start.png`). Practice settings and rewards were
