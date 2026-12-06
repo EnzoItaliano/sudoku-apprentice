@@ -1,8 +1,9 @@
 class_name SettingsScreen
 extends Control
 ## The settings page (story 020): one button per language from the languages data file,
-## each shown by its own name (never translated), the active one marked. Choosing one
-## asks [SettingsState] to switch; this screen holds no settings of its own.
+## each shown by its own name (never translated), the active one marked. Below them, the
+## theme choice System / Light / Dark (story 044), in the same style. Choosing one asks
+## [SettingsState] to switch; this screen holds no settings of its own.
 ##
 ## Example:
 ## [codeblock]
@@ -47,11 +48,15 @@ var _palette: UiPalette = UiPalette.current()
 var _settings: SettingsState
 var _entries: Array[Dictionary] = []
 var _buttons: Dictionary = {}
+## [enum SettingsState.ThemeChoice] -> its button.
+var _theme_buttons: Dictionary = {}
 
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
 @onready var _heading: Label = %Heading
 @onready var _languages: VBoxContainer = %Languages
+@onready var _theme_heading: Label = %ThemeHeading
+@onready var _themes: VBoxContainer = %Themes
 
 
 ## Supplies the settings to show and the language entries ([code]{"code", "name"}[/code])
@@ -62,13 +67,21 @@ func setup(settings: SettingsState, entries: Array[Dictionary]) -> void:
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	_apply_style()
 	_build_options()
 	_back_button.pressed.connect(back_requested.emit)
 	_settings.language_changed.connect(_on_language_changed)
+	_settings.theme_changed.connect(_refresh.unbind(1))
+	UiPalette.watch(_on_palette_changed)
 	_apply_texts()
 	_refresh()
 	restore_focus()
+
+
+## The button choosing [param choice] ([enum SettingsState.ThemeChoice]).
+func theme_button(choice: SettingsState.ThemeChoice) -> Button:
+	return _theme_buttons[choice]
 
 
 ## Puts keyboard focus on the current language's button.
@@ -95,6 +108,16 @@ func _on_language_changed(_code: String) -> void:
 	_refresh()
 
 
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
+	_refresh()
+
+
+func _on_theme_pressed(choice: SettingsState.ThemeChoice) -> void:
+	_settings.set_theme(choice)
+
+
 func _on_option_pressed(code: String) -> void:
 	# Choosing the active language is a no-op in SettingsState: nothing emitted, nothing saved.
 	_settings.set_language(code)
@@ -102,14 +125,33 @@ func _on_option_pressed(code: String) -> void:
 
 func _build_options() -> void:
 	for entry: Dictionary in _entries:
-		var button := Button.new()
-		button.custom_minimum_size.y = maxf(option_height, BoardView.MIN_TAP_SIZE)
-		button.add_theme_font_size_override(&"font_size", font_size)
-		button.clip_text = true
-		button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
+		var button: Button = _make_option(_languages)
 		button.pressed.connect(_on_option_pressed.bind(entry["code"]))
-		_languages.add_child(button)
 		_buttons[entry["code"]] = button
+	for choice: int in SettingsState.ThemeChoice.values():
+		var button: Button = _make_option(_themes)
+		button.pressed.connect(_on_theme_pressed.bind(choice))
+		_theme_buttons[choice] = button
+
+
+func _make_option(parent: Container) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size.y = maxf(option_height, BoardView.MIN_TAP_SIZE)
+	button.add_theme_font_size_override(&"font_size", font_size)
+	button.clip_text = true
+	parent.add_child(button)
+	return button
+
+
+# Fills [param button] as the active choice or not, with a focus ring.
+func _color_option(button: Button, active: bool) -> void:
+	button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
+	var box := UiStyle.flat_box(_palette.primary if active else _palette.secondary, corner_radius)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		button.add_theme_stylebox_override(state, box)
+	var text_color: Color = _palette.on_primary if active else _palette.on_secondary
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		button.add_theme_color_override(color_name, text_color)
 
 
 # Language names are shown as written in the data file and never go through tr().
@@ -119,18 +161,20 @@ func _refresh() -> void:
 		var button: Button = _buttons[entry["code"]]
 		var active: bool = entry["code"] == _settings.language
 		button.text = "%s\n%s" % [entry["name"], tr("Current language")] if active else entry["name"]
-		var box := UiStyle.flat_box(_palette.primary if active else _palette.secondary, corner_radius)
-		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-			button.add_theme_stylebox_override(state, box)
-		var text_color: Color = _palette.on_primary if active else _palette.on_secondary
-		for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-			button.add_theme_color_override(color_name, text_color)
+		_color_option(button, active)
+	var names: Array[String] = [tr("System"), tr("Light"), tr("Dark")]
+	for choice: int in _theme_buttons:
+		var button: Button = _theme_buttons[choice]
+		var active: bool = choice == _settings.theme
+		button.text = "%s\n%s" % [names[choice], tr("Current theme")] if active else names[choice]
+		_color_option(button, active)
 
 
 func _apply_texts() -> void:
 	_title.text = tr("Settings")
 	_back_button.text = tr("Back")
 	_heading.text = tr("Language")
+	_theme_heading.text = tr("Theme")
 
 
 func _apply_style() -> void:
@@ -140,6 +184,9 @@ func _apply_style() -> void:
 	_heading.add_theme_font_size_override(&"font_size", font_size)
 	_heading.add_theme_color_override(&"font_color", _palette.text)
 	_heading.custom_minimum_size.y = heading_height
+	_theme_heading.add_theme_font_size_override(&"font_size", font_size)
+	_theme_heading.add_theme_color_override(&"font_color", _palette.text)
+	_theme_heading.custom_minimum_size.y = heading_height
 	var heading_box := StyleBoxEmpty.new()
 	heading_box.content_margin_left = side_margin
 	_heading.add_theme_stylebox_override(&"normal", heading_box)
@@ -163,6 +210,8 @@ func _apply_style() -> void:
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_bottom"]:
 		margin.add_theme_constant_override(side, side_margin if side != &"margin_bottom" else option_gap)
 	_languages.add_theme_constant_override(&"separation", option_gap)
+	_themes.add_theme_constant_override(&"separation", option_gap)
+	%Options.add_theme_constant_override(&"separation", option_gap)
 	var scroll: ScrollContainer = %Scroll
 	scroll.follow_focus = true
 	UiStyle.style_scrollbar(scroll.get_v_scroll_bar(), _palette.scrollbar_track,

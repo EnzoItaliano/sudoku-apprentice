@@ -36,7 +36,9 @@ func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		add_theme_stylebox_override(state, empty)
+	_palette = UiPalette.current()
 	add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, focus_radius))
+	UiPalette.watch(_on_palette_changed)
 	_icon.size = pill_size
 	add_child(_icon)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,6 +81,13 @@ func _draw() -> void:
 	draw_style_box(UiStyle.flat_box(_palette.primary, int(marker_height / 2.0)), bar)
 	var pill := Rect2(Vector2(center - pill_size.x / 2.0, pill_top), pill_size)
 	draw_style_box(UiStyle.flat_box(_palette.secondary, int(pill_size.y / 2.0)), pill)
+
+
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, focus_radius))
+	_apply_current()  # re-colors the icon and label
+	queue_redraw()  # the marker and pill are drawn with the palette
 
 
 func _apply_current() -> void:

@@ -157,7 +157,9 @@ func set_exit_focus(control: Control) -> void:
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		push_error("Technique list could not be loaded")
@@ -258,6 +260,12 @@ func _on_node_pressed(id: String) -> void:
 	clear_message()
 	_last_id = id
 	lesson_requested.emit(id)
+
+
+# Re-colors the page in place: the scroll position and the shown message stay.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
 
 
 func _apply_style() -> void:

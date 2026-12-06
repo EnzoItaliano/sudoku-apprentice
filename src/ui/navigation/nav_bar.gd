@@ -46,11 +46,18 @@ func _ready() -> void:
 		button.focus_neighbor_right = button.get_path_to(_buttons[mini(i + 1, _buttons.size() - 1)])
 		button.focus_neighbor_bottom = button.get_path_to(button)
 	_apply_texts()
+	_palette = UiPalette.current()
+	UiPalette.watch(_on_palette_changed)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_apply_texts()
+
+
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	queue_redraw()
 
 
 func _draw() -> void:

@@ -4,16 +4,26 @@ extends Resource
 ## ([constant DEFAULT_PATH]); screens and the board read them from [method current]
 ## and hardcode none of their own.
 ##
-## [method use] swaps in another set of values at runtime. A screen reads the palette
-## when it is created, so a swap shows on screens created afterwards.
+## [method use] swaps in another set of values at runtime (story 044: light and dark).
+## Screens that are alive at the time hear of it through [method watch] and re-apply
+## their colors in place, keeping their state.
 ##
 ## Example:
 ## [codeblock]
 ## label.add_theme_color_override(&"font_color", UiPalette.current().text)
+## UiPalette.watch(_on_palette_changed)  # a method of the node: unwatched when it is freed
+##
+## func _on_palette_changed(palette: UiPalette) -> void:
+##     label.add_theme_color_override(&"font_color", palette.text)
 ## [/codeblock]
+## A lambda given to [method watch] stays connected until [method unwatch] is called with it.
 
+## The light palette file.
+const LIGHT_PATH: String = "res://src/data/palette_light.tres"
+## The dark palette file.
+const DARK_PATH: String = "res://src/data/palette_dark.tres"
 ## The palette file used until [method use] is called.
-const DEFAULT_PATH: String = "res://src/data/palette_light.tres"
+const DEFAULT_PATH: String = LIGHT_PATH
 
 @export_group("Surfaces")
 ## Screen background.
@@ -124,7 +134,15 @@ const DEFAULT_PATH: String = "res://src/data/palette_light.tres"
 ## Pencil-mark digit on [member candidate_mark].
 @export var on_candidate_mark: Color = Color.TRANSPARENT
 
+## Holds the signal behind [method watch] (a static function cannot own a signal).
+class _Notifier:
+	extends RefCounted
+	## Emitted after [method UiPalette.use] changed the palette in use.
+	signal palette_changed(palette: UiPalette)
+
+
 static var _current: UiPalette
+static var _notifier: _Notifier = _Notifier.new()
 
 
 ## The palette in use: the one given to [method use], else the one in [constant DEFAULT_PATH].
@@ -135,8 +153,27 @@ static func current() -> UiPalette:
 
 
 ## Makes [param palette] the one [method current] returns. Null goes back to the default file.
+## When that changes the palette in use, every [method watch] callback is called with it.
 static func use(palette: UiPalette) -> void:
+	var before: UiPalette = current()
 	_current = palette
+	var after: UiPalette = current()
+	if after != before:
+		_notifier.palette_changed.emit(after)
+
+
+## Calls [param callback] (taking the new [UiPalette]) each time [method use] changes the
+## palette in use. Connect a method of a node: the link goes away when the node is freed.
+## Watching twice with the same callback does nothing more.
+static func watch(callback: Callable) -> void:
+	if not _notifier.palette_changed.is_connected(callback):
+		_notifier.palette_changed.connect(callback)
+
+
+## Stops calling [param callback] (see [method watch]).
+static func unwatch(callback: Callable) -> void:
+	if _notifier.palette_changed.is_connected(callback):
+		_notifier.palette_changed.disconnect(callback)
 
 
 ## Loads the palette file at [param path]. Returns null (after push_error) when the

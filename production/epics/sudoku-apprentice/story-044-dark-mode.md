@@ -1,12 +1,12 @@
 # Story 044: Dark mode
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-12-06
 
 ## Context
 
@@ -38,6 +38,17 @@ User request (2026-11-29): create a dark mode.
 
 ---
 
+## System Theme Check (2026-12-05)
+
+Result: **the app can read the system theme.** Throwaway probe APK (Godot 4.7.2, separate package, uninstalled afterwards) on a real phone, model 2506BPN68G, Android 17, connected over USB; theme switched with `adb shell cmd uimode night yes|no`.
+
+- `DisplayServer.is_dark_mode_supported()` returned `true`; `DisplayServer.is_dark_mode()` matched the phone at launch.
+- `DisplayServer.set_system_theme_change_callback()` fired at once while the app was open, in both directions (dark to light, light to dark).
+- Evidence: `production/qa/evidence/story-044-dark-mode/probe-01-start.png`, `probe-02-light-while-open.png`, `probe-03-dark-after-return.png`.
+- The phone's theme was restored to dark, as it was before the check.
+
+---
+
 ## Implementation Notes
 
 - Add the dark values to story 042's palette. If a screen needs its own color change, the palette is missing an entry.
@@ -54,12 +65,38 @@ User request (2026-11-29): create a dark mode.
 
 ## Files
 
-- `src/data/` (palette)
-- `src/features/settings/`
-- `src/ui/`
-- `src/translations/en.pot`, `src/translations/pt_BR.po`
-- `tests/unit/`
-- `production/qa/evidence/story-044-dark-mode/`
+src/features/settings/settings_state.gd
+src/features/settings/settings_store.gd
+src/translations/en.pot
+src/translations/pt_BR.po
+src/ui/board/board_view.gd
+src/ui/board/cell_view.gd
+src/ui/daily/daily_screen.gd
+src/ui/lesson/lesson_screen.gd
+src/ui/navigation/main_navigator.gd
+src/ui/navigation/nav_bar.gd
+src/ui/navigation/nav_button.gd
+src/ui/navigation/page_header.gd
+src/ui/packs/packs_screen.gd
+src/ui/path/lesson_path.gd
+src/ui/path/path_node.gd
+src/ui/path/skill_path_screen.gd
+src/ui/practice/drill_screen.gd
+src/ui/practice/practice_screen.gd
+src/ui/settings/settings_screen.gd
+src/ui/settings/settings_screen.tscn
+src/ui/solver/picture_import_view.gd
+src/ui/solver/solver_screen.gd
+src/ui/ui_palette.gd
+tests/integration/app/app_root_test.gd
+tests/integration/app/keyboard_play_test.gd
+tests/integration/navigation/main_navigator_test.gd
+tests/unit/ui/palette_contrast_test.gd
+src/data/palette_dark.tres
+src/ui/app_theme.gd
+tests/integration/navigation/theme_switch_test.gd
+tests/unit/settings/settings_theme_test.gd
+tests/unit/ui/app_theme_test.gd
 
 ---
 
@@ -84,3 +121,13 @@ User request (2026-11-29): create a dark mode.
 
 - Depends on: `production/epics/sudoku-apprentice/story-042-shared-palette-blue-white.md`, `production/epics/sudoku-apprentice/story-043-tab-bar-and-lesson-path.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-06
+**Criteria**: 7/7 passing (none deferred)
+**Deviations**: Advisory: the boot splash and first frame still use Godot's default clear color; the data-load error message shown before the navigator exists does not follow the theme choice; the dark yellow highlight is an amber fill with a bright yellow border, to keep digits readable.
+**Test Evidence**: `production/qa/evidence/story-044-dark-mode/` (both themes in `en` and `pt_BR`, phone probe and live system switch)
+**Run result**: OBSERVED — every screen in both themes, and the real app on an Android 17 phone following the system theme live both ways, `production/qa/evidence/story-044-dark-mode/`
+**Reviewed by**: self, no independent review

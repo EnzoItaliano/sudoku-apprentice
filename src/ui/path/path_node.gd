@@ -76,7 +76,9 @@ func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
 	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 		add_theme_stylebox_override(style, empty)
+	_palette = UiPalette.current()
 	add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
+	UiPalette.watch(_on_palette_changed)
 	_name.add_theme_font_size_override(&"font_size", name_font_size)
 	_state.add_theme_font_size_override(&"font_size", state_font_size)
 	button_down.connect(queue_redraw)
@@ -129,6 +131,12 @@ func place(center: Vector2, label_on_right: bool, label_width: float) -> void:
 # the column; shrink it back once the label settles, so the text stays centred.
 func _fit_texts() -> void:
 	_texts.size = _texts_size
+
+
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
+	_apply_status()
 
 
 func _apply_status() -> void:

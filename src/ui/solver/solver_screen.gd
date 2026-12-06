@@ -78,6 +78,8 @@ const NO_ERROR: int = -1
 var session: SolverSession
 
 var _palette: UiPalette = UiPalette.current()
+## Palette role of the body text's color.
+var _body_role: StringName = &"text"
 var _solver: Solver
 var _puzzle_regex: RegEx = RegEx.create_from_string(PUZZLE_PATTERN)
 ## A [enum Solver.Status] whose message is shown, or [constant NO_ERROR].
@@ -115,7 +117,9 @@ var _import_view: PictureImportView
 
 func _ready() -> void:
 	_solver = Solver.new(TechniqueDetector.from_file(techniques_path))
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	_text_panel.resized.connect(_update_column)
 	_view.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_board_holder.resized.connect(_fit_board)
@@ -434,7 +438,7 @@ func _render() -> void:
 	else:
 		_render_step()
 	if _error != NO_ERROR:
-		_show_text(_error_text(), _palette.error_text)
+		_show_text(_error_text(), &"error_text")
 	_scroll.scroll_vertical = 0
 
 
@@ -443,7 +447,7 @@ func _render_editing() -> void:
 	_counter.text = ""
 	_view.highlight_cells(_conflicts)
 	_view.highlight_candidates([] as Array[Dictionary])
-	_show_text(tr("Type a puzzle on the board or paste it below, then press Solve."), _palette.text)
+	_show_text(tr("Type a puzzle on the board or paste it below, then press Solve."), &"text")
 
 
 func _render_step() -> void:
@@ -477,15 +481,15 @@ func _render_step() -> void:
 			cells.assign(step["cells"])
 			_view.highlight_cells(cells)
 			_view.highlight_candidates(marks)
-	var color: Color = _palette.text
+	var role: StringName = &"text"
 	if stuck_here:
 		parts.append(tr("The techniques in this app run out here. Show the rest fills the remaining cells by trial, with no explanation."))
 	elif at_end:
 		parts.append(tr("The puzzle is solved."))
 		if session.has_trial_steps():
 			parts.append(tr("The marked cells were found by trial, with no explanation."))
-		color = _palette.success_text if count > 0 and not step.get("trial", false) else _palette.text
-	_show_text("\n\n".join(parts), color)
+		role = &"success_text" if count > 0 and not step.get("trial", false) else &"text"
+	_show_text("\n\n".join(parts), role)
 
 	_set_enabled(_previous_button, pos > 0)
 	_set_enabled(_next_button, not at_end)
@@ -549,9 +553,11 @@ func _update_board_input() -> void:
 			and not _import_view.visible)
 
 
-func _show_text(text: String, color: Color) -> void:
+# Shows [param text] in the color of the palette [param role].
+func _show_text(text: String, role: StringName) -> void:
+	_body_role = role
 	_body.text = text
-	_body.add_theme_color_override(&"font_color", color)
+	_body.add_theme_color_override(&"font_color", _palette.get(role))
 
 
 func _set_enabled(button: Button, enabled: bool) -> void:
@@ -560,6 +566,14 @@ func _set_enabled(button: Button, enabled: bool) -> void:
 	button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 	if not enabled and button.has_focus():
 		button.release_focus()
+
+
+# Re-colors the screen in place (story 044): the puzzle, the shown step and the scroll
+# positions stay. The board and the picture import re-color themselves.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
+	_body.add_theme_color_override(&"font_color", _palette.get(_body_role))
 
 
 func _apply_style() -> void:

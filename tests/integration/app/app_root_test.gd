@@ -34,6 +34,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	RenderingServer.set_default_clear_color(ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color"))  # AppTheme.apply sets it
 	TranslationServer.set_locale(_old_locale)
 	DirAccess.remove_absolute(SAVE)
 

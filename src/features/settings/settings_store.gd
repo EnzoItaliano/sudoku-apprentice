@@ -7,7 +7,7 @@ extends RefCounted
 ## [codeblock]
 ## var store := SettingsStore.new()
 ## var settings := store.load_settings(SettingsStore.load_languages("res://src/data/languages.json"))
-## settings.apply()  # saves automatically whenever the language changes
+## settings.apply()  # saves automatically whenever the language or theme changes
 ## [/codeblock]
 
 ## Default save location (engine user storage).
@@ -94,7 +94,10 @@ func save(settings: SettingsState) -> bool:
 ## A missing file uses the system language when supported (a Portuguese system locale
 ## maps to pt_BR, matching on the part before "_" or "-"), else English. A corrupt,
 ## unknown-version or unsupported-language file gives English with a warning.
-## The returned state saves itself to this store whenever its language changes.
+## The theme is read from the same file: a missing key (files saved before story 044)
+## means [constant SettingsState.ThemeChoice.SYSTEM]; an unknown value also gives SYSTEM, with a
+## warning, and keeps the saved language.
+## The returned state saves itself to this store whenever its language or theme changes.
 ## Nothing is applied to [TranslationServer] here; call [method SettingsState.apply].
 func load_settings(supported: Array[String]) -> SettingsState:
 	var settings := SettingsState.new(supported)
@@ -107,10 +110,22 @@ func load_settings(supported: Array[String]) -> SettingsState:
 				and (parsed as Dictionary).get("language") is String \
 				and settings.is_supported((parsed as Dictionary)["language"]):
 			settings.language = (parsed as Dictionary)["language"]
+			settings.theme = _theme_from(parsed as Dictionary)
 		else:
 			push_warning("Settings file ignored (corrupt or unsupported): using defaults")
-	settings.language_changed.connect(func(_code: String) -> void: save(settings))
+	# The state keeps the store alive through these callbacks; the store holds the state
+	# only weakly, so the two do not keep each other alive (a reference cycle would leak).
+	var settings_ref: WeakRef = weakref(settings)
+	settings.language_changed.connect(func(_code: String) -> void: _save_ref(settings_ref))
+	settings.theme_changed.connect(func(_choice: SettingsState.ThemeChoice) -> void: _save_ref(settings_ref))
 	return settings
+
+
+# Saves the state behind [param settings_ref] while it still exists.
+func _save_ref(settings_ref: WeakRef) -> void:
+	var settings: SettingsState = settings_ref.get_ref() as SettingsState
+	if settings != null:
+		save(settings)
 
 
 ## Where the temporary file goes. Overridable so a test can make the write fail.
@@ -127,6 +142,18 @@ static func _language_for_locale(locale: String, supported: Array[String]) -> St
 		if code.get_slice("_", 0).to_lower() == base:
 			return code
 	return SettingsState.DEFAULT_LANGUAGE
+
+
+# The saved theme of [param data]; SYSTEM when missing or unknown.
+static func _theme_from(data: Dictionary) -> SettingsState.ThemeChoice:
+	if not data.has("theme"):
+		return SettingsState.ThemeChoice.SYSTEM
+	var value: Variant = data["theme"]
+	var index: int = SettingsState.theme_from_name(value) if value is String else -1
+	if index < 0:
+		push_warning("Saved theme %s is unknown: following the system" % str(value))
+		return SettingsState.ThemeChoice.SYSTEM
+	return index as SettingsState.ThemeChoice
 
 
 static func _is_version(value: Variant) -> bool:

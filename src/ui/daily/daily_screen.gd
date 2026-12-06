@@ -97,7 +97,9 @@ func restore_focus() -> void:
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	_start_button.pressed.connect(_on_start_pressed)
 	if _progress != null:
 		_progress.progress_changed.connect(refresh)
@@ -119,6 +121,12 @@ func _on_start_pressed() -> void:
 
 func _apply_texts() -> void:
 	_header.set_title(tr("Daily challenge"))
+
+
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
+	refresh()
 
 
 func _apply_style() -> void:

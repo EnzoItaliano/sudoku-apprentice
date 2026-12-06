@@ -53,6 +53,8 @@ signal practice_completed(technique_id: String)
 var session: PracticeSession
 
 var _palette: UiPalette = UiPalette.current()
+## Palette role of the message's color.
+var _message_role: StringName = &"text"
 var _library: PuzzleLibrary
 var _detector: TechniqueDetector
 var _locked: bool = false
@@ -73,7 +75,9 @@ var _shown_total: int = 0
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	_hint_button.pressed.connect(_on_hint_pressed)
 	_action_button.pressed.connect(_on_action_pressed)
 	_view.digit_placed.connect(_on_digit_placed)
@@ -122,7 +126,7 @@ func _start(library: PuzzleLibrary, technique_id: String) -> bool:
 	session.session_restarted.connect(_on_session_restarted)
 	_build_hearts()
 	_show_puzzle()
-	_show_text(tr("Fill the board. Every digit you place is checked."), _palette.text)
+	_show_text(tr("Fill the board. Every digit you place is checked."), &"text")
 	return true
 
 
@@ -154,7 +158,7 @@ func _on_digit_placed(cell: int, digit: int) -> void:
 		# Restore the previous entry (0 clears). After a restart the board was reset, so leave it.
 		if not _restarted:
 			_view.set_entry(cell, previous)
-			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, _palette.error_text)
+			_show_text(tr("%d does not fit in that cell. You lost a heart.") % digit, &"error_text")
 
 
 func _on_digit_cleared(cell: int) -> void:
@@ -178,7 +182,7 @@ func _on_hint_pressed() -> void:
 		return
 	var step: Dictionary = session.hint(_view.notes)
 	if step["stuck"]:
-		_show_text(tr("No hint is available for this position."), _palette.text)
+		_show_text(tr("No hint is available for this position."), &"text")
 		return
 	var marks: Array[Dictionary] = []
 	for entry: Dictionary in (step["placements"] as Array) + (step["eliminations"] as Array):
@@ -192,7 +196,7 @@ func _on_hint_pressed() -> void:
 	for entry: Dictionary in _detector.techniques:
 		if entry["id"] == step["technique"]:
 			technique_name = entry["name"]
-	_show_text(tr("Hint: %s. Look at the highlighted cells.") % tr(technique_name), _palette.info_text)
+	_show_text(tr("Hint: %s. Look at the highlighted cells.") % tr(technique_name), &"info_text")
 
 
 func _on_hearts_changed(_hearts: int) -> void:
@@ -210,10 +214,10 @@ func _on_puzzle_solved(_index: int) -> void:
 	_action_button.grab_focus()
 	if session.is_complete:
 		var done: String = tr("Puzzle solved. Well done!") if _single else tr("All puzzles solved. Practice complete!")
-		_show_text(done, _palette.success_text)
+		_show_text(done, &"success_text")
 		_action_button.text = tr("Finish")
 	else:
-		_show_text(tr("Puzzle solved!"), _palette.success_text)
+		_show_text(tr("Puzzle solved!"), &"success_text")
 		_action_button.text = tr("Next puzzle")
 
 
@@ -222,7 +226,7 @@ func _on_session_restarted() -> void:
 	_show_puzzle()
 	var text: String = tr("Out of hearts. The same puzzle starts again.") if _single \
 			else tr("Out of hearts. Practice restarts with fresh puzzles.")
-	_show_text(text, _palette.error_text)
+	_show_text(text, &"error_text")
 
 
 func _on_action_pressed() -> void:
@@ -230,7 +234,7 @@ func _on_action_pressed() -> void:
 		practice_completed.emit(session.technique_id)
 		return
 	_show_puzzle()
-	_show_text(tr("Fill the board. Every digit you place is checked."), _palette.text)
+	_show_text(tr("Fill the board. Every digit you place is checked."), &"text")
 
 
 func _build_hearts() -> void:
@@ -250,28 +254,44 @@ func _refresh_hearts() -> void:
 		i += 1
 
 
-func _show_text(text: String, color: Color) -> void:
+# Shows [param text] in the color of the palette [param role].
+func _show_text(text: String, role: StringName) -> void:
+	_message_role = role
 	_message.text = text
-	_message.add_theme_color_override(&"font_color", color)
+	_message.add_theme_color_override(&"font_color", _palette.get(role))
+
+
+# Re-colors the screen in place (story 044): the session, board and message stay.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_colors()
 
 
 func _apply_style() -> void:
-	var panel := UiStyle.flat_box(_palette.surface, 0)
-	panel.border_width_bottom = panel_edge_width
-	panel.border_color = _palette.surface_edge
-	_top_panel.add_theme_stylebox_override(&"panel", panel)
+	_apply_colors()
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, panel_margin)
 	_hearts_row.add_theme_constant_override(&"separation", 4)
 	_progress.add_theme_font_size_override(&"font_size", progress_font_size)
-	_progress.add_theme_color_override(&"font_color", _palette.text)
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
 	_message.custom_minimum_size.y = message_min_height
-	_style_button(_hint_button, _palette.secondary, _palette.on_secondary)
 	_hint_button.custom_minimum_size.x = hint_button_width
 	_hint_button.text = tr("Hint")
-	_style_button(_action_button, _palette.primary, _palette.on_primary)
 	_action_button.visible = false
+
+
+# Every palette color of the screen; the board colors itself.
+func _apply_colors() -> void:
+	var panel := UiStyle.flat_box(_palette.surface, 0)
+	panel.border_width_bottom = panel_edge_width
+	panel.border_color = _palette.surface_edge
+	_top_panel.add_theme_stylebox_override(&"panel", panel)
+	_progress.add_theme_color_override(&"font_color", _palette.text)
+	_style_button(_hint_button, _palette.secondary, _palette.on_secondary)
+	_style_button(_action_button, _palette.primary, _palette.on_primary)
+	_message.add_theme_color_override(&"font_color", _palette.get(_message_role))
+	if session != null:
+		_refresh_hearts()
 
 
 func _style_button(button: Button, color: Color, text_color: Color) -> void:

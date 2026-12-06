@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Contrast checks of the shipped palette (story 042), using the WCAG 2 contrast ratio.
+## Contrast checks of the shipped palettes, light (story 042) and dark (story 044), using
+## the WCAG 2 contrast ratio. Both palettes go through exactly the same checks.
 
 ## Smallest ratio for text, board digits and pencil marks.
 const MIN_TEXT_RATIO: float = 4.5
@@ -34,9 +35,17 @@ const FOCUSABLE_ROLES: Array[StringName] = [&"primary", &"secondary", &"complete
 		&"background"]
 
 
-func test_palette_text_pairs_reach_minimum_contrast() -> void:
+func test_palette_sets_every_role(path: String, test_parameters := [[UiPalette.LIGHT_PATH], [UiPalette.DARK_PATH]]) -> void:
+	# Arrange / Act: load_from rejects a palette that leaves a role unset
+	var palette: UiPalette = UiPalette.load_from(path)
+
+	# Assert
+	assert_object(palette).is_not_null()
+
+
+func test_palette_text_pairs_reach_minimum_contrast(path: String, test_parameters := [[UiPalette.LIGHT_PATH], [UiPalette.DARK_PATH]]) -> void:
 	# Arrange
-	var palette: UiPalette = UiPalette.load_from(UiPalette.DEFAULT_PATH)
+	var palette: UiPalette = UiPalette.load_from(path)
 	var failures: Array[String] = []
 
 	# Act
@@ -50,9 +59,9 @@ func test_palette_text_pairs_reach_minimum_contrast() -> void:
 	assert_array(failures).is_empty()
 
 
-func test_palette_focus_ring_stands_out_on_focusable_fills() -> void:
+func test_palette_focus_ring_stands_out_on_focusable_fills(path: String, test_parameters := [[UiPalette.LIGHT_PATH], [UiPalette.DARK_PATH]]) -> void:
 	# Arrange
-	var palette: UiPalette = UiPalette.load_from(UiPalette.DEFAULT_PATH)
+	var palette: UiPalette = UiPalette.load_from(path)
 	var failures: Array[String] = []
 
 	# Act
@@ -78,6 +87,38 @@ func test_use_replacement_palette_becomes_current() -> void:
 	# Assert
 	assert_object(during).is_same(replacement)
 	assert_object(after).is_not_same(replacement)
+
+
+func test_dark_palette_differs_from_light_on_surfaces() -> void:
+	# Arrange
+	var light: UiPalette = UiPalette.load_from(UiPalette.LIGHT_PATH)
+	var dark: UiPalette = UiPalette.load_from(UiPalette.DARK_PATH)
+
+	# Act / Assert: dark surfaces, light text
+	assert_bool(dark.background.get_luminance() < light.background.get_luminance()).is_true()
+	assert_bool(dark.text.get_luminance() > dark.background.get_luminance()).is_true()
+
+
+func test_use_tells_watchers_only_when_palette_changes() -> void:
+	# Arrange
+	var received: Array[UiPalette] = []
+	var watcher: Callable = func(palette: UiPalette) -> void: received.append(palette)
+	var dark: UiPalette = UiPalette.load_from(UiPalette.DARK_PATH)
+	UiPalette.use(null)
+	UiPalette.watch(watcher)
+
+	# Act
+	UiPalette.use(dark)
+	UiPalette.use(dark)
+	UiPalette.use(null)
+	UiPalette.unwatch(watcher)
+	UiPalette.use(dark)
+	UiPalette.use(null)
+
+	# Assert
+	assert_int(received.size()).is_equal(2)
+	assert_object(received[0]).is_same(dark)
+	assert_object(received[1]).is_same(UiPalette.current())
 
 
 # WCAG 2 contrast ratio of two opaque colors (1 to 21).

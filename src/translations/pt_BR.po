@@ -826,3 +826,18 @@ msgstr "Começar"
 
 msgid "Play again"
 msgstr "Jogar de novo"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Current theme"
+msgstr "Tema atual"

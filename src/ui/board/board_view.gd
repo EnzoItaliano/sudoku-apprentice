@@ -160,9 +160,11 @@ func _ready() -> void:
 	_cell_group.resize(BoardState.CELLS)
 	_cell_letter.resize(BoardState.CELLS)
 	_pencil_toggle.visible = show_pencil_toggle
+	_palette = UiPalette.current()
 	_background.color = _palette.background
 	_build_board()
 	_build_pad()
+	UiPalette.watch(_on_palette_changed)
 	_update_pad_dim()
 	resized.connect(_update_margins)
 	_update_margins()
@@ -376,10 +378,28 @@ func _update_margins() -> void:
 	_margin.add_theme_constant_override(&"margin_right", side)
 
 
-func _build_board() -> void:
+# Re-colors the board, its cells and the pad in place (story 044); entries, notes,
+# selection and highlights stay as they are.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_background.color = _palette.background
+	_style_frame()
+	_style_pad()
+	if _pad_cursor_shown:
+		_show_pad_cursor()
+	for view: CellView in _cells:
+		view.set_palette(palette)
+	_refresh()
+
+
+func _style_frame() -> void:
 	var frame_box := UiStyle.flat_box(_palette.grid_line, 12)
 	frame_box.set_content_margin_all(BOX_GAP)
 	_frame.add_theme_stylebox_override(&"panel", frame_box)
+
+
+func _build_board() -> void:
+	_style_frame()
 	_box_grid.add_theme_constant_override(&"h_separation", BOX_GAP)
 	_box_grid.add_theme_constant_override(&"v_separation", BOX_GAP)
 	_cells.resize(BoardState.CELLS)
@@ -420,8 +440,6 @@ func _build_pad() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override(&"font_size", pad_font_size)
-		_style_button(button, _palette.primary, _palette.primary_pressed,
-				_palette.on_primary, _palette.on_primary)
 		button.pressed.connect(enter_digit.bind(digit))
 		_digit_pad.add_child(button)
 		_pad_buttons.append(button)
@@ -430,9 +448,16 @@ func _build_pad() -> void:
 	_pencil_toggle.custom_minimum_size = Vector2(180.0, maxf(pad_button_height, MIN_TAP_SIZE))
 	_pencil_toggle.focus_mode = Control.FOCUS_NONE
 	_pencil_toggle.add_theme_font_size_override(&"font_size", 24)
+	_style_pad()
+	_pencil_toggle.toggled.connect(set_pencil_mode)
+
+
+func _style_pad() -> void:
+	for button: Button in _pad_buttons:
+		_style_button(button, _palette.primary, _palette.primary_pressed,
+				_palette.on_primary, _palette.on_primary)
 	_style_button(_pencil_toggle, _palette.secondary, _palette.primary_pressed,
 			_palette.on_secondary, _palette.on_primary)
-	_pencil_toggle.toggled.connect(set_pencil_mode)
 
 
 # Moves the gamepad digit by [param step] (wraps 1..9) and shows the pad ring.

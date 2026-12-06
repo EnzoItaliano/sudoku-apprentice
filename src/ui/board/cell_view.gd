@@ -177,6 +177,13 @@ func show_state(digit: int, is_given: bool, notes_mask: int, is_selected: bool,
 	_border_overlay.queue_redraw()
 
 
+## Colors the cell from [param palette] from the next [method show_state] on
+## ([BoardView] calls both when the palette in use changes).
+func set_palette(palette: UiPalette) -> void:
+	_palette = palette
+	_border_overlay.queue_redraw()
+
+
 ## The group look the cell shows now.
 func shown_group() -> Group:
 	return _group

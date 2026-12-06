@@ -69,6 +69,8 @@ var _last_id: String = ""
 var _queue: Array[Dictionary] = []
 var _index: int = 0
 var _practice: PracticeScreen
+## Palette role of the message's color.
+var _message_role: StringName = &"error_text"
 
 @onready var _list: VBoxContainer = %List
 @onready var _message: Label = %Message
@@ -117,8 +119,9 @@ func restore_focus() -> void:
 
 
 func _ready() -> void:
-	%Background.color = _palette.background
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	_play.visible = false
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	library = PackLibrary.from_file(packs_path, PuzzleLibrary.from_directory(puzzles_dir))
@@ -154,8 +157,6 @@ func _build_buttons() -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_down.connect(_on_pack_down)
 		button.pressed.connect(_on_pack_pressed.bind(entry["id"]))
-		var focus := UiStyle.focus_box(_palette.focus, corner_radius)
-		button.add_theme_stylebox_override(&"focus", focus)
 		_packs.add_child(button)
 		_buttons[entry["id"]] = button
 
@@ -182,6 +183,7 @@ func _refresh() -> void:
 			state = tr("Complete: %d of %d solved") % [solved, total]
 		var pack_name: String = entry["name"]
 		button.text = "%s\n%s" % [tr(pack_name), state]
+		button.add_theme_stylebox_override(&"focus", UiStyle.focus_box(_palette.focus, corner_radius))
 		var box := UiStyle.flat_box(fill, corner_radius)
 		for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 			button.add_theme_stylebox_override(style, box)
@@ -209,8 +211,7 @@ func _on_pack_pressed(pack_id: String) -> void:
 	var blocker: String = library.locked_by(pack_id, progress)
 	if not blocker.is_empty():
 		var blocker_name: String = _names[blocker]
-		_message.add_theme_color_override(&"font_color", _palette.error_text)
-		_message.text = tr("Locked. Finish \"%s\" first.") % tr(blocker_name)
+		_show_message(tr("Locked. Finish \"%s\" first.") % tr(blocker_name), &"error_text")
 		return
 	_message.text = ""
 	_last_id = pack_id
@@ -229,8 +230,7 @@ func _start_puzzle() -> void:
 	_practice.practice_completed.connect(_on_finish_pressed.unbind(1))
 	if not _practice.start_single(_queue[_index], _index + 1, _queue.size()):
 		close_pack()
-		_message.add_theme_color_override(&"font_color", _palette.error_text)
-		_message.text = tr("The puzzle could not be started.")
+		_show_message(tr("The puzzle could not be started."), &"error_text")
 		return
 	_practice.session.session_completed.connect(_on_puzzle_solved.bind(str(_queue[_index]["id"])))
 	_refresh_title()
@@ -253,8 +253,14 @@ func _on_finish_pressed() -> void:
 		_start_puzzle()
 		return
 	close_pack()
-	_message.add_theme_color_override(&"font_color", _palette.success_text)
-	_message.text = tr("Pack complete! You solved all %d puzzles.") % library.puzzles_for(_last_id).size()
+	_show_message(tr("Pack complete! You solved all %d puzzles.") % library.puzzles_for(_last_id).size(), &"success_text")
+
+
+# Shows [param text] in the color of the palette [param role].
+func _show_message(text: String, role: StringName) -> void:
+	_message_role = role
+	_message.add_theme_color_override(&"font_color", _palette.get(role))
+	_message.text = text
 
 
 func _free_practice() -> void:
@@ -263,9 +269,18 @@ func _free_practice() -> void:
 		_practice = null
 
 
+# Re-colors the list and the open puzzle's frame in place (the puzzle re-colors itself).
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
+	if library != null:
+		_refresh()
+
+
 func _apply_style() -> void:
+	%Background.color = _palette.background
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
-	_message.add_theme_color_override(&"font_color", _palette.error_text)
+	_message.add_theme_color_override(&"font_color", _palette.get(_message_role))
 	_message.custom_minimum_size.y = message_min_height
 	_pack_title.add_theme_font_size_override(&"font_size", message_font_size)
 	_pack_title.add_theme_color_override(&"font_color", _palette.text)

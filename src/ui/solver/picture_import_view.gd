@@ -76,6 +76,7 @@ var _board_active: bool = true
 
 var _importer: PictureImporter
 var _background: ColorRect
+var _panel: PanelContainer
 var _title: Label
 var _button_row: HFlowContainer
 var _primary: Button
@@ -97,7 +98,9 @@ func _ready() -> void:
 	_importer.read_finished.connect(show_result)
 	_importer.pick_cancelled.connect(_on_pick_cancelled)
 	_importer.picker_failed.connect(_on_picker_failed)
+	_palette = UiPalette.current()
 	_build()
+	UiPalette.watch(_on_palette_changed)
 	_primary.pressed.connect(_on_primary)
 	_secondary.pressed.connect(_on_secondary)
 	_tertiary.pressed.connect(close)
@@ -334,7 +337,6 @@ func _fit_board() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_background = ColorRect.new()
-	_background.color = _palette.background
 	add_child(_background)
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
@@ -343,10 +345,7 @@ func _build() -> void:
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
-	var panel_box := UiStyle.flat_box(_palette.surface, 0)
-	panel_box.border_width_bottom = panel_edge_width
-	panel_box.border_color = _palette.surface_edge
-	panel.add_theme_stylebox_override(&"panel", panel_box)
+	_panel = panel
 	layout.add_child(panel)
 	var panel_content := VBoxContainer.new()
 	panel_content.add_theme_constant_override(&"separation", row_gap)
@@ -354,21 +353,18 @@ func _build() -> void:
 	_title = Label.new()
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	panel_content.add_child(_title)
 	_button_row = HFlowContainer.new()
 	_button_row.add_theme_constant_override(&"h_separation", row_gap)
 	_button_row.add_theme_constant_override(&"v_separation", row_gap)
 	panel_content.add_child(_button_row)
-	_primary = _make_button(_palette.primary, _palette.on_primary)
-	_secondary = _make_button(_palette.secondary, _palette.on_secondary)
-	_tertiary = _make_button(_palette.secondary, _palette.on_secondary)
+	_primary = _make_button()
+	_secondary = _make_button()
+	_tertiary = _make_button()
 
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var bar: VScrollBar = _scroll.get_v_scroll_bar()
-	UiStyle.style_scrollbar(bar, _palette.scrollbar_track, _palette.scrollbar_grabber, _palette.primary_pressed, scrollbar_width)
 	layout.add_child(_scroll)
 	_content = BoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -399,6 +395,29 @@ func _build() -> void:
 	_board_holder.add_child(_board)
 	_board.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_board_holder.resized.connect(_fit_board)
+	_apply_colors()
+
+
+# Re-colors the view in place (story 044): the picture, the read grid and the state stay.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_colors()
+
+
+# Every palette color of the view; the grid colors itself.
+func _apply_colors() -> void:
+	_background.color = _palette.background
+	var panel_box := UiStyle.flat_box(_palette.surface, 0)
+	panel_box.border_width_bottom = panel_edge_width
+	panel_box.border_color = _palette.surface_edge
+	_panel.add_theme_stylebox_override(&"panel", panel_box)
+	_title.add_theme_color_override(&"font_color", _palette.title_text)
+	_color_button(_primary, _palette.primary, _palette.on_primary)
+	_color_button(_secondary, _palette.secondary, _palette.on_secondary)
+	_color_button(_tertiary, _palette.secondary, _palette.on_secondary)
+	UiStyle.style_scrollbar(_scroll.get_v_scroll_bar(), _palette.scrollbar_track, _palette.scrollbar_grabber,
+			_palette.primary_pressed, scrollbar_width)
+	_body.add_theme_color_override(&"font_color", _palette.error_text if _state == State.FAILED else _palette.text)
 
 
 func _with_margin(child: Control) -> MarginContainer:
@@ -409,12 +428,17 @@ func _with_margin(child: Control) -> MarginContainer:
 	return margin
 
 
-func _make_button(color: Color, text_color: Color) -> Button:
+func _make_button() -> Button:
 	var button := Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	button.add_theme_font_size_override(&"font_size", button_font_size)
+	_button_row.add_child(button)
+	return button
+
+
+func _color_button(button: Button, color: Color, text_color: Color) -> void:
 	var normal := UiStyle.flat_box(color, button_radius)
 	normal.content_margin_left = button_padding
 	normal.content_margin_right = button_padding
@@ -427,6 +451,4 @@ func _make_button(color: Color, text_color: Color) -> Button:
 	button.add_theme_stylebox_override(&"focus", focus)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		button.add_theme_color_override(color_name, text_color)
-	_button_row.add_child(button)
-	return button
 

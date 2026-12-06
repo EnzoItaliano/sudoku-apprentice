@@ -19,6 +19,9 @@ extends Control
 ## add_child(navigator)
 ## navigator.show_tab(NavBar.Tab.PACKS)
 ## [/codeblock]
+##
+## Given settings, it also owns the [AppTheme] that applies the theme choice (story 044):
+## [method setup] applies it at once, before any page is created.
 
 ## Emitted when Android Back is pressed on the Learn tab: the app should close.
 signal exit_requested
@@ -46,6 +49,7 @@ var _insets: Vector4 = Vector4.ZERO
 var _focus_cue: FocusCue
 ## True once [method set_safe_insets] replaced the display's own safe area.
 var _insets_injected: bool = false
+var _app_theme: AppTheme
 
 @onready var _top_fill: ColorRect = %TopFill
 @onready var _bottom_fill: ColorRect = %BottomFill
@@ -58,18 +62,26 @@ var _insets_injected: bool = false
 ## Supplies what the pages show. Call before the navigator enters the tree.
 ## [param learn_page] is an already created Learn page (not yet in the tree); without
 ## it one is created from [member path_scene_path]. Without [param settings] the
-## Settings tab cannot be opened.
+## Settings tab cannot be opened and the palette in use is left as it is; with them the
+## saved theme is applied here and followed from then on.
 func setup(progress: ProgressState, settings: SettingsState = null,
 		language_entries: Array[Dictionary] = [], learn_page: SkillPathScreen = null) -> void:
 	_progress = progress
 	_settings = settings
 	_language_entries = language_entries
+	if settings != null and _app_theme == null:
+		_app_theme = AppTheme.new(settings)
+		_app_theme.apply()
 	if learn_page != null:
 		_pages[NavBar.Tab.LEARN] = learn_page
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	%Background.color = _palette.background
+	UiPalette.watch(_on_palette_changed)
+	if _app_theme != null:
+		add_child(_app_theme)
 	var path: SkillPathScreen = _pages.get(NavBar.Tab.LEARN) as SkillPathScreen
 	if path == null:
 		path = (load(path_scene_path) as PackedScene).instantiate() as SkillPathScreen
@@ -93,6 +105,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _app_theme != null and _app_theme.get_parent() == null:
+		_app_theme.free()  # set up but never added to the tree: not freed with the navigator
+		return
 	if not is_node_ready():
 		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -182,6 +197,11 @@ func set_safe_insets(insets: Vector4) -> void:
 ## The tab bar.
 func nav_bar() -> NavBar:
 	return _bar
+
+
+## The theme applier made by [method setup] (null without settings).
+func app_theme() -> AppTheme:
+	return _app_theme
 
 
 ## The host of lessons, drills and the daily puzzle.
@@ -287,6 +307,13 @@ func _update_chrome() -> void:
 	_top_fill.color = _palette.surface if _tab == NavBar.Tab.SOLVER and not _flow.is_open() \
 			else _palette.header
 	_bottom_fill.color = _palette.surface if _bar.visible else _palette.background
+
+
+# Pages, the bar and the flow re-color themselves; this colors the shell around them.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	%Background.color = _palette.background
+	_update_chrome()
 
 
 func _refresh_page() -> void:

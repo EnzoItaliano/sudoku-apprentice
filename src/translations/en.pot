@@ -806,3 +806,18 @@ msgstr ""
 
 msgid "Play again"
 msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Current theme"
+msgstr ""

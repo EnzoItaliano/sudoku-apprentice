@@ -48,18 +48,23 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var palette: UiPalette = UiPalette.current()
-	add_theme_stylebox_override(&"panel", UiStyle.flat_box(palette.header, 0))
 	var height: float = maxf(header_height, BoardView.MIN_TAP_SIZE)
 	_title.get_parent().add_theme_constant_override(&"separation", header_gap)
 	_title.custom_minimum_size.y = height
 	_title.add_theme_font_size_override(&"font_size", title_font_size)
-	_title.add_theme_color_override(&"font_color", palette.on_header)
 	_back.custom_minimum_size = Vector2(back_button_width, height)
 	_back.add_theme_font_size_override(&"font_size", back_font_size)
-	UiStyle.style_button(_back, palette.secondary, palette.on_secondary, palette.focus, corner_radius)
+	_apply_colors(UiPalette.current())
+	UiPalette.watch(_apply_colors)
 	_back.text = tr("Back")
 	show_back(_back.visible)
+
+
+# Also called when the palette in use changes (story 044).
+func _apply_colors(palette: UiPalette) -> void:
+	add_theme_stylebox_override(&"panel", UiStyle.flat_box(palette.header, 0))
+	_title.add_theme_color_override(&"font_color", palette.on_header)
+	UiStyle.style_button(_back, palette.secondary, palette.on_secondary, palette.focus, corner_radius)
 
 
 func _notification(what: int) -> void:

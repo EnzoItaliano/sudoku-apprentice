@@ -44,6 +44,8 @@ var _open: Array[bool] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	resized.connect(_layout)
+	_palette = UiPalette.current()
+	UiPalette.watch(_on_palette_changed)
 
 
 ## Creates [param count] nodes, top to bottom, replacing any earlier ones.
@@ -76,6 +78,11 @@ func node_center(index: int) -> Vector2:
 ## Marks the node at [param index] as unlocked or locked, which styles the line to it.
 func set_open(index: int, open: bool) -> void:
 	_open[index] = open
+	queue_redraw()
+
+
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
 	queue_redraw()
 
 

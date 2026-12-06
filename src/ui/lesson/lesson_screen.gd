@@ -89,6 +89,8 @@ enum _Phase { EXPLAIN, PATTERN, PROMPT, DONE }
 @export var button_height: float = 52.0
 
 var _palette: UiPalette = UiPalette.current()
+## Palette role of the body text's color.
+var _body_role: StringName = &"text"
 var _lesson: Dictionary = {}
 var _board: BoardState
 var _answer: GuidedStep
@@ -107,7 +109,9 @@ var _step: int = 0
 
 
 func _ready() -> void:
+	_palette = UiPalette.current()
 	_apply_style()
+	UiPalette.watch(_on_palette_changed)
 	_button.pressed.connect(_on_primary_pressed)
 	_view.digit_placed.connect(_on_digit_placed)
 	_view.note_toggled.connect(_on_note_toggled)
@@ -192,11 +196,11 @@ func _enter_phase(phase: _Phase) -> void:
 	match phase:
 		_Phase.EXPLAIN:
 			_view.clear_highlights()
-			_show_text((_lesson["explain"] as Array)[_card], _palette.text)
+			_show_text((_lesson["explain"] as Array)[_card], &"text")
 			_set_button(next_label, true)
 		_Phase.PATTERN:
 			_show_view(_steps[_step])
-			_show_text(_steps[_step].text, _palette.text)
+			_show_text(_steps[_step].text, &"text")
 			_set_button(next_label, true)
 		_Phase.PROMPT:
 			_show_view(_turn_view)
@@ -204,10 +208,10 @@ func _enter_phase(phase: _Phase) -> void:
 			# player's own Pencil setting alone instead of silently resetting it.
 			if _answer.type == GuidedStep.TYPE_ELIMINATE:
 				_view.set_pencil_mode(true)
-			_show_text(_lesson["prompt"], _palette.text)
+			_show_text(_lesson["prompt"], &"text")
 			_set_button(finish_label, false)
 		_Phase.DONE:
-			_show_text(_lesson["success"], _palette.success_text)
+			_show_text(_lesson["success"], &"success_text")
 			_set_button(finish_label, true)
 	# Keep Enter / Space working: the primary button takes keyboard focus whenever it can be pressed.
 	if not _button.disabled:
@@ -263,7 +267,7 @@ func _on_note_toggled(cell: int, digit: int) -> void:
 	if _answer.type != GuidedStep.TYPE_ELIMINATE:
 		# Placement lesson with Pencil on: the tap changed a note, not a digit.
 		# Say so, otherwise nothing visible happens (the highlight hides the note).
-		_show_text(pencil_note_message, _palette.text)
+		_show_text(pencil_note_message, &"text")
 		return
 	# The answer note is always lit before the move, so toggling it erases it;
 	# toggling any other note is wrong whether it lights or erases it.
@@ -281,14 +285,16 @@ func _reject(verdict: GuidedStep.Verdict) -> void:
 		key = "wrong_cell"
 	elif verdict == GuidedStep.Verdict.WRONG_DIGIT:
 		key = "wrong_digit"
-	_show_text(_lesson[key], _palette.error_text)
+	_show_text(_lesson[key], &"error_text")
 	if _answer.type == GuidedStep.TYPE_ELIMINATE:
 		_view.set_pencil_mode(true)
 
 
-func _show_text(text: String, color: Color) -> void:
+# Shows [param text] (translated here) in the color of the palette [param role].
+func _show_text(text: String, role: StringName) -> void:
+	_body_role = role
 	_body.text = tr(text)
-	_body.add_theme_color_override(&"font_color", color)
+	_body.add_theme_color_override(&"font_color", _palette.get(role))
 
 
 func _set_button(label: String, enabled: bool) -> void:
@@ -298,6 +304,13 @@ func _set_button(label: String, enabled: bool) -> void:
 	_button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 	if not enabled and _button.has_focus():
 		_button.release_focus()
+
+
+# Re-colors the screen in place (story 044): the lesson step and the board stay.
+func _on_palette_changed(palette: UiPalette) -> void:
+	_palette = palette
+	_apply_style()
+	_body.add_theme_color_override(&"font_color", _palette.get(_body_role))
 
 
 func _apply_style() -> void:
