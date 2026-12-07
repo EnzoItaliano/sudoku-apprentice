@@ -821,3 +821,45 @@ msgstr ""
 
 msgid "Current theme"
 msgstr ""
+
+msgid "Daily challenge"
+msgstr ""
+
+msgid "Available: %d XP"
+msgstr ""
+
+msgid "Done today. You earned %d XP."
+msgstr ""
+
+msgid "The daily challenge could not be started."
+msgstr ""
+
+msgid "Puzzle solved. Well done!"
+msgstr ""
+
+msgid "Out of hearts. The same puzzle starts again."
+msgstr ""
+
+msgctxt "in"
+msgid "row %d"
+msgstr ""
+
+msgctxt "of"
+msgid "row %d"
+msgstr ""
+
+msgctxt "in"
+msgid "column %d"
+msgstr ""
+
+msgctxt "of"
+msgid "column %d"
+msgstr ""
+
+msgctxt "in"
+msgid "box %d"
+msgstr ""
+
+msgctxt "of"
+msgid "box %d"
+msgstr ""

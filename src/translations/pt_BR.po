@@ -35,7 +35,7 @@ msgstr "Bloqueada"
 
 #, c-format
 msgid "Locked. Finish \"%s\" first."
-msgstr "Bloqueada. Conclua \"%s\" primeiro."
+msgstr "Conclua \"%s\" primeiro."
 
 msgid "The lesson could not be started."
 msgstr "Não foi possível iniciar a lição."
@@ -383,35 +383,35 @@ msgstr "%s tem só um candidato restante, %d, então ele vai ali."
 
 #, c-format
 msgid "In %s, %d fits in only one cell, %s, so it goes there."
-msgstr "Em %s, o %d cabe em uma única célula, %s, então ele vai ali."
+msgstr "%s, o %d cabe em uma única célula, %s, então ele vai ali."
 
 #, c-format
 msgid "%s can only hold %s, so in %s those two digits belong to these two cells. Remove them from the other cells: %s."
-msgstr "%s só podem ter %s, então em %s esses dois dígitos pertencem a essas duas células. Remova-os das outras células: %s."
+msgstr "%s só podem ter %s, então %s esses dois dígitos pertencem a essas duas células. Remova-os das outras células: %s."
 
 #, c-format
 msgid "%s together can only hold %s, so in %s those three digits belong to these three cells. Remove them from the other cells: %s."
-msgstr "%s juntas só podem ter %s, então em %s esses três dígitos pertencem a essas três células. Remova-os das outras células: %s."
+msgstr "%s juntas só podem ter %s, então %s esses três dígitos pertencem a essas três células. Remova-os das outras células: %s."
 
 #, c-format
 msgid "In %s, %s can only go in %s, so those two cells hold no other digit. Remove: %s."
-msgstr "Em %s, %s só podem ir em %s, então essas duas células não têm outro dígito. Remova: %s."
+msgstr "%s, %s só podem ir em %s, então essas duas células não podem ter outros dígitos. Remova: %s."
 
 #, c-format
 msgid "In %s, %d can only go in %s, all inside %s. So %d cannot be anywhere else in %s: remove it from %s."
-msgstr "Em %s, o %d só pode ir em %s, todas dentro de %s. Então o %d não pode estar em nenhum outro lugar de %s: remova-o de %s."
+msgstr "%s, o %d só pode ir em %s, todas dentro %s. Então o %d não pode estar em nenhum outro lugar %s: remova-o de %s."
 
 #, c-format
 msgid "In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for both lines, so remove it from the other cells of %s: %s."
-msgstr "Em %s, o %d só pode ir em %s, que ficam apenas em %s. Essas células precisam ter o %d das duas linhas, então remova-o das outras células de %s: %s."
+msgstr "%s, o %d só pode ir em %s, que ficam apenas %s. Essas células precisam ter o %d das duas linhas, então remova-o das outras células %s: %s."
 
 #, c-format
 msgid "In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for all three lines, so remove it from the other cells of %s: %s."
-msgstr "Em %s, o %d só pode ir em %s, que ficam apenas em %s. Essas células precisam ter o %d das três linhas, então remova-o das outras células de %s: %s."
+msgstr "%s, o %d só pode ir em %s, que ficam apenas %s. Essas células precisam ter o %d das três linhas, então remova-o das outras células %s: %s."
 
 #, c-format
 msgid "The pivot %s holds %s. Its wings %s (%s) and %s (%s) each share one digit with it and both hold %d. Whatever the pivot is, one wing must be %d, so the cells that see both wings cannot hold it: %s."
-msgstr "O pivô %s tem %s. Suas asas %s (%s) e %s (%s) compartilham um dígito cada com ele e ambas têm o %d. Seja qual for o pivô, uma das asas será %d, então as células que veem as duas asas não podem tê-lo: %s."
+msgstr "O pivô %s tem %s. Cada uma das asas %s (%s) e %s (%s) compartilha um dígito com ele, e ambas têm o %d. Seja qual for o valor do pivô, uma das asas será %d, então as células que veem as duas asas não podem tê-lo: %s."
 
 #, c-format
 msgid "Link the cells where %d has only two places in a row, column or box: %s. Colour them in two alternating colours. Two cells of the same colour see each other, so that colour cannot be %d: remove it from %s."
@@ -841,3 +841,27 @@ msgstr "Escuro"
 
 msgid "Current theme"
 msgstr "Tema atual"
+
+msgctxt "in"
+msgid "row %d"
+msgstr "na linha %d"
+
+msgctxt "of"
+msgid "row %d"
+msgstr "da linha %d"
+
+msgctxt "in"
+msgid "column %d"
+msgstr "na coluna %d"
+
+msgctxt "of"
+msgid "column %d"
+msgstr "da coluna %d"
+
+msgctxt "in"
+msgid "box %d"
+msgstr "no bloco %d"
+
+msgctxt "of"
+msgid "box %d"
+msgstr "do bloco %d"

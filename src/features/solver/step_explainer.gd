@@ -18,8 +18,14 @@ extends RefCounted
 
 
 ## Returns the explanation of [param step] (a [method TechniqueDetector.next_step]
-## result) as found on [param board], the board BEFORE the step is applied.
+## result) as found on [param board], the board BEFORE the step is applied. The first
+## letter is upper case, because a translated unit phrase ("na linha 3") may open it.
 func explain(step: Dictionary, board: BoardState) -> String:
+	var text: String = _sentence(step, board)
+	return text.left(1).to_upper() + text.substr(1)
+
+
+func _sentence(step: Dictionary, board: BoardState) -> String:
 	var cells: Array = step["cells"]
 	var elims: Array = step["eliminations"]
 	match str(step["technique"]):
@@ -33,26 +39,26 @@ func explain(step: Dictionary, board: BoardState) -> String:
 			if unit < 0:
 				return ""
 			return tr("In %s, %d fits in only one cell, %s, so it goes there.") \
-					% [unit_name(unit), p["digit"], cell_name(p["cell"])]
+					% [unit_name(unit, &"in"), p["digit"], cell_name(p["cell"])]
 		"naked_pair":
 			var unit: int = _unit_with(cells, _elim_cells(elims))
 			if unit < 0:
 				return ""
 			return tr("%s can only hold %s, so in %s those two digits belong to these two cells. Remove them from the other cells: %s.") \
-					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit), _elims_text(elims)]
+					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit, &"in"), _elims_text(elims)]
 		"naked_triple":
 			var unit: int = _unit_with(cells, _elim_cells(elims))
 			if unit < 0:
 				return ""
 			return tr("%s together can only hold %s, so in %s those three digits belong to these three cells. Remove them from the other cells: %s.") \
-					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit), _elims_text(elims)]
+					% [_cells_text(cells), _digits_text(_union(board, cells)), unit_name(unit, &"in"), _elims_text(elims)]
 		"hidden_pair":
 			var keep: int = _union(board, cells) & ~_elim_mask(elims)
 			var unit: int = _hidden_subset_unit(board, cells, keep)
 			if unit < 0:
 				return ""
 			return tr("In %s, %s can only go in %s, so those two cells hold no other digit. Remove: %s.") \
-					% [unit_name(unit), _digits_text(keep), _cells_text(cells), _elims_text(elims)]
+					% [unit_name(unit, &"in"), _digits_text(keep), _cells_text(cells), _elims_text(elims)]
 		"pointing_pair":
 			var digit: int = elims[0]["digit"]
 			var target: int = _unit_with(cells, _elim_cells(elims))
@@ -63,15 +69,17 @@ func explain(step: Dictionary, board: BoardState) -> String:
 			if source < 0 or target < 0:
 				return ""
 			return tr("In %s, %d can only go in %s, all inside %s. So %d cannot be anywhere else in %s: remove it from %s.") \
-					% [unit_name(source), digit, _cells_text(cells), unit_name(target), digit, unit_name(target), _cells_text(_elim_cells(elims))]
+					% [unit_name(source, &"in"), digit, _cells_text(cells), unit_name(target, &"of"), digit, unit_name(target, &"of"), _cells_text(_elim_cells(elims))]
 		"x_wing":
-			var lines: Array[String] = _fish_lines(cells, elims)
+			var lines: Array[Array] = _fish_lines(cells, elims)
 			return tr("In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for both lines, so remove it from the other cells of %s: %s.") \
-					% [lines[0], elims[0]["digit"], _cells_text(cells), lines[1], elims[0]["digit"], lines[1], _cells_text(_elim_cells(elims))]
+					% [_units_text(lines[0], &"in"), elims[0]["digit"], _cells_text(cells), _units_text(lines[1], &"in"),
+					elims[0]["digit"], _units_text(lines[1], &"of"), _cells_text(_elim_cells(elims))]
 		"swordfish":
-			var lines: Array[String] = _fish_lines(cells, elims)
+			var lines: Array[Array] = _fish_lines(cells, elims)
 			return tr("In %s, %d can only go in %s, which lie in just %s. Those cells must hold %d for all three lines, so remove it from the other cells of %s: %s.") \
-					% [lines[0], elims[0]["digit"], _cells_text(cells), lines[1], elims[0]["digit"], lines[1], _cells_text(_elim_cells(elims))]
+					% [_units_text(lines[0], &"in"), elims[0]["digit"], _cells_text(cells), _units_text(lines[1], &"in"),
+					elims[0]["digit"], _units_text(lines[1], &"of"), _cells_text(_elim_cells(elims))]
 		"xy_wing":
 			var pivot: int = cells[0]
 			var a: int = cells[1]
@@ -101,18 +109,28 @@ func cell_name(cell: int) -> String:
 
 ## Names unit [param index] of [member BoardState.UNITS]: rows 0..8, columns
 ## 9..17, boxes 18..26 (boxes numbered 1..9 left to right, top to bottom).
-func unit_name(index: int) -> String:
+## [param context] picks the translated form for the phrase around it: [code]&"in"[/code]
+## (pt_BR "na linha 3"), [code]&"of"[/code] ("da linha 3") or empty ("linha 3").
+## English is the same for all three.
+func unit_name(index: int, context: StringName = &"") -> String:
 	if index < 9:
-		return tr("row %d") % (index + 1)
+		return tr("row %d", context) % (index + 1)
 	if index < 18:
-		return tr("column %d") % (index - 8)
-	return tr("box %d") % (index - 17)
+		return tr("column %d", context) % (index - 8)
+	return tr("box %d", context) % (index - 17)
 
 
 func _cells_text(cells: Array) -> String:
 	var names: PackedStringArray = []
 	for cell: int in cells:
 		names.append(cell_name(cell))
+	return ", ".join(names)
+
+
+func _units_text(units: Array, context: StringName) -> String:
+	var names: PackedStringArray = []
+	for unit: int in units:
+		names.append(unit_name(unit, context))
 	return ", ".join(names)
 
 
@@ -200,7 +218,7 @@ func _hidden_subset_unit(board: BoardState, cells: Array, keep: int) -> int:
 
 
 # [base lines, cover lines] of a fish: the eliminations lie in the cover lines.
-func _fish_lines(cells: Array, elims: Array) -> Array[String]:
+func _fish_lines(cells: Array, elims: Array) -> Array[Array]:
 	var rows: Array[int] = []
 	var cols: Array[int] = []
 	for cell: int in cells:
@@ -211,12 +229,6 @@ func _fish_lines(cells: Array, elims: Array) -> Array[String]:
 	rows.sort()
 	cols.sort()
 	var by_row: bool = cols.has(9 + int(elims[0]["cell"]) % 9) and not rows.has(int(elims[0]["cell"]) / 9)
-	var row_names: PackedStringArray = []
-	var col_names: PackedStringArray = []
-	for ui: int in rows:
-		row_names.append(unit_name(ui))
-	for ui: int in cols:
-		col_names.append(unit_name(ui))
 	if by_row:
-		return [", ".join(row_names), ", ".join(col_names)]
-	return [", ".join(col_names), ", ".join(row_names)]
+		return [rows, cols]
+	return [cols, rows]

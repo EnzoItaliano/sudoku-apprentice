@@ -1,12 +1,12 @@
 # Story 037: pt_BR review and template refresh
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Config/Data
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-12-07
 
 ## Context
 
@@ -49,10 +49,25 @@
 
 ---
 
+## Wording Approval (2026-12-07)
+
+Reviewed by the user, a native Brazilian Portuguese speaker (their own statement).
+
+- Packs: "Avançado" for "Expert" kept. The shared locked message is now `Conclua "%s" primeiro.`;
+  pack rows keep "Bloqueado" and the lesson path keeps "Bloqueada".
+- Solver: the 11 templates and the "L3C5" cell names approved, with two rewordings (hidden pair,
+  XY-Wing). Units now read "na linha 3" / "do bloco 2" instead of "Em linha 3" / "de bloco 2".
+- Picture import: approved as listed, including the clear-digit hint.
+
+---
+
 ## Files
 
-- `src/translations/en.pot`
-- `src/translations/pt_BR.po`
+src/features/solver/step_explainer.gd
+src/translations/en.pot
+src/translations/pt_BR.po
+tests/unit/localization/translation_coverage_test.gd
+tests/unit/solver/solver_engine_test.gd
 
 ---
 
@@ -77,3 +92,13 @@
 
 - Depends on: None
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-07
+**Criteria**: 5/5 passing (none deferred)
+**Deviations**: Advisory: long solver explanations need scrolling inside their box (predates this story); the unit fix changed `step_explainer.gd` in a translation-only story, with no specialist check.
+**Test Evidence**: `production/qa/evidence/story-037-ptbr-review-and-template-refresh/`; the user's wording approval above
+**Run result**: OBSERVED — pt_BR locked messages and the longest solver explanation of each technique, `production/qa/evidence/story-037-ptbr-review-and-template-refresh/`
+**Reviewed by**: self, no independent review

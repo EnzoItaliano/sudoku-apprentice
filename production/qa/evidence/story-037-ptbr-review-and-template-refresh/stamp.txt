@@ -1,0 +1,5 @@
+Reviewed-Content-Hash: src/features/solver/step_explainer.gd 7cc34867ea5724b92e1bee22d8058e694e132eab
+Reviewed-Content-Hash: src/translations/en.pot e7fb04ef356cfd4074c55f9de60ebb74adfdc12d
+Reviewed-Content-Hash: src/translations/pt_BR.po a1f66f5bc2f0ba75879cf50119c6fd9bc849e011
+Reviewed-Content-Hash: tests/unit/localization/translation_coverage_test.gd f548dc58b8ba4781cd6e56204e2792be13212a88
+Reviewed-Content-Hash: tests/unit/solver/solver_engine_test.gd 147cba71e83a92959c02bb95ff75823bea529afe

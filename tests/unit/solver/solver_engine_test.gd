@@ -231,6 +231,22 @@ func test_explain_hidden_single_gives_the_whole_sentence() -> void:
 	assert_str(text).is_equal("In column 3, 1 fits in only one cell, R8C3, so it goes there.")
 
 
+func test_explain_pt_br_units_take_their_article_and_start_the_sentence_capitalised() -> void:
+	# Arrange
+	TranslationServer.set_locale("pt_BR")
+	var explainer := StepExplainer.new()
+
+	# Act
+	var text: String = _solver().solve(STUCK_PUZZLE)["steps"][0]["explanation"]
+
+	# Assert: rows and columns are feminine, boxes masculine
+	assert_str(text).is_equal("Na coluna 3, o 1 cabe em uma única célula, L8C3, então ele vai ali.")
+	assert_str(explainer.unit_name(0, &"in")).is_equal("na linha 1")
+	assert_str(explainer.unit_name(26, &"in")).is_equal("no bloco 9")
+	assert_str(explainer.unit_name(13, &"of")).is_equal("da coluna 5")
+	assert_str(explainer.unit_name(26, &"of")).is_equal("do bloco 9")
+
+
 func test_explain_names_cells_and_units_as_players_read_them() -> void:
 	# Arrange
 	var explainer := StepExplainer.new()

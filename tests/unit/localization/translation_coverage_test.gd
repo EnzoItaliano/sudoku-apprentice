@@ -11,8 +11,10 @@ const TECHNIQUES_PATH: String = "res://src/data/techniques.json"
 const LESSONS_DIR: String = "res://src/data/lessons"
 const PACKS_PATH: String = "res://src/data/packs.json"
 const LESSON_KEYS: Array[String] = ["title", "prompt", "success", "wrong_cell", "wrong_digit", "wrong_generic"]
-## Finds tr("literal") calls; a literal may hold \" escapes.
-const TR_PATTERN: String = "\\btr\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)"
+## Finds tr("literal") and tr("literal", context) calls; a literal may hold \" escapes.
+## The context-free entry is checked here; the contextual unit phrases are checked by
+## the solver engine tests.
+const TR_PATTERN: String = "\\btr\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:\\)|, \\w+\\))"
 ## Finds exported String defaults named *_label or *_message (shown through tr() later).
 const EXPORT_PATTERN: String = "@export var \\w+_(?:label|message): String = \"((?:[^\"\\\\]|\\\\.)*)\""
 const PLACEHOLDER_PATTERN: String = "%[ds]"
