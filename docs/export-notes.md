@@ -97,11 +97,15 @@ package/unique_name="com.example.sudokuapprentice"
 package/name="Sudoku Apprentice"
 architectures/arm64-v8a=true
 screen/immersive_mode=true
+permissions/camera=true
 launcher_icons/main_192x192="res://assets/icon/android_main_192.png"
 launcher_icons/adaptive_foreground_432x432="res://assets/icon/android_adaptive_foreground_432.png"
 launcher_icons/adaptive_background_432x432="res://assets/icon/android_adaptive_background_432.png"
 launcher_icons/adaptive_monochrome_432x432="res://assets/icon/android_adaptive_monochrome_432.png"
 ```
+
+Camera (story 039): `permissions/camera=true` is needed for "Take a photo". The app asks for it only
+when the player chooses the camera.
 
 Icons (story 038): the project icon is `application/config/icon`, which also becomes the Web favicon.
 Sources are the SVG files in `assets/icon/source/`; render with `rsvg-convert -w N -h N`. Keep the

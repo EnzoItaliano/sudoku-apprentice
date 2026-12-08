@@ -2,7 +2,8 @@ class_name PictureImportView
 extends Control
 ## The picture-import flow shown over the solver screen (story 029, Brief MVP feature
 ## 11): choose a picture, wait while it is read, then correct the puzzle next to the
-## picture. Holds no game state: the accepted puzzle leaves through
+## picture. Where there is a camera (Android) a photo can be taken instead (story 039).
+## Holds no game state: the accepted puzzle leaves through
 ## [signal puzzle_accepted] and goes to [method SolverScreen.load_puzzle].
 ##
 ## States ([enum State]): [b]CHOOSING[/b] explains and offers the picker. [b]READING[/b]
@@ -11,11 +12,16 @@ extends Control
 ## highlighted; every cell can be changed, and the text asks the player to compare the
 ## whole grid, because a digit lost to glare can read as an empty cell with no mark.
 ## [b]FAILED[/b] offers another picture or typing the puzzle, and shows no puzzle.
+## [b]CAPTURING[/b] has a [CameraCaptureView] over the screen; its photo is read like a
+## chosen file. The CAMERA permission is asked for only on "Take a photo"; a refusal ends
+## in FAILED with its own message. A photo asked for from CORRECTING keeps that grid until
+## the new photo gives a puzzle: Back, Cancel and any failure return to it, the failure's
+## message above the correction text.
 ##
 ## Portrait stacks the picture over the grid in a scrolling page; a wide window puts
 ## them side by side. Keyboard and gamepad: [code]board_pencil[/code] (P, gamepad Y)
 ## moves between the grid and the buttons, as on the solver screen; [code]back[/code]
-## closes the view.
+## goes one step back ([method go_back]).
 
 ## The player accepted the corrected puzzle: 81 characters, '.' for blanks.
 signal puzzle_accepted(text: String)
@@ -32,7 +38,12 @@ enum State {
 	CORRECTING,
 	## No puzzle came out; two ways forward are offered.
 	FAILED,
+	## The capture screen is up.
+	CAPTURING,
 }
+
+## Why the camera gave no picture.
+enum CameraProblem { NONE, REFUSED, BROKEN }
 
 ## Width over height above which the picture and grid stand side by side.
 const WIDE_RATIO: float = 1.1
@@ -69,6 +80,17 @@ var _palette: UiPalette = UiPalette.current()
 var _state: State = State.CHOOSING
 var _failure: RecognitionResult.Failure = RecognitionResult.Failure.NONE
 var _picker_failed: bool = false
+var _camera_problem: CameraProblem = CameraProblem.NONE
+var _camera: CameraSource = CameraSource.new()
+var _camera_offered: bool = false
+## True between asking for the camera and Android's answer.
+var _awaiting_access: bool = false
+## True when the camera was chosen from the correction step, whose grid is kept.
+var _grid_kept: bool = false
+## True while the correction step reports a new photo that gave no puzzle.
+var _retake_failed: bool = false
+## [method Time.get_ticks_msec] at the capture tap while its photo is read, else -1.
+var _capture_tapped_msec: int = -1
 ## Cells still marked unsure; a cell leaves the list when the player changes it.
 var _unsure: Array[int] = []
 ## True while keys and pad drive the grid; false while they move over the buttons.
@@ -80,6 +102,8 @@ var _panel: PanelContainer
 var _title: Label
 var _button_row: HFlowContainer
 var _primary: Button
+var _camera_button: Button
+var _capture_view: CameraCaptureView
 var _secondary: Button
 var _tertiary: Button
 var _scroll: ScrollContainer
@@ -103,6 +127,11 @@ func _ready() -> void:
 	UiPalette.watch(_on_palette_changed)
 	_primary.pressed.connect(_on_primary)
 	_secondary.pressed.connect(_on_secondary)
+	_camera_button.pressed.connect(_on_camera_pressed)
+	_camera.access_answered.connect(_on_camera_access)
+	_capture_view.captured.connect(_on_captured)
+	_capture_view.left.connect(_on_capture_left)
+	_capture_view.failed.connect(_show_camera_problem.bind(CameraProblem.BROKEN))
 	_tertiary.pressed.connect(close)
 	_board.set_board(BoardState.new())
 	_board.digit_placed.connect(_on_cell_changed.unbind(1))
@@ -121,7 +150,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or event is InputEventJoypadMotion:
 		return
 	if event.is_action_pressed(&"back"):
-		close()
+		go_back()
 	elif _state == State.CORRECTING and event.is_action_pressed(&"board_pencil"):
 		_board_active = not _board_active
 		_apply_input_focus()
@@ -134,17 +163,44 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	_state = State.CHOOSING
 	_picker_failed = false
+	_camera_problem = CameraProblem.NONE
+	_retake_failed = false
+	_camera_offered = _camera.is_available()
 	show()
 	_render()
 
 
 ## Leaves the view, dropping any read in progress and any puzzle being corrected.
 func close() -> void:
+	_drop_camera()
 	_importer.cancel()
 	hide()
 	_board.set_board(BoardState.new())
 	_picture.texture = null
 	closed.emit()
+
+
+## One step back: from the capture screen to the choice, otherwise out of the view.
+func go_back() -> void:
+	if _capture_view.is_open():
+		_capture_view.close()
+		_on_capture_left()
+	else:
+		close()
+
+
+## Replaces the camera (for tests and the screenshot procedure). Call before
+## [method open].
+func use_camera(camera: CameraSource) -> void:
+	_drop_camera()
+	_camera.access_answered.disconnect(_on_camera_access)
+	_camera = camera
+	_camera.access_answered.connect(_on_camera_access)
+
+
+## The capture screen (for tests and the screenshot procedure).
+func capture_view() -> CameraCaptureView:
+	return _capture_view
 
 
 ## The current state.
@@ -159,6 +215,7 @@ func board_view() -> BoardView:
 
 ## Reads the file at [param path] as if the player had chosen it in the picker.
 func read_file(path: String) -> void:
+	_capture_tapped_msec = -1
 	_importer.read_file(path)
 
 
@@ -173,12 +230,20 @@ func corrected_puzzle() -> String:
 ## Moves on from a finished read: to the correction step, or to the failure message.
 func show_result(result: RecognitionResult) -> void:
 	_picker_failed = false
+	_camera_problem = CameraProblem.NONE
+	_retake_failed = false
 	if not result.found():
 		_failure = result.failure
+		if _grid_kept and _capture_tapped_msec >= 0:
+			_retake_failed = true
+			_return_to_correction()
+			_log_capture_time("failure message")
+			return
 		_state = State.FAILED
 		_picture.texture = null
 		_board.set_board(BoardState.new())
 		_render()
+		_log_capture_time("failure message")
 		return
 	_state = State.CORRECTING
 	_board_active = true
@@ -190,12 +255,92 @@ func show_result(result: RecognitionResult) -> void:
 	_board.highlight_cells(_unsure)
 	_render()
 	_scroll.scroll_vertical = 0
+	_log_capture_time("correction step")
+
+
+# One line per photo, for the time target of story 039 (read it with logcat).
+func _log_capture_time(reached: String) -> void:
+	if _capture_tapped_msec < 0:
+		return
+	print("Picture import: capture tap to %s: %d ms" % [reached, Time.get_ticks_msec() - _capture_tapped_msec])
+	_capture_tapped_msec = -1
+
+
+func _on_camera_pressed() -> void:
+	_grid_kept = _state == State.CORRECTING
+	_awaiting_access = true
+	_camera.request_access()
+
+
+func _on_camera_access(granted: bool) -> void:
+	# An answer that arrives after the player has left is dropped: no camera starts.
+	if not _awaiting_access:
+		return
+	_awaiting_access = false
+	if not is_visible_in_tree():
+		return
+	if not granted:
+		_show_camera_problem(CameraProblem.REFUSED)
+		return
+	_importer.cancel()
+	_state = State.CAPTURING
+	_render()
+	_capture_view.open(_camera)
+
+
+func _on_captured(picture: Image, quarter_turns: int, tapped_msec: int) -> void:
+	_capture_tapped_msec = tapped_msec
+	_importer.read_image(picture, quarter_turns)
+
+
+func _on_capture_left() -> void:
+	if _grid_kept:
+		_camera_problem = CameraProblem.NONE
+		_retake_failed = false
+		_return_to_correction()
+		return
+	_state = State.CHOOSING
+	_board.set_board(BoardState.new())
+	_picture.texture = null
+	_render()
+
+
+func _show_camera_problem(problem: CameraProblem) -> void:
+	_camera_problem = problem
+	_picker_failed = false
+	if _grid_kept:
+		_retake_failed = false
+		_return_to_correction()
+		return
+	_state = State.FAILED
+	_board.set_board(BoardState.new())
+	_picture.texture = null
+	_render()
+
+
+# Shows the correction step again with the grid, marks and picture as they were left.
+func _return_to_correction() -> void:
+	_state = State.CORRECTING
+	_render()
+	_scroll.scroll_vertical = 0
+
+
+# Forgets a pending permission answer and turns the camera off.
+func _drop_camera() -> void:
+	_awaiting_access = false
+	_capture_view.close()
+
+
+func _pick() -> void:
+	_awaiting_access = false
+	_capture_tapped_msec = -1
+	_importer.pick()
 
 
 func _on_primary() -> void:
 	match _state:
 		State.CHOOSING, State.FAILED:
-			_importer.pick()
+			_pick()
 		State.CORRECTING:
 			puzzle_accepted.emit(corrected_puzzle())
 
@@ -203,9 +348,14 @@ func _on_primary() -> void:
 func _on_secondary() -> void:
 	match _state:
 		State.CORRECTING:
-			_importer.pick()
+			_pick()
 		State.READING:
+			var retake: bool = _grid_kept and _capture_tapped_msec >= 0
+			_capture_tapped_msec = -1
 			_importer.cancel()
+			if retake:
+				_return_to_correction()
+				return
 			_state = State.CHOOSING
 			_render()
 		_:
@@ -213,6 +363,8 @@ func _on_secondary() -> void:
 
 
 func _on_read_started() -> void:
+	_camera_problem = CameraProblem.NONE
+	_retake_failed = false
 	_state = State.READING
 	_render()
 
@@ -227,6 +379,7 @@ func _on_picker_failed() -> void:
 	_board.set_board(BoardState.new())
 	_picture.texture = null
 	_picker_failed = true
+	_camera_problem = CameraProblem.NONE
 	_render()
 
 
@@ -242,12 +395,17 @@ func _render() -> void:
 	_board_holder.visible = correcting
 	_tertiary.visible = correcting
 	_primary.visible = _state != State.READING
+	_camera_button.visible = _camera_offered and _state != State.READING
+	_camera_button.text = tr("Take a photo")
 	_body.remove_theme_color_override(&"font_color")
 	_body.add_theme_color_override(&"font_color", _palette.error_text if _state == State.FAILED else _palette.text)
 	match _state:
 		State.CHOOSING:
 			_title.text = tr("Read a puzzle from a picture")
-			_body.text = tr("Choose a picture of a printed sudoku. Straight-on pictures work best. The picture stays on this device.")
+			if _camera_offered:
+				_body.text = tr("Choose a picture of a printed sudoku, or take a photo of one. Straight-on pictures work best. The picture stays on this device.")
+			else:
+				_body.text = tr("Choose a picture of a printed sudoku. Straight-on pictures work best. The picture stays on this device.")
 			_primary.text = tr("Choose picture")
 			_secondary.text = tr("Cancel")
 		State.READING:
@@ -265,20 +423,31 @@ func _render() -> void:
 			_body.text = _failure_text()
 			_primary.text = tr("Try another picture")
 			_secondary.text = tr("Type the puzzle")
+			if _camera_problem != CameraProblem.NONE:
+				_title.text = tr("No photo from the camera")
+				_primary.text = tr("Choose picture")
 	_share_button_row()
 	_update_layout()
 	_apply_input_focus()
 
 
 func _correction_text() -> String:
-	return "\n\n".join([
+	var parts: Array[String] = []
+	if _camera_problem != CameraProblem.NONE or _retake_failed:
+		parts.append(_failure_text())
+	parts.append_array([
 		tr("Compare the whole grid with the picture, not only the marked cells: a digit that was hard to see can be missing with no mark. Tap any cell to change it. To empty a cell, tap it, then tap its digit again."),
 		tr("Cells marked to check: %d") % _unsure.size(),
 		tr("Straight-on pictures work best."),
 	])
+	return "\n\n".join(parts)
 
 
 func _failure_text() -> String:
+	if _camera_problem == CameraProblem.REFUSED:
+		return tr("The app is not allowed to use the camera. Android stops asking after repeated refusals: to take a photo, allow the camera for this app in the system settings. You can still choose a picture, or type the puzzle on the board.")
+	if _camera_problem == CameraProblem.BROKEN:
+		return tr("The camera could not be used. Try again, choose a picture, or type the puzzle on the board.")
 	if _picker_failed:
 		return tr("The picture chooser could not be opened. Try again, or type the puzzle on the board.")
 	if _failure == RecognitionResult.Failure.UNREADABLE:
@@ -305,7 +474,7 @@ func _apply_input_focus() -> void:
 # fit (as on the solver screen).
 func _share_button_row() -> void:
 	var font: Font = _primary.get_theme_font(&"font")
-	for button: Button in [_primary, _secondary, _tertiary]:
+	for button: Button in [_primary, _camera_button, _secondary, _tertiary]:
 		var need: float = ceilf(font.get_string_size(
 				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button_font_size).x) + 2.0 * button_padding
 		button.custom_minimum_size.x = need
@@ -359,6 +528,7 @@ func _build() -> void:
 	_button_row.add_theme_constant_override(&"v_separation", row_gap)
 	panel_content.add_child(_button_row)
 	_primary = _make_button()
+	_camera_button = _make_button()
 	_secondary = _make_button()
 	_tertiary = _make_button()
 
@@ -395,7 +565,21 @@ func _build() -> void:
 	_board_holder.add_child(_board)
 	_board.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_board_holder.resized.connect(_fit_board)
+	_build_capture_view()
 	_apply_colors()
+
+
+func _build_capture_view() -> void:
+	_capture_view = CameraCaptureView.new()
+	_capture_view.panel_edge_width = panel_edge_width
+	_capture_view.title_font_size = title_font_size
+	_capture_view.body_font_size = body_font_size
+	_capture_view.button_font_size = button_font_size
+	_capture_view.panel_margin = panel_margin
+	_capture_view.row_gap = row_gap
+	_capture_view.button_radius = button_radius
+	_capture_view.button_height = button_height
+	add_child(_capture_view)
 
 
 # Re-colors the view in place (story 044): the picture, the read grid and the state stay.
@@ -413,6 +597,7 @@ func _apply_colors() -> void:
 	_panel.add_theme_stylebox_override(&"panel", panel_box)
 	_title.add_theme_color_override(&"font_color", _palette.title_text)
 	_color_button(_primary, _palette.primary, _palette.on_primary)
+	_color_button(_camera_button, _palette.secondary, _palette.on_secondary)
 	_color_button(_secondary, _palette.secondary, _palette.on_secondary)
 	_color_button(_tertiary, _palette.secondary, _palette.on_secondary)
 	UiStyle.style_scrollbar(_scroll.get_v_scroll_bar(), _palette.scrollbar_track, _palette.scrollbar_grabber,

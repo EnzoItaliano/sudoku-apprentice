@@ -531,6 +531,30 @@ msgstr ""
 msgid "Straight-on pictures work best."
 msgstr ""
 
+msgid "Take a photo"
+msgstr ""
+
+msgid "Capture"
+msgstr ""
+
+msgid "Starting the camera..."
+msgstr ""
+
+msgid "Hold the phone straight over the puzzle and fit the whole grid inside the square."
+msgstr ""
+
+msgid "Choose a picture of a printed sudoku, or take a photo of one. Straight-on pictures work best. The picture stays on this device."
+msgstr ""
+
+msgid "No photo from the camera"
+msgstr ""
+
+msgid "The app is not allowed to use the camera. Android stops asking after repeated refusals: to take a photo, allow the camera for this app in the system settings. You can still choose a picture, or type the puzzle on the board."
+msgstr ""
+
+msgid "The camera could not be used. Try again, choose a picture, or type the puzzle on the board."
+msgstr ""
+
 msgid "The picture chooser could not be opened. Try again, or type the puzzle on the board."
 msgstr ""
 

@@ -1,6 +1,7 @@
 class_name PictureImporter
 extends Node
-## Gets a picture from the player and reads it off the main thread.
+## Gets a picture from the player (a file, or a camera frame through
+## [method read_image]) and reads it off the main thread.
 ##
 ## [method pick] opens the system's file picker: on Android that is the document picker
 ## (the player grants access to the one chosen file, so the app needs no storage
@@ -26,6 +27,8 @@ signal pick_cancelled
 ## The picker could not be opened on this device.
 signal picker_failed
 
+## JPEG quality a camera frame is encoded with, in memory, for the recognizer.
+const FRAME_JPEG_QUALITY: float = 0.95
 ## Files larger than this many bytes are refused without decoding.
 const MAX_FILE_BYTES: int = 64 * 1024 * 1024
 ## Extensions offered by the picker (the ones [PictureDecoder] reads).
@@ -82,12 +85,29 @@ func pick() -> void:
 ## Starts reading the file at [param path] (a path or a content URI from the picker).
 ## A read already running stops at its next stage and its result is not delivered.
 func read_file(path: String) -> void:
+	var generation: int = _next_generation()
+	_start(generation, _work.bind(path, generation))
+
+
+## Starts reading [param frame], a camera frame that [param quarter_turns] clockwise
+## quarter turns make upright. As [method read_file] otherwise. The importer takes the
+## image over and changes it; it is never written to disk.
+func read_image(frame: Image, quarter_turns: int) -> void:
+	var generation: int = _next_generation()
+	_start(generation, _work_frame.bind(frame, quarter_turns, generation))
+
+
+# Makes any earlier read stale and returns the number of the new one.
+func _next_generation() -> int:
 	_generation_lock.lock()
 	_generation += 1
 	_generation_lock.unlock()
+	return _generation
+
+
+func _start(generation: int, work: Callable) -> void:
 	_busy = true
-	var generation: int = _generation
-	_tasks[generation] = WorkerThreadPool.add_task(_work.bind(path, generation), false, "picture import")
+	_tasks[generation] = WorkerThreadPool.add_task(work, false, "picture import")
 	read_started.emit()
 
 
@@ -137,6 +157,17 @@ func _open_engine_dialog(generation: int) -> void:
 # Runs on a worker thread: touches nothing in the scene tree.
 func _work(path: String, generation: int) -> void:
 	var result: RecognitionResult = _recognizer.recognize(_read_bytes(path), _is_stale.bind(generation))
+	_finish.call_deferred(generation, result)
+
+
+# Runs on a worker thread. The recognizer takes file content, so the frame is encoded
+# in memory.
+func _work_frame(frame: Image, quarter_turns: int, generation: int) -> void:
+	var bytes := PackedByteArray()
+	if not _is_stale(generation):
+		CameraSource.turn_upright(frame, quarter_turns)
+		bytes = frame.save_jpg_to_buffer(FRAME_JPEG_QUALITY)
+	var result: RecognitionResult = _recognizer.recognize(bytes, _is_stale.bind(generation))
 	_finish.call_deferred(generation, result)
 
 

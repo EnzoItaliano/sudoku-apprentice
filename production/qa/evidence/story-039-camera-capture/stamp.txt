@@ -1,0 +1,8 @@
+Reviewed-Content-Hash: src/features/picture_import/camera_source.gd 89bbc0e32d18921f1e953269e1989ee95bde5b5f
+Reviewed-Content-Hash: src/features/picture_import/picture_importer.gd 8fc4183aec91b1f407b802b2b89e9d39784a70d5
+Reviewed-Content-Hash: src/ui/solver/camera_capture_view.gd e61d85a3dca59fc6bf8b05c2c66df7873be54e2e
+Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd 65ae2114495067a829afb7dcc651eeaf209df8be
+Reviewed-Content-Hash: src/ui/solver/solver_screen.gd f2a45df671aa81cfe87e48a34ab5ed246c3dde56
+Reviewed-Content-Hash: src/translations/en.pot 0f8d52ceb3f1c55e3559a84288814700cf66ecb4
+Reviewed-Content-Hash: src/translations/pt_BR.po cb6524f9ec3bde087fbbf2c91d6489bd5373097f
+Reviewed-Content-Hash: docs/export-notes.md 9d681c24dea30f66bda04e54bf87f394b5f5904c

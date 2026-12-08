@@ -199,11 +199,12 @@ func open_picture_import() -> void:
 	_update_board_input()
 
 
-## Closes the picture-import flow if it is open. Returns false when it was not.
+## One step back in the picture-import flow if it is open (the capture screen first,
+## then the flow). Returns false when it was not open.
 func close_picture_import() -> bool:
 	if not _import_view.visible:
 		return false
-	_import_view.close()
+	_import_view.go_back()
 	return true
 
 

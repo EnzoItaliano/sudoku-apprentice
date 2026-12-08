@@ -1,12 +1,12 @@
 # Story 039: Camera capture for picture import
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-12-08
 
 ## Context
 
@@ -38,6 +38,44 @@
 
 ---
 
+## Camera Check (2026-12-08)
+
+Result: **a readable photo can be captured.** Throwaway probe APK (Godot 4.7.2, own package,
+uninstalled afterwards) on a real phone, model 2506BPN68G.
+
+- With `CameraServer.monitoring_feeds = true`, two feeds are listed (BACK, FRONT) **before** the
+  `CAMERA` permission is granted. `SceneTree.on_request_permissions_result` reports a refusal.
+- The back feed offers up to 4096x3072 (`YUV_420_888`). `set_format(i, {})` then
+  `feed_is_active = true` delivers frames; datatype `FEED_YCBCR_SEP`.
+- A `CameraTexture` with `which_feed = CameraServer.FEED_Y_IMAGE` returns the full frame from
+  `get_image()` as `FORMAT_R8` (184 ms). That plane is the grayscale photo.
+- The frame is in sensor orientation (feed transform is a quarter turn); one clockwise
+  `rotate_90` made it upright with the phone held in portrait.
+- `SudokuRecognizer` found the grid on the first try and read all 22 printed digits of a printed
+  puzzle; it also put 2 digits in empty cells (print showing through from the back of the page).
+  Recognition took 1264 ms. The probe's 5.9 s total included a slow pixel loop and a PNG save that
+  the feature does not need.
+
+---
+
+## Phone Result (2026-12-08)
+
+Signed release on the same phone, taps by the user, screenshots and log over adb.
+
+- The choice screen offers "Tirar foto" (`01`); refusing the permission shows the message and keeps
+  choosing and typing available (`02`).
+- After allowing for the first time the capture screen stays open, upright, with the guide (`03`).
+- HOME and return: camera off, back on the choice screen.
+- Capture to the correction step: **962 ms** (one measurement; target under 2000 ms) (`04`).
+- From the correction step, "Tirar foto" then Back keeps the player's edit.
+- The user approved the new pt_BR strings as written.
+
+Not checked on a device: a camera that disconnects mid-use, and a phone or desktop without a camera
+(desktop offers no camera by design: Android only). That the photo is never written to disk is from
+the code (encoded in memory), not observed on the phone.
+
+---
+
 ## Implementation Notes
 
 - From story 029's check: no call was found that opens the phone's camera app and returns a photo. `CameraServer` gives a live feed, which would need the `CAMERA` permission and a capture screen of our own. That came from knowledge of the engine, not from a test, so confirm it first.
@@ -59,11 +97,15 @@
 
 ## Files
 
-- `src/features/picture_import/` (new: camera capture)
-- `src/ui/solver/picture_import_view.gd`
-- `src/translations/en.pot`, `src/translations/pt_BR.po`
-- `export_presets.cfg` (gitignored; `CAMERA` permission)
-- `production/qa/evidence/story-039-camera-capture/`
+src/features/picture_import/camera_source.gd
+src/features/picture_import/picture_importer.gd
+src/ui/solver/camera_capture_view.gd
+src/ui/solver/picture_import_view.gd
+src/ui/solver/solver_screen.gd
+src/translations/en.pot
+src/translations/pt_BR.po
+docs/export-notes.md
+export_presets.cfg (gitignored)
 
 ---
 
@@ -88,3 +130,13 @@
 
 - Depends on: `production/epics/sudoku-apprentice/story-029-picture-import-feature.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-08
+**Criteria**: 9/9 passing (none deferred)
+**Deviations**: Advisory: that the photo is never written to storage was confirmed from the code only; no camera-less phone or mid-use camera failure was tried; the option is Android only, the preview is grayscale, and the app now declares the CAMERA permission for all users.
+**Test Evidence**: `production/qa/evidence/story-039-camera-capture/`
+**Run result**: OBSERVED — choice, refused-permission message, live capture screen and correction step (962 ms) on a real phone, `production/qa/evidence/story-039-camera-capture/`
+**Reviewed by**: self, no independent review (GDScript specialist engine check during development)

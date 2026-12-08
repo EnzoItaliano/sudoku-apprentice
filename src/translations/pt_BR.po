@@ -551,6 +551,30 @@ msgstr "Células marcadas para conferir: %d"
 msgid "Straight-on pictures work best."
 msgstr "Imagens tiradas bem de frente funcionam melhor."
 
+msgid "Take a photo"
+msgstr "Tirar foto"
+
+msgid "Capture"
+msgstr "Capturar"
+
+msgid "Starting the camera..."
+msgstr "Iniciando a câmera..."
+
+msgid "Hold the phone straight over the puzzle and fit the whole grid inside the square."
+msgstr "Segure o celular bem de frente para o quebra-cabeça e encaixe a grade inteira dentro do quadrado."
+
+msgid "Choose a picture of a printed sudoku, or take a photo of one. Straight-on pictures work best. The picture stays on this device."
+msgstr "Escolha uma imagem de um sudoku impresso ou tire uma foto de um. Imagens tiradas bem de frente funcionam melhor. A imagem fica neste dispositivo."
+
+msgid "No photo from the camera"
+msgstr "Nenhuma foto da câmera"
+
+msgid "The app is not allowed to use the camera. Android stops asking after repeated refusals: to take a photo, allow the camera for this app in the system settings. You can still choose a picture, or type the puzzle on the board."
+msgstr "O app não tem permissão para usar a câmera. O Android para de perguntar depois de várias recusas: para tirar uma foto, permita o uso da câmera para este app nas configurações do sistema. Você ainda pode escolher uma imagem ou digitar o quebra-cabeça no tabuleiro."
+
+msgid "The camera could not be used. Try again, choose a picture, or type the puzzle on the board."
+msgstr "Não foi possível usar a câmera. Tente de novo, escolha uma imagem ou digite o quebra-cabeça no tabuleiro."
+
 msgid "The picture chooser could not be opened. Try again, or type the puzzle on the board."
 msgstr "Não foi possível abrir o seletor de imagens. Tente de novo ou digite o quebra-cabeça no tabuleiro."
 
