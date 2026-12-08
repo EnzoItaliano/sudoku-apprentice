@@ -68,3 +68,5 @@ Technique detector first (riskiest), then puzzle set, board UI, lesson flow, pra
 | 042 | Shared palette with blue and white main colors | UI | Ready | N/A |
 | 043 | Bottom tab bar and winding lesson path | UI | Ready | N/A |
 | 044 | Dark mode | UI | Ready | N/A |
+| 045 | Sideways pictures are never read as a wrong puzzle | Logic | Ready | N/A |
+| 046 | Text size setting | UI | Ready | N/A |
