@@ -1,12 +1,12 @@
 # Story 038: App icon
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-06
+> **Last Updated**: 2026-12-08
 
 ## Context
 
@@ -50,10 +50,10 @@
 
 ## Files
 
-- `assets/` (new: icon files)
-- `project.godot`
-- `export_presets.cfg` (gitignored)
-- `production/qa/evidence/story-038-app-icon/`
+assets/icon/ (icons, imports and SVG sources)
+project.godot
+docs/export-notes.md
+export_presets.cfg (gitignored)
 
 ---
 
@@ -78,3 +78,13 @@
 
 - Depends on: None
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-08
+**Criteria**: 4/4 passing (none deferred)
+**Deviations**: Advisory: the colour launcher icon was not seen on a phone (the test phone uses a black-and-white icon theme); the Web favicon was checked as the exported file, not in a browser tab.
+**Test Evidence**: `production/qa/evidence/story-038-app-icon/`; sign-off in `production/qa/evidence/story-038-app-icon-evidence.md`
+**Run result**: OBSERVED — new icon in the app drawer of a real phone and in the exported Android and Web icon files, `production/qa/evidence/story-038-app-icon/`
+**Reviewed by**: self, no independent review

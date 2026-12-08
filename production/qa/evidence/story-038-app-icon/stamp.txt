@@ -1,0 +1,11 @@
+Reviewed-Content-Hash: assets/icon/android_adaptive_background_432.png 430d1f238b93d25b570335c034e14afd7de25cfa
+Reviewed-Content-Hash: assets/icon/android_adaptive_foreground_432.png 78d07c28f83edad8c20d1634b87e2f505752a611
+Reviewed-Content-Hash: assets/icon/android_adaptive_monochrome_432.png 39b7a87c5299ef9cb94c3f44f43ef280e51f8290
+Reviewed-Content-Hash: assets/icon/android_main_192.png 018158ae00ce732840b814456c8663278ab686c1
+Reviewed-Content-Hash: assets/icon/icon.png 679d20a53ff7ea3c02f1313579046435820bc0b4
+Reviewed-Content-Hash: assets/icon/source/adaptive_background.svg ca76e2588eadaa6b08df8a95c329b79c5655d7e9
+Reviewed-Content-Hash: assets/icon/source/adaptive_foreground.svg c7563705e287977f64bbedd17fc3cff0679fb729
+Reviewed-Content-Hash: assets/icon/source/adaptive_monochrome.svg 39440ce6db0db9a6e642df8ef883edab944a4208
+Reviewed-Content-Hash: assets/icon/source/icon.svg c9ef0246cc1484f150eaf7d03c86d5667cbe3b44
+Reviewed-Content-Hash: project.godot e21857f5ce322929cc8444b3e5ee1bb53465a8fb
+Reviewed-Content-Hash: docs/export-notes.md c3d088d1fa691419da33137b69dec073eca5107f
