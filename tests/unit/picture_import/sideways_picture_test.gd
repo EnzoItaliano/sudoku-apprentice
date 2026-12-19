@@ -52,3 +52,22 @@ func test_turned_picture_preview_is_upright() -> void:
 	var upright: RecognitionResult = SudokuRecognizer.new().recognize(_turned(SAMPLE_FILES[0], 0))
 	var turned: RecognitionResult = SudokuRecognizer.new().recognize(_turned(SAMPLE_FILES[0], 1))
 	assert_vector(Vector2(turned.preview.get_size())).is_equal_approx(Vector2(upright.preview.get_size()), Vector2(3, 3))
+
+
+## A rough picture (shrunk, blurred by the resize, saved as a poor JPEG) turned each way: a
+## puzzle is read the right way up, and every cell that differs from the answer is flagged.
+func test_rough_picture_turned_every_way_reads_upright_or_flags_its_mistakes() -> void:
+	var answers: Dictionary = _answers()
+	for quarters: int in 4:
+		var image: Image = Image.load_from_file(SAMPLES + SAMPLE_FILES[0])
+		image.resize(image.get_width() * 2 / 5, image.get_height() * 2 / 5, Image.INTERPOLATE_BILINEAR)
+		for _i: int in quarters:
+			image.rotate_90(CLOCKWISE)
+		var result: RecognitionResult = SudokuRecognizer.new().recognize(image.save_jpg_to_buffer(0.5))
+		assert_bool(result.found()).override_failure_message("turned %d: no puzzle" % quarters).is_true()
+		var expected: String = answers[SAMPLE_FILES[0]]
+		var read: String = result.puzzle_text()
+		for cell: int in 81:
+			if read[cell] != expected[cell]:
+				assert_int(result.unsure[cell]).override_failure_message(
+						"turned %d: cell %d read %s, expected %s, not flagged" % [quarters, cell, read[cell], expected[cell]]).is_equal(1)

@@ -1,12 +1,14 @@
 # Story 046: Text size setting
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Cancelled
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-19
+
+> **Cancelled 2026-12-19**: the user tried the whole-interface scaling on the phone and rejected it (many things ended up off the screen). Built in 7c01405, reverted. TD-047 and TD-048 stay open.
 
 ## Context
 

@@ -61,8 +61,8 @@ const NO_ERROR: int = -1
 @export var row_gap: int = 8
 ## Corner radius of the buttons, in pixels.
 @export var button_radius: int = 14
-## Height of the scrolling explanation area; long text scrolls instead of
-## shrinking the board.
+## Largest height of the scrolling explanation area (a short text takes only what it
+## needs); long text scrolls instead of shrinking the board.
 @export var explanation_height: float = 110.0
 ## Height of buttons and the paste field; at least [constant BoardView.MIN_TAP_SIZE].
 @export var button_height: float = 52.0
@@ -555,6 +555,12 @@ func _update_board_input() -> void:
 
 
 # Shows [param text] in the color of the palette [param role].
+# The explanation box is as tall as its text, up to explanation_height, so a short message
+# leaves no empty gap above the paste field.
+func _fit_explanation() -> void:
+	_scroll.custom_minimum_size.y = minf(_body.get_combined_minimum_size().y, explanation_height)
+
+
 func _show_text(text: String, role: StringName) -> void:
 	_body_role = role
 	_body.text = text
@@ -599,7 +605,9 @@ func _apply_style() -> void:
 	for scroll: ScrollContainer in [_scroll, _page_scroll]:
 		_style_scrollbar(scroll.get_v_scroll_bar())
 	_update_column()
-	_scroll.custom_minimum_size.y = explanation_height
+	if not _body.minimum_size_changed.is_connected(_fit_explanation):
+		_body.minimum_size_changed.connect(_fit_explanation)
+	_fit_explanation()
 	var height: float = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_paste_edit.custom_minimum_size.y = height
 	_paste_edit.add_theme_font_size_override(&"font_size", body_font_size)

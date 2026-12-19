@@ -22,9 +22,10 @@ const PREVIEW_SIDE: int = 900
 ## An upright reading with at most this many unsure cells is accepted without trying the
 ## other three ways round.
 const CLEAN_UNSURE: int = 3
-## A reading is rejected when more than this share of its digits are unsure: that is how
-## a grid read sideways or upside down looks (about nine in ten), never a real picture.
-const MAX_UNSURE_SHARE: float = 0.5
+## A grid whose digits match the templates this poorly, whichever way round it is read, is
+## not a sudoku (mean template correlation; a grid the right way up scores 0.74 to 0.89 on
+## real photos, upside down about 0.6, sideways about 0.2).
+const MIN_FIT: float = 0.45
 ## Paper kept around the grid in the preview, as a share of the grid's size.
 const PREVIEW_MARGIN: float = 0.04
 
@@ -95,7 +96,8 @@ func recognize(bytes: PackedByteArray, should_stop: Callable = Callable()) -> Re
 
 # Reads the warped grid the way it stands and, unless that reads cleanly, turned a quarter,
 # half and three quarters too (a picture taken or saved sideways carries no tag the decoder
-# could use). Keeps the reading with the fewest unsure cells, the best template fit on a tie.
+# could use). Keeps the reading whose digits match the templates best: a grid read the wrong
+# way round matches far worse, even when the photo is noisy.
 # Returns the cells plus "turns" (clockwise quarter turns that bring the picture upright, for the preview) and
 # "failed" (no way round reads like a sudoku), or an empty Dictionary when stopped.
 func _read_upright(warped: PackedByteArray, templates: GlyphTemplates, should_stop: Callable) -> Dictionary:
@@ -114,10 +116,11 @@ func _read_upright(warped: PackedByteArray, templates: GlyphTemplates, should_st
 			best = cells
 		if turns == 0 and _unsure_count(cells) <= CLEAN_UNSURE:
 			break
-	var digits: int = 0
+	# A grid with no digit at all is a valid empty puzzle; it has no fit to judge.
+	var has_digits: bool = false
 	for digit: int in best["digits"]:
-		digits += 1 if digit > 0 else 0
-	best["failed"] = _unsure_count(best) > digits * MAX_UNSURE_SHARE
+		has_digits = has_digits or digit > 0
+	best["failed"] = has_digits and best["fit"] < MIN_FIT
 	return best
 
 
@@ -129,9 +132,7 @@ func _unsure_count(cells: Dictionary) -> int:
 
 
 func _better(a: Dictionary, b: Dictionary) -> bool:
-	var ua: int = _unsure_count(a)
-	var ub: int = _unsure_count(b)
-	return ua < ub or (ua == ub and a["fit"] > b["fit"])
+	return a["fit"] > b["fit"]
 
 
 func _stop_requested(should_stop: Callable) -> bool:
