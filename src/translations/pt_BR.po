@@ -647,6 +647,9 @@ msgstr "Confirmar"
 msgid "Next drill"
 msgstr "Próximo exercício"
 
+msgid "Every cell of the pattern is selected. Tap Confirm."
+msgstr "Todas as células do padrão estão selecionadas. Toque em Confirmar."
+
 msgid "Drill done!"
 msgstr "Exercício concluído!"
 

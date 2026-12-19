@@ -268,6 +268,8 @@ func _on_hint_pressed() -> void:
 	_clear_hint()
 	var step: Dictionary = session.hint()
 	if step.is_empty():
+		if session.phase == DrillSession.Phase.SELECT and not session.is_complete:
+			_show_text(tr("Every cell of the pattern is selected. Tap Confirm."), &"info_text")
 		return
 	var cell: int = int(step["cell"])
 	var digit: int = int(step["digit"])

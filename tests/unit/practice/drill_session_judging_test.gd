@@ -313,6 +313,19 @@ func test_hint_in_select_phase_skips_already_selected_cells() -> void:
 	assert_bool(cells.has(int(hint["cell"]))).is_true()
 
 
+func test_hint_in_select_phase_is_empty_once_every_pattern_cell_is_selected() -> void:
+	# Arrange
+	var s: DrillSession = _session(PATTERN)
+	_select(s, _instances(s)[0]["cells"])
+
+	# Act
+	var hint: Dictionary = s.hint()
+
+	# Assert: no cell is pointed at, so the player is not led to deselect one
+	assert_bool(hint.is_empty()).is_true()
+	assert_int(s.selected_cells().size()).is_equal((_instances(s)[0]["cells"] as Array).size())
+
+
 func test_hint_in_eliminate_phase_is_a_remaining_elimination() -> void:
 	# Arrange
 	var s: DrillSession = _session(PATTERN)

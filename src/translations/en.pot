@@ -621,6 +621,9 @@ msgstr ""
 msgid "Drill done!"
 msgstr ""
 
+msgid "Every cell of the pattern is selected. Tap Confirm."
+msgstr ""
+
 msgid "All drills done. Practice complete!"
 msgstr ""
 

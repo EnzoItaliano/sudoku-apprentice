@@ -355,7 +355,8 @@ func hint() -> Dictionary:
 			for cell: int in target["cells"]:
 				if not _selected.has(int(cell)):
 					return {"cell": int(cell), "digit": 0}
-			return {"cell": int((target["cells"] as Array)[0]), "digit": 0}
+			# Every cell of the pattern is selected: nothing left to point at.
+			return {}
 	return {"cell": int(_remaining[0]["cell"]), "digit": int(_remaining[0]["digit"])}
 
 
