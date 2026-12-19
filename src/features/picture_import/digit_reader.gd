@@ -28,8 +28,10 @@ const NORM: int = 24
 const MIN_TEMPLATE_SCORE: float = 0.70
 ## The best digit must beat the best other digit by this much, or the reading is unsure.
 const MIN_TEMPLATE_MARGIN: float = 0.08
-## Ink contrast below this share of the board's strong-ink contrast: the cell is empty.
-const BLANK_CONTRAST: float = 0.30
+## Ink contrast below this share of the board's strong-ink contrast: the cell is empty. A
+## thin page shows the digits of its back faintly (0.3 to 0.6 on real photos); printed digits
+## measured 0.54 and up, so this cuts most of the show-through without losing a real digit.
+const BLANK_CONTRAST: float = 0.45
 ## Ink contrast below this share: a digit is guessed but marked unsure.
 const SURE_CONTRAST: float = 0.50
 ## Digit height below this share of the cell interior: the cell is empty.
