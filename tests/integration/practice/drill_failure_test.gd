@@ -155,6 +155,9 @@ func test_screen_shows_the_answer_locks_the_board_and_offers_try_again() -> void
 	assert_str((screen.get_node("%Message") as Label).text).contains("The answer: ")
 	assert_bool((screen.get_node("%BoardView") as BoardView).input_locked).is_true()
 	assert_bool((screen.get_node("%HintButton") as Button).disabled).is_true()
+	for heart: Node in (screen.get_node("%HeartsRow") as HBoxContainer).get_children():
+		var box: StyleBoxFlat = (heart as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat
+		assert_object(box.bg_color).is_equal(UiPalette.current().heart_empty)
 
 
 func test_try_again_starts_the_session_from_the_first_drill_with_full_hearts() -> void:
@@ -179,3 +182,5 @@ func test_try_again_starts_the_session_from_the_first_drill_with_full_hearts() -
 	assert_bool((screen.get_node("%HintButton") as Button).disabled).is_false()
 	assert_int(screen.session.hearts).is_equal(screen.session.max_hearts)
 	assert_int(screen.session.drill_index).is_equal(0)
+	var first: Panel = (screen.get_node("%HeartsRow") as HBoxContainer).get_child(0) as Panel
+	assert_object((first.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(UiPalette.current().heart_full)

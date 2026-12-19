@@ -76,6 +76,8 @@ var _technique_name: String = ""
 var _locked: bool = false
 var _restarted: bool = false
 var _hint_shown: bool = false
+## True while the answer to a failed drill is on screen.
+var _failure_shown: bool = false
 ## Cell reached with the arrows in SELECT (a digit key toggles it); -1 after a tap.
 var _nav_cell: int = -1
 
@@ -147,6 +149,7 @@ func _start(technique_id: String, only: Array[Dictionary]) -> bool:
 
 
 func _show_drill() -> void:
+	_failure_shown = false
 	_locked = false
 	_hint_shown = false
 	_nav_cell = -1
@@ -363,6 +366,8 @@ func _show_failure() -> bool:
 	var removable: Array[Dictionary] = []
 	removable.assign(step["eliminations"])
 	_view.highlight_candidates(removable)
+	_failure_shown = true
+	_refresh_hearts()
 	_set_hint_enabled(false)
 	_confirm_button.visible = false
 	_action_button.visible = true
@@ -421,10 +426,13 @@ func _build_hearts() -> void:
 		_hearts_row.add_child(heart)
 
 
+# Draws the hearts. The failure screen shows none filled, though the session has already
+# refilled them for the restart.
 func _refresh_hearts() -> void:
+	var filled: int = 0 if _failure_shown else session.hearts
 	var i: int = 0
 	for heart: Node in _hearts_row.get_children():
-		var box := UiStyle.flat_box(_palette.heart_full if i < session.hearts else _palette.heart_empty, int(heart_size / 2.0))
+		var box := UiStyle.flat_box(_palette.heart_full if i < filled else _palette.heart_empty, int(heart_size / 2.0))
 		(heart as Panel).add_theme_stylebox_override(&"panel", box)
 		i += 1
 
