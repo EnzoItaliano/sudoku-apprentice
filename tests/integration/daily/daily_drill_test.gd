@@ -10,8 +10,8 @@ const REWARDS: Dictionary = {"xp_per_lesson": 10, "xp_per_practice": 20, "xp_per
 		"xp_per_daily_drill": 10}
 const TODAY: int = 20000
 const MIN_LEVEL: int = 5
-## Fewest daily drills each eligible technique must have (a technique comes round every 6 days, so 50 is about 300 days).
-const MIN_DRILLS_PER_TECHNIQUE: int = 50
+## Fewest daily drills each eligible technique must have (a technique comes round every 6 days, so 61 is a whole year).
+const MIN_DRILLS_PER_TECHNIQUE: int = 61
 
 var _old_locale: String = ""
 

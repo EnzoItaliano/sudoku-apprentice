@@ -16,19 +16,19 @@ numbered from `-021` on, one file per technique.
 | Technique | Source puzzles | Drills |
 |---|---|---|
 | pointing_pair | 50 | 74 |
-| naked_triple | 50 | 51 |
-| x_wing | 50 | 55 |
-| xy_wing | 50 | 55 |
-| swordfish | 50 | 50 |
-| simple_chains | 50 | 57 |
+| naked_triple | 61 | 62 |
+| x_wing | 57 | 63 |
+| xy_wing | 57 | 63 |
+| swordfish | 62 | 62 |
+| simple_chains | 55 | 63 |
 
-342 drills in all. A technique comes up every 6 days, so no drill repeats for
-at least 300 days.
+387 drills in all. A technique comes up every 6 days, which is 61 times in a
+year, and each has at least 62 drills, so no drill repeats within a year.
 
 ## How they were made
 
 Godot 4.7.2, headless, 2026-12-19. Puzzles with the generator, one process per
-technique and seed (seeds 2 to 6), on separate CPU cores; the library to reject
+technique and seed (seeds 2 to 10), on separate CPU cores; the library to reject
 duplicates from was the lesson pool plus the puzzles already made:
 
 ```sh
