@@ -10,6 +10,8 @@ const REWARDS: Dictionary = {"xp_per_lesson": 10, "xp_per_practice": 20, "xp_per
 		"xp_per_daily_drill": 10}
 const TODAY: int = 20000
 const MIN_LEVEL: int = 5
+## Fewest daily drills each eligible technique must have (a technique comes round every 6 days, so 50 is about 300 days).
+const MIN_DRILLS_PER_TECHNIQUE: int = 50
 
 var _old_locale: String = ""
 
@@ -128,6 +130,51 @@ func test_a_technique_does_not_repeat_its_drill_when_it_comes_round_again() -> v
 	# Assert
 	assert_str(later.technique_id).is_equal(first.technique_id)
 	assert_str(later.drill["id"]).is_not_equal(first.drill["id"])
+
+
+func test_daily_drills_never_reuse_a_lesson_drill_or_its_puzzle() -> void:
+	# Arrange
+	var detector: TechniqueDetector = TechniqueDetector.from_file()
+	var lesson_puzzles: PuzzleLibrary = PuzzleLibrary.from_directory()
+	var daily_puzzles: PuzzleLibrary = PuzzleLibrary.from_directory(DailyDrill.DEFAULT_DRILLS_DIR + "source_puzzles/")
+	var shared: Array[String] = []
+
+	# Act
+	for entry: Dictionary in DailyDrill.eligible_techniques(detector, MIN_LEVEL):
+		var technique: String = entry["id"]
+		var lesson_boards: Dictionary = {}
+		for drill: Dictionary in DrillSession.load_drills(technique):
+			lesson_boards[drill["values"]] = true
+		var lesson_givens: Dictionary = {}
+		for puzzle: Dictionary in lesson_puzzles.puzzles_for(technique):
+			lesson_givens[puzzle["givens"]] = true
+		for drill: Dictionary in DrillSession.load_drills(technique, DailyDrill.DEFAULT_DRILLS_DIR):
+			if lesson_boards.has(drill["values"]):
+				shared.append(drill["id"])
+		for puzzle: Dictionary in daily_puzzles.puzzles_for(technique):
+			if lesson_givens.has(puzzle["givens"]):
+				shared.append(puzzle["id"])
+
+	# Assert
+	assert_array(shared).is_empty()
+
+
+func test_every_eligible_technique_has_enough_daily_drills_with_distinct_ids() -> void:
+	# Arrange
+	var detector: TechniqueDetector = TechniqueDetector.from_file()
+	var short: Array[String] = []
+
+	# Act
+	for entry: Dictionary in DailyDrill.eligible_techniques(detector, MIN_LEVEL):
+		var drills: Array[Dictionary] = DrillSession.load_drills(entry["id"], DailyDrill.DEFAULT_DRILLS_DIR)
+		var ids: Dictionary = {}
+		for drill: Dictionary in drills:
+			ids[drill["id"]] = true
+		if ids.size() < MIN_DRILLS_PER_TECHNIQUE or ids.size() != drills.size():
+			short.append(entry["id"])
+
+	# Assert
+	assert_array(short).is_empty()
 
 
 func test_missing_settings_file_gives_no_drill() -> void:

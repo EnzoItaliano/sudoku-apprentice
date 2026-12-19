@@ -14,6 +14,9 @@ extends RefCounted
 ## stable order of [method DailyChallenge.pick_index], so no drill repeats until the whole
 ## pool has been used.
 ##
+## The drills are their own set, in [constant DEFAULT_DRILLS_DIR], made from puzzles that
+## no lesson drill uses, so a player never meets a lesson drill as the daily one.
+##
 ## The day is captured when the drill is created, as in [DailyChallenge].
 ##
 ## Example:
@@ -23,6 +26,9 @@ extends RefCounted
 ## # ...when the drill is done:
 ## daily.complete()  # XP once per day, no streak
 ## [/codeblock]
+
+## Folder with one drill file per technique, apart from the lesson drills.
+const DEFAULT_DRILLS_DIR: String = "res://src/data/daily_drills/"
 
 ## Calendar day the drill was opened on (days since 1970-01-01, local date).
 var day: int = -1
@@ -38,7 +44,7 @@ var _progress: ProgressState
 ## settings, the ladder or the drill files cannot be loaded, or no technique qualifies.
 static func create(progress: ProgressState, detector: TechniqueDetector = null,
 		settings_path: String = DrillSession.DEFAULT_SETTINGS_PATH,
-		drills_dir: String = DrillSession.DEFAULT_DRILLS_DIR) -> DailyDrill:
+		drills_dir: String = DEFAULT_DRILLS_DIR) -> DailyDrill:
 	if detector == null:
 		detector = TechniqueDetector.from_file()
 	var min_level: int = min_level_from(settings_path)
