@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: src/features/practice/drill_session.gd 84122f256faac0dbb99040c22ba7199d1bfd673b
+Reviewed-Content-Hash: src/ui/practice/drill_screen.gd 076bd6a66ee6a7b65282d778cba494025d298d5b

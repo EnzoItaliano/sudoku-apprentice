@@ -650,6 +650,13 @@ msgstr "Próximo exercício"
 msgid "Every cell of the pattern is selected. Tap Confirm."
 msgstr "Todas as células do padrão estão selecionadas. Toque em Confirmar."
 
+msgid "Try again"
+msgstr "Tentar de novo"
+
+#, c-format
+msgid "The answer: %s"
+msgstr "A resposta: %s"
+
 msgid "Drill done!"
 msgstr "Exercício concluído!"
 

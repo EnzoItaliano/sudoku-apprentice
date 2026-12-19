@@ -93,6 +93,11 @@ var drills: Array[Dictionary] = []
 ## The current drill's board: values plus candidates, updated by correct
 ## placements and eliminations. Read-only for callers.
 var board: BoardState
+## Set when running out of hearts restarted the session: the drill the player failed, to
+## explain it. [code]{"board": BoardState (the drill as it was first shown), "step":
+## Dictionary (technique, cells, placements, eliminations, as
+## [method StepExplainer.explain] reads it)}[/code]. Empty until a restart happens.
+var failure: Dictionary = {}
 
 var _pool: Array[Dictionary] = []
 var _detector: TechniqueDetector
@@ -368,9 +373,35 @@ func _lose_heart() -> void:
 	hearts -= 1
 	hearts_changed.emit(hearts)
 	if hearts <= 0:
+		failure = _describe_failure()
 		_start_set()
 		hearts_changed.emit(hearts)
 		session_restarted.emit()
+
+
+# The failed drill and the instance of the technique to show: the confirmed pattern when
+# the player got that far, else the instance sharing most cells with the selection.
+func _describe_failure() -> Dictionary:
+	var drill: Dictionary = current_drill()
+	var first_board: BoardState = BoardState.from_string(drill["values"])
+	first_board.candidates = (drill["candidates"] as PackedInt32Array).duplicate()
+	var chosen: Dictionary = {}
+	var best: int = -1
+	for instance: Dictionary in _instances:
+		var shared: int = 0
+		if phase == Phase.ELIMINATE:
+			shared = 1000 if _sorted_cells(instance) == _pattern else 0
+		else:
+			for cell: int in _selected:
+				shared += 1 if (instance["cells"] as Array).has(cell) else 0
+		if shared > best:
+			best = shared
+			chosen = instance
+	if chosen.is_empty():
+		return {}
+	var step: Dictionary = chosen.duplicate()
+	step["technique"] = technique_id
+	return {"board": first_board, "step": step}
 
 
 func _finish_drill() -> void:

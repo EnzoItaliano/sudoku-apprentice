@@ -328,8 +328,49 @@ func _on_session_completed() -> void:
 
 func _on_session_restarted() -> void:
 	_restarted = true
+	if _show_failure():
+		return
 	_show_drill()
 	_show_text(tr("Out of hearts. The drills start again from the first one."), &"error_text")
+
+
+# Out of hearts: shows the drill that was failed with its pattern marked and the written
+# answer; the action button then starts the session again. False (nothing changed) when
+# there is nothing to explain, and the caller restarts at once.
+func _show_failure() -> bool:
+	var failure: Dictionary = session.failure
+	if failure.is_empty():
+		return false
+	var board: BoardState = failure["board"]
+	var step: Dictionary = failure["step"]
+	var explanation: String = StepExplainer.new().explain(step, board)
+	if explanation.is_empty():
+		return false
+	_locked = true
+	_hint_shown = false
+	_clear_hint()
+	_view.input_locked = true
+	_view.set_board(board)
+	_view.show_candidates_from(board)
+	_view.set_pencil_mode(false)
+	_view.clear_highlights()
+	_view.mark_cells([] as Array[int])
+	var pattern: Array[int] = []
+	pattern.assign(step["cells"])
+	for placement: Dictionary in step["placements"]:
+		pattern.append(int(placement["cell"]))
+	_view.highlight_cells(pattern)
+	var removable: Array[Dictionary] = []
+	removable.assign(step["eliminations"])
+	_view.highlight_candidates(removable)
+	_set_hint_enabled(false)
+	_confirm_button.visible = false
+	_action_button.visible = true
+	_action_button.text = tr("Try again")
+	_action_button.grab_focus()
+	_show_text(tr("Out of hearts. The drills start again from the first one.") + "\n"
+			+ tr("The answer: %s") % explanation, &"error_text")
+	return true
 
 
 func _on_action_pressed() -> void:
