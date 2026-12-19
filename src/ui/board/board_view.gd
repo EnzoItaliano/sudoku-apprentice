@@ -31,6 +31,11 @@ signal history_changed
 
 ## Most moves kept for undo.
 const MAX_HISTORY: int = 300
+## With [member show_edit_tools], how far the tool row and the digit pad sit above the
+## bottom edge more than on other boards, in pixels.
+const EDIT_TOOLS_LIFT: int = 20
+## Gap between the board, the tool row and the digit pad, in pixels (the scene's separation).
+const LAYOUT_GAP: int = 16
 ## Width of the undo, pencil and clear buttons, in pixels.
 const TOOL_WIDTH: float = 92.0
 ## Height of those buttons: an icon with its name under it, in pixels.
@@ -125,6 +130,8 @@ var _tool_labels: Dictionary = {}
 @onready var _box_grid: GridContainer = %BoxGrid
 @onready var _pencil_toggle: Button = %PencilToggle
 @onready var _tool_row: HBoxContainer = %ToolRow
+@onready var _layout: VBoxContainer = %Layout
+@onready var _board_area: AspectRatioContainer = %BoardArea
 @onready var _digit_pad: HBoxContainer = %DigitPad
 
 
@@ -189,6 +196,8 @@ func _ready() -> void:
 	UiPalette.watch(_on_palette_changed)
 	_update_pad_dim()
 	resized.connect(_update_margins)
+	if show_edit_tools:
+		_centre_tools_below_board()
 	_update_margins()
 	_refresh()
 
@@ -456,6 +465,32 @@ func _update_margins() -> void:
 	var side: int = maxi(EDGE_MARGIN, int((size.x - MAX_CONTENT_WIDTH) / 2.0))
 	_margin.add_theme_constant_override(&"margin_left", side)
 	_margin.add_theme_constant_override(&"margin_right", side)
+	if show_edit_tools:
+		_margin.add_theme_constant_override(&"margin_bottom", EDGE_MARGIN + EDIT_TOOLS_LIFT)
+
+
+# With the edit tools the board takes the room its width allows and the tool row is
+# centred in what is left between the board and the digit pad, so the gaps above and below
+# it are equal. (Left alone, the board centres itself in its area and the row is not.)
+func _centre_tools_below_board() -> void:
+	var slot := CenterContainer.new()
+	slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var index: int = _tool_row.get_index()
+	_layout.add_child(slot)
+	_layout.move_child(slot, index)
+	_tool_row.reparent(slot, false)
+	_board_area.size_flags_vertical = Control.SIZE_FILL
+	_board_area.alignment_vertical = AspectRatioContainer.ALIGNMENT_BEGIN
+	_layout.resized.connect(_fit_board_area)
+	_fit_board_area.call_deferred()
+
+
+# The board is as tall as it is wide, unless the screen is too short for that.
+func _fit_board_area() -> void:
+	var others: float = _tool_row.get_combined_minimum_size().y + _digit_pad.get_combined_minimum_size().y \
+			+ 2.0 * LAYOUT_GAP
+	var room: float = _layout.size.y - others
+	_board_area.custom_minimum_size.y = maxf(minf(_board_area.size.x, room), 0.0)
 
 
 # Re-colors the board, its cells and the pad in place (story 044); entries, notes,

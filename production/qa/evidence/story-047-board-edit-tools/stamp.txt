@@ -1,3 +1,4 @@
-Reviewed-Content-Hash: src/ui/board/board_view.gd 105c2bded2dd801ac9c5e33fd1649063034c1c29
+Reviewed-Content-Hash: src/ui/board/board_view.gd 89563c356c09ac6acbbdc449762aac61ed6e4a80
+Reviewed-Content-Hash: src/ui/board/board_view.tscn 31cb8fb703e0737ab48f9d5ffa6318c21ce95b27
 Reviewed-Content-Hash: src/ui/navigation/line_icon.gd bf7503593ac9f1cd74a99685342684f47e00532a
 Reviewed-Content-Hash: src/ui/practice/practice_screen.tscn a78610f5ae03a55db57b8929bc473e84fce12183
