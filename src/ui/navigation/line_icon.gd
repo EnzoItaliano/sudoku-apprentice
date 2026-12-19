@@ -84,13 +84,10 @@ func _draw_undo() -> void:
 	_polygon(PackedVector2Array([Vector2(-15, 2), Vector2(-5, 2), Vector2(-10, 10)]))
 
 
-# A bin with its lid.
+# A cross.
 func _draw_clear() -> void:
-	draw_line(Vector2(-12, -8), Vector2(12, -8), color, 3.0, true)
-	draw_polyline(PackedVector2Array([Vector2(-4, -8), Vector2(-4, -12), Vector2(4, -12), Vector2(4, -8)]), color, 2.5, true)
-	draw_polyline(PackedVector2Array([Vector2(-8, -5), Vector2(-6.5, 13), Vector2(6.5, 13), Vector2(8, -5)]), color, 3.0, true)
-	for x: float in [-2.5, 2.5]:
-		draw_line(Vector2(x, -1), Vector2(x, 9), color, 2.0, true)
+	draw_line(Vector2(-9, -9), Vector2(9, 9), color, 3.5, true)
+	draw_line(Vector2(9, -9), Vector2(-9, 9), color, 3.5, true)
 
 
 # A winding path through three nodes.

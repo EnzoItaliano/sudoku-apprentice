@@ -19,7 +19,7 @@
 
 - [x] The pencil button is an icon (no text), on every board that shows it.
 - [x] An Undo icon button takes back the last move (a digit placed or cleared, or a note change), one at a time.
-- [x] A Clear icon button removes every digit and note the player added (givens stay). Clear is one move: Undo brings everything back, so it needs no confirmation.
+- [x] A Clear icon button (an X) removes every digit and note the player added (givens stay). Clear is one move: Undo brings everything back, so it needs no confirmation.
 - [x] Undo and Clear are on the practice, pack and daily puzzle page only; lessons, drills and the solver keep their boards as they were.
 - [x] The practice session stays in step: a digit taken back no longer counts as filled and costs no heart.
 - [x] A digit the page rejected (a wrong one) is not an undo step.
@@ -33,7 +33,7 @@
 ## Files
 
 - `src/ui/board/board_view.gd`, `src/ui/board/board_view.tscn`
-- `src/ui/navigation/line_icon.gd` (new icons: pencil, undo, bin)
+- `src/ui/navigation/line_icon.gd` (new icons: pencil, undo, cross)
 - `src/ui/practice/practice_screen.tscn`
 - `src/translations/en.pot`, `src/translations/pt_BR.po`
 - `tests/integration/board/board_undo_clear_test.gd`, `tests/integration/practice/practice_screen_undo_test.gd`

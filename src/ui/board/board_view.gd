@@ -31,8 +31,12 @@ signal history_changed
 
 ## Most moves kept for undo.
 const MAX_HISTORY: int = 300
-## Width of the pencil, undo and clear buttons, in pixels.
-const TOOL_WIDTH: float = 72.0
+## Width of the undo, pencil and clear buttons, in pixels.
+const TOOL_WIDTH: float = 92.0
+## Height of those buttons: an icon with its name under it, in pixels.
+const TOOL_HEIGHT: float = 66.0
+## Font size of the name under a tool icon.
+const TOOL_FONT_SIZE: int = 16
 ## Smallest allowed tap target edge in pixels, in the project's base viewport
 ## units. Every cell and digit-pad button is laid out at least this large.
 const MIN_TAP_SIZE: float = 48.0
@@ -113,6 +117,7 @@ var _history: Array[Dictionary] = []
 var _undo_button: Button
 var _clear_button: Button
 var _tool_icons: Dictionary = {}
+var _tool_labels: Dictionary = {}
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _background: ColorRect = %Background
@@ -539,10 +544,11 @@ func _build_pad() -> void:
 
 	_pencil_toggle.tooltip_text = tr("Pencil")
 	_pencil_toggle.accessibility_name = tr("Pencil")
-	_setup_tool(_pencil_toggle, LineIcon.Kind.PENCIL)
-	_undo_button = _make_tool(LineIcon.Kind.UNDO, tr("Undo"))
+	_setup_tool(_pencil_toggle, LineIcon.Kind.PENCIL, tr("Pencil"))
+	_undo_button = _make_tool(LineIcon.Kind.UNDO, tr("Undo"), tr("Undo"))
+	_tool_row.move_child(_undo_button, 0)
 	_undo_button.pressed.connect(undo)
-	_clear_button = _make_tool(LineIcon.Kind.CLEAR, tr("Clear all"))
+	_clear_button = _make_tool(LineIcon.Kind.CLEAR, tr("Clear all"), tr("Clear"))
 	_clear_button.pressed.connect(clear_all)
 	_undo_button.visible = show_edit_tools
 	_clear_button.visible = show_edit_tools
@@ -552,24 +558,37 @@ func _build_pad() -> void:
 	_update_tools()
 
 
-func _make_tool(kind: LineIcon.Kind, label: String) -> Button:
+func _make_tool(kind: LineIcon.Kind, tip: String, name_below: String) -> Button:
 	var button := Button.new()
-	button.tooltip_text = label
-	button.accessibility_name = label
+	button.tooltip_text = tip
+	button.accessibility_name = tip
 	_tool_row.add_child(button)
-	_setup_tool(button, kind)
+	_setup_tool(button, kind, name_below)
 	return button
 
 
-# An icon-only button: no text, the picture centred, a full tap target.
-func _setup_tool(button: Button, kind: LineIcon.Kind) -> void:
-	button.custom_minimum_size = Vector2(TOOL_WIDTH, maxf(pad_button_height, MIN_TAP_SIZE))
+# A button with a picture and its name under it, a full tap target.
+func _setup_tool(button: Button, kind: LineIcon.Kind, name_below: String) -> void:
+	button.custom_minimum_size = Vector2(TOOL_WIDTH, maxf(TOOL_HEIGHT, MIN_TAP_SIZE))
 	button.focus_mode = Control.FOCUS_NONE
+	var stack := VBoxContainer.new()
+	stack.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override(&"separation", 0)
+	button.add_child(stack)
 	var icon := LineIcon.new()
 	icon.kind = kind
-	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	button.add_child(icon)
+	icon.custom_minimum_size.y = 34.0
+	stack.add_child(icon)
+	var label := Label.new()
+	label.text = name_below
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override(&"font_size", TOOL_FONT_SIZE)
+	stack.add_child(label)
 	_tool_icons[button] = icon
+	_tool_labels[button] = label
 
 
 # Enables each tool only when it can do something, and colours its icon to match.
@@ -593,6 +612,7 @@ func _color_tools() -> void:
 			icon.color = _palette.on_primary
 		else:
 			icon.color = _palette.on_secondary
+		(_tool_labels[button] as Label).add_theme_color_override(&"font_color", icon.color)
 
 
 func _style_pad() -> void:
