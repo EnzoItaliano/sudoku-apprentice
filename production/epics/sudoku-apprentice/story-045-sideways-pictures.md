@@ -1,12 +1,12 @@
 # Story 045: Sideways pictures are never read as a wrong puzzle
 
 > **Epic**: sudoku-apprentice
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-19
 
 ## Context
 
@@ -55,7 +55,7 @@
 
 - `src/features/picture_import/sudoku_recognizer.gd`
 - `src/features/picture_import/digit_reader.gd`
-- `tests/unit/picture_import/`
+- `tests/unit/picture_import/sideways_picture_test.gd`
 
 ---
 
@@ -72,7 +72,7 @@
 **Story Type**: Logic
 **Required evidence**: the regression test, and the phone check with a sideways photo
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/picture_import/sideways_picture_test.gd` — 5 tests; seen failing on the old code (6 failures), passing after. Phone checks (criteria 2 and 4) not done: no real phone in this session — left for the user.
 
 ---
 

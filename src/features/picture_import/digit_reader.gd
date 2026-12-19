@@ -59,7 +59,9 @@ func _init(templates: GlyphTemplates) -> void:
 
 ## Reads a warped grid ([constant GridLocator.GRID] square, FORMAT_L8 bytes). Returns
 ## [code]{"digits": PackedInt32Array, "unsure": PackedByteArray}[/code], 81 entries each
-## (digit 0 = empty, unsure 1 = check this cell).
+## (digit 0 = empty, unsure 1 = check this cell), plus [code]"fit"[/code]: the mean best
+## template correlation over the cells that hold a digit (0 when none does). A grid read
+## the wrong way round gives a clearly lower fit than the same grid read upright.
 func read_grid(warped: PackedByteArray) -> Dictionary:
 	var stride: int = GridLocator.GRID
 	var cells: Array[Dictionary] = []
@@ -77,6 +79,8 @@ func read_grid(warped: PackedByteArray) -> Dictionary:
 	var unsure := PackedByteArray()
 	digits.resize(81)
 	unsure.resize(81)
+	var fit_sum: float = 0.0
+	var filled: int = 0
 	for i: int in 81:
 		var cell: Dictionary = cells[i]
 		var relative: float = cell["contrast"] / strong
@@ -84,10 +88,12 @@ func read_grid(warped: PackedByteArray) -> Dictionary:
 			continue
 		var match_result: Dictionary = _match(_normalize(warped, stride, cell))
 		digits[i] = match_result["digit"]
+		fit_sum += match_result["score"]
+		filled += 1
 		if not match_result["sure"] or relative < SURE_CONTRAST or cell["height"] < SURE_HEIGHT:
 			unsure[i] = 1
 	_flag_repeats(digits, unsure)
-	return {"digits": digits, "unsure": unsure}
+	return {"digits": digits, "unsure": unsure, "fit": fit_sum / filled if filled > 0 else 0.0}
 
 
 ## The normalised ink vector of a stand-alone [constant CELL] x [constant CELL] cell

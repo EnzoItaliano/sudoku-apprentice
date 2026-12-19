@@ -19,6 +19,12 @@ extends RefCounted
 
 ## Longest side of the picture kept for display next to the correction grid.
 const PREVIEW_SIDE: int = 900
+## An upright reading with at most this many unsure cells is accepted without trying the
+## other three ways round.
+const CLEAN_UNSURE: int = 3
+## A reading is rejected when more than this share of its digits are unsure: that is how
+## a grid read sideways or upside down looks (about nine in ten), never a real picture.
+const MAX_UNSURE_SHARE: float = 0.5
 ## Paper kept around the grid in the preview, as a share of the grid's size.
 const PREVIEW_MARGIN: float = 0.04
 
@@ -66,15 +72,66 @@ func recognize(bytes: PackedByteArray, should_stop: Callable = Callable()) -> Re
 		return RecognitionResult.new()
 
 	var templates: GlyphTemplates = _templates if _templates != null else GlyphTemplates.shared()
-	var cells: Dictionary = DigitReader.new(templates).read_grid(found["warped"])
+	var turns: int = 0
+	var cells: Dictionary = _read_upright(found["warped"], templates, should_stop)
+	if cells.is_empty():
+		return RecognitionResult.new()
+	if cells["failed"]:
+		result.usec = {"decode": decoded - started, "grid": located - decoded,
+				"total": Time.get_ticks_usec() - started}
+		return result
+	turns = cells["turns"]
 	result.digits = cells["digits"]
 	result.unsure = cells["unsure"]
 	result.preview = _preview_of(detail, found["quad"])
+	for _turn: int in turns:
+		result.preview.rotate_90(CLOCKWISE)
 	result.failure = RecognitionResult.Failure.NONE
 	var finished: int = Time.get_ticks_usec()
 	result.usec = {"decode": decoded - started, "grid": located - decoded,
 			"cells": finished - located, "total": finished - started}
 	return result
+
+
+# Reads the warped grid the way it stands and, unless that reads cleanly, turned a quarter,
+# half and three quarters too (a picture taken or saved sideways carries no tag the decoder
+# could use). Keeps the reading with the fewest unsure cells, the best template fit on a tie.
+# Returns the cells plus "turns" (clockwise quarter turns that bring the picture upright, for the preview) and
+# "failed" (no way round reads like a sudoku), or an empty Dictionary when stopped.
+func _read_upright(warped: PackedByteArray, templates: GlyphTemplates, should_stop: Callable) -> Dictionary:
+	var reader := DigitReader.new(templates)
+	var best: Dictionary = {}
+	var grid: Image = Image.create_from_data(GridLocator.GRID, GridLocator.GRID, false, Image.FORMAT_L8, warped)
+	for turns: int in 4:
+		if turns > 0:
+			if _stop_requested(should_stop):
+				return {}
+			grid.rotate_90(CLOCKWISE)
+		var cells: Dictionary = reader.read_grid(grid.get_data())
+		cells["turns"] = turns
+		cells["failed"] = false
+		if best.is_empty() or _better(cells, best):
+			best = cells
+		if turns == 0 and _unsure_count(cells) <= CLEAN_UNSURE:
+			break
+	var digits: int = 0
+	for digit: int in best["digits"]:
+		digits += 1 if digit > 0 else 0
+	best["failed"] = _unsure_count(best) > digits * MAX_UNSURE_SHARE
+	return best
+
+
+func _unsure_count(cells: Dictionary) -> int:
+	var count: int = 0
+	for flag: int in cells["unsure"]:
+		count += flag
+	return count
+
+
+func _better(a: Dictionary, b: Dictionary) -> bool:
+	var ua: int = _unsure_count(a)
+	var ub: int = _unsure_count(b)
+	return ua < ub or (ua == ub and a["fit"] > b["fit"])
 
 
 func _stop_requested(should_stop: Callable) -> bool:
