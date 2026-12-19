@@ -887,3 +887,9 @@ msgstr ""
 msgctxt "of"
 msgid "box %d"
 msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Clear all"
+msgstr ""

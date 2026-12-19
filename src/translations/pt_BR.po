@@ -889,3 +889,9 @@ msgstr "no bloco %d"
 msgctxt "of"
 msgid "box %d"
 msgstr "do bloco %d"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Clear all"
+msgstr "Limpar tudo"

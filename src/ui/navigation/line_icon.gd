@@ -11,7 +11,7 @@ extends Control
 ## [/codeblock]
 
 ## Which picture is drawn.
-enum Kind { LEARN, DAILY, PACKS, SOLVER, SETTINGS, STAR, FLAME, CHECK }
+enum Kind { LEARN, DAILY, PACKS, SOLVER, SETTINGS, STAR, FLAME, CHECK, PENCIL, UNDO, CLEAR }
 
 ## Points per curve segment.
 const CURVE_STEPS: int = 12
@@ -56,9 +56,41 @@ func _draw() -> void:
 			_draw_star()
 		Kind.FLAME:
 			_draw_flame()
+		Kind.PENCIL:
+			_draw_pencil()
+		Kind.UNDO:
+			_draw_undo()
+		Kind.CLEAR:
+			_draw_clear()
 		Kind.CHECK:
 			draw_circle(Vector2.ZERO, DESIGN_SIZE / 2.0 - 2.0, color, false, 3.0, true)
 			draw_polyline(PackedVector2Array([Vector2(-7, 0), Vector2(-2, 5), Vector2(7, -5)]), color, 3.5, true)
+
+
+# A pencil pointing down and to the left.
+func _draw_pencil() -> void:
+	draw_set_transform(size / 2.0, PI / 4.0, Vector2.ONE * icon_scale)
+	var body := PackedVector2Array([Vector2(-5, -13), Vector2(5, -13), Vector2(5, 5),
+			Vector2(0, 13), Vector2(-5, 5), Vector2(-5, -13)])
+	draw_polyline(body, color, 3.0, true)
+	draw_line(Vector2(-5, 5), Vector2(5, 5), color, 2.5, true)
+	draw_line(Vector2(-5, -8), Vector2(5, -8), color, 2.5, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(-2, 9), Vector2(2, 9), Vector2(0, 13)]), color)
+
+
+# An arrow curving back to the left.
+func _draw_undo() -> void:
+	draw_arc(Vector2(1, 3), 10.0, -PI, 0.5, 20, color, 3.0, true)
+	_polygon(PackedVector2Array([Vector2(-15, 2), Vector2(-5, 2), Vector2(-10, 10)]))
+
+
+# A bin with its lid.
+func _draw_clear() -> void:
+	draw_line(Vector2(-12, -8), Vector2(12, -8), color, 3.0, true)
+	draw_polyline(PackedVector2Array([Vector2(-4, -8), Vector2(-4, -12), Vector2(4, -12), Vector2(4, -8)]), color, 2.5, true)
+	draw_polyline(PackedVector2Array([Vector2(-8, -5), Vector2(-6.5, 13), Vector2(6.5, 13), Vector2(8, -5)]), color, 3.0, true)
+	for x: float in [-2.5, 2.5]:
+		draw_line(Vector2(x, -1), Vector2(x, 9), color, 2.0, true)
 
 
 # A winding path through three nodes.

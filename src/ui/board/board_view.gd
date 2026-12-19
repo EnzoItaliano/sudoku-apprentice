@@ -26,7 +26,13 @@ signal digit_cleared(cell: int)
 signal note_toggled(cell: int, digit: int)
 ## Emitted when pencil (notes) mode is switched on or off.
 signal pencil_mode_changed(enabled: bool)
+## Emitted when a move is added to or taken from the undo history.
+signal history_changed
 
+## Most moves kept for undo.
+const MAX_HISTORY: int = 300
+## Width of the pencil, undo and clear buttons, in pixels.
+const TOOL_WIDTH: float = 72.0
 ## Smallest allowed tap target edge in pixels, in the project's base viewport
 ## units. Every cell and digit-pad button is laid out at least this large.
 const MIN_TAP_SIZE: float = 48.0
@@ -53,6 +59,9 @@ const UNIT_OUTSET: float = 1.0
 ## Shows the Pencil toggle. Off for screens where notes have no use (the solver);
 ## the board then ignores the [code]board_pencil[/code] action and leaves it to the screen.
 @export var show_pencil_toggle: bool = true
+## Shows the Undo and Clear buttons next to the pencil. Off for screens where the player
+## does not fill the board freely (lessons, drills, the solver).
+@export var show_edit_tools: bool = false
 ## Draws the digit pad faded while [member input_locked] is true, so it does not look
 ## active when it does nothing. Off by default: other screens keep the normal pad.
 @export var dim_pad_when_locked: bool = false:
@@ -85,6 +94,7 @@ var input_locked: bool = false:
 	set(value):
 		input_locked = value
 		_update_pad_dim()
+		_update_tools()
 
 var _palette: UiPalette = UiPalette.current()
 var _board: BoardState
@@ -98,12 +108,18 @@ var _cell_group: PackedByteArray = PackedByteArray()
 var _cell_letter: PackedStringArray = PackedStringArray()
 var _units: Array[Dictionary] = []
 var _unit_overlay: Control
+## Moves that can be undone, oldest first: each holds what the cell had before.
+var _history: Array[Dictionary] = []
+var _undo_button: Button
+var _clear_button: Button
+var _tool_icons: Dictionary = {}
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _background: ColorRect = %Background
 @onready var _frame: PanelContainer = %BoardFrame
 @onready var _box_grid: GridContainer = %BoxGrid
 @onready var _pencil_toggle: Button = %PencilToggle
+@onready var _tool_row: HBoxContainer = %ToolRow
 @onready var _digit_pad: HBoxContainer = %DigitPad
 
 
@@ -160,6 +176,7 @@ func _ready() -> void:
 	_cell_group.resize(BoardState.CELLS)
 	_cell_letter.resize(BoardState.CELLS)
 	_pencil_toggle.visible = show_pencil_toggle
+	_tool_row.visible = show_pencil_toggle or show_edit_tools
 	_palette = UiPalette.current()
 	_background.color = _palette.background
 	_build_board()
@@ -178,6 +195,7 @@ func set_board(board: BoardState) -> void:
 	_board = board
 	entries.fill(0)
 	notes.fill(0)
+	_history.clear()
 	_cell_highlight.fill(0)
 	_candidate_highlight.fill(0)
 	_cell_marked.fill(0)
@@ -204,12 +222,15 @@ func enter_digit(digit: int) -> void:
 	if pencil_mode:
 		if entries[cell] != 0:
 			return
+		_record({"cell": cell, "notes": notes[cell]})
 		notes[cell] ^= 1 << (digit - 1)
 		note_toggled.emit(cell, digit)
 	elif entries[cell] == digit:
+		_record({"cell": cell, "entry": entries[cell]})
 		entries[cell] = 0
 		digit_cleared.emit(cell)
 	else:
+		_record({"cell": cell, "entry": entries[cell]})
 		entries[cell] = digit
 		digit_placed.emit(cell, digit)
 	_refresh()
@@ -222,6 +243,7 @@ func clear_selected_entry() -> void:
 	var cell: int = selected_cell
 	if input_locked or cell < 0 or entries[cell] == 0:
 		return
+	_record({"cell": cell, "entry": entries[cell]})
 	entries[cell] = 0
 	digit_cleared.emit(cell)
 	_refresh()
@@ -233,7 +255,59 @@ func clear_selected_entry() -> void:
 func set_entry(cell: int, digit: int) -> void:
 	if cell < 0 or cell >= entries.size() or (_board != null and _board.values[cell] > 0):
 		return
+	# Restoring an entry the owner rejected: that move never happened, so it is no undo step.
+	if not _history.is_empty() and _history.back().get("cell", -1) == cell and _history.back().has("entry"):
+		_history.pop_back()
+		history_changed.emit()
 	entries[cell] = digit
+	_refresh()
+
+
+## True when there is a move to take back.
+func can_undo() -> bool:
+	return not _history.is_empty()
+
+
+## Takes back the last move: a placed or cleared digit, a note change, or a whole
+## [method clear_all]. A digit that comes back or goes away is announced with
+## [signal digit_placed] or [signal digit_cleared], as if the player had done it.
+## Does nothing when locked or when there is nothing to take back.
+func undo() -> void:
+	if input_locked or _history.is_empty():
+		return
+	var move: Dictionary = _history.pop_back()
+	if move.has("all"):
+		var before_entries: PackedInt32Array = move["entries"]
+		notes = move["notes"]
+		for cell: int in BoardState.CELLS:
+			_restore_entry(cell, before_entries[cell])
+	else:
+		var cell: int = move["cell"]
+		selected_cell = cell
+		if move.has("entry"):
+			_restore_entry(cell, move["entry"])
+		else:
+			notes[cell] = move["notes"]
+	_refresh()
+	history_changed.emit()
+
+
+## Removes every digit and note the player added, as one move that [method undo] brings
+## back. Does nothing when locked or when there is nothing to remove.
+func clear_all() -> void:
+	if input_locked:
+		return
+	var anything: bool = false
+	for cell: int in BoardState.CELLS:
+		anything = anything or entries[cell] != 0 or notes[cell] != 0
+	if not anything:
+		return
+	_record({"all": true, "entries": entries.duplicate(), "notes": notes.duplicate()})
+	for cell: int in BoardState.CELLS:
+		if entries[cell] != 0:
+			entries[cell] = 0
+			digit_cleared.emit(cell)
+	notes.fill(0)
 	_refresh()
 
 
@@ -243,6 +317,7 @@ func set_pencil_mode(enabled: bool) -> void:
 		return
 	pencil_mode = enabled
 	_pencil_toggle.set_pressed_no_signal(enabled)
+	_color_tools()
 	pencil_mode_changed.emit(enabled)
 
 
@@ -398,6 +473,24 @@ func _style_frame() -> void:
 	_frame.add_theme_stylebox_override(&"panel", frame_box)
 
 
+func _record(move: Dictionary) -> void:
+	_history.append(move)
+	if _history.size() > MAX_HISTORY:
+		_history.pop_front()
+	history_changed.emit()
+
+
+# Puts [param digit] (0 = none) back in [param cell] and tells the owner when it changed.
+func _restore_entry(cell: int, digit: int) -> void:
+	if entries[cell] == digit:
+		return
+	entries[cell] = digit
+	if digit == 0:
+		digit_cleared.emit(cell)
+	else:
+		digit_placed.emit(cell, digit)
+
+
 func _build_board() -> void:
 	_style_frame()
 	_box_grid.add_theme_constant_override(&"h_separation", BOX_GAP)
@@ -444,20 +537,73 @@ func _build_pad() -> void:
 		_digit_pad.add_child(button)
 		_pad_buttons.append(button)
 
-	_pencil_toggle.text = tr("Pencil")
-	_pencil_toggle.custom_minimum_size = Vector2(180.0, maxf(pad_button_height, MIN_TAP_SIZE))
-	_pencil_toggle.focus_mode = Control.FOCUS_NONE
-	_pencil_toggle.add_theme_font_size_override(&"font_size", 24)
+	_pencil_toggle.tooltip_text = tr("Pencil")
+	_pencil_toggle.accessibility_name = tr("Pencil")
+	_setup_tool(_pencil_toggle, LineIcon.Kind.PENCIL)
+	_undo_button = _make_tool(LineIcon.Kind.UNDO, tr("Undo"))
+	_undo_button.pressed.connect(undo)
+	_clear_button = _make_tool(LineIcon.Kind.CLEAR, tr("Clear all"))
+	_clear_button.pressed.connect(clear_all)
+	_undo_button.visible = show_edit_tools
+	_clear_button.visible = show_edit_tools
 	_style_pad()
 	_pencil_toggle.toggled.connect(set_pencil_mode)
+	history_changed.connect(_update_tools)
+	_update_tools()
+
+
+func _make_tool(kind: LineIcon.Kind, label: String) -> Button:
+	var button := Button.new()
+	button.tooltip_text = label
+	button.accessibility_name = label
+	_tool_row.add_child(button)
+	_setup_tool(button, kind)
+	return button
+
+
+# An icon-only button: no text, the picture centred, a full tap target.
+func _setup_tool(button: Button, kind: LineIcon.Kind) -> void:
+	button.custom_minimum_size = Vector2(TOOL_WIDTH, maxf(pad_button_height, MIN_TAP_SIZE))
+	button.focus_mode = Control.FOCUS_NONE
+	var icon := LineIcon.new()
+	icon.kind = kind
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	button.add_child(icon)
+	_tool_icons[button] = icon
+
+
+# Enables each tool only when it can do something, and colours its icon to match.
+func _update_tools() -> void:
+	if _undo_button == null:
+		return
+	_undo_button.disabled = input_locked or _history.is_empty()
+	var can_clear: bool = false
+	for cell: int in entries.size():
+		can_clear = can_clear or entries[cell] != 0 or notes[cell] != 0
+	_clear_button.disabled = input_locked or not can_clear
+	_color_tools()
+
+
+func _color_tools() -> void:
+	for button: Button in _tool_icons:
+		var icon: LineIcon = _tool_icons[button]
+		if button.disabled:
+			icon.color = _palette.muted_text
+		elif button == _pencil_toggle and pencil_mode:
+			icon.color = _palette.on_primary
+		else:
+			icon.color = _palette.on_secondary
 
 
 func _style_pad() -> void:
 	for button: Button in _pad_buttons:
 		_style_button(button, _palette.primary, _palette.primary_pressed,
 				_palette.on_primary, _palette.on_primary)
-	_style_button(_pencil_toggle, _palette.secondary, _palette.primary_pressed,
-			_palette.on_secondary, _palette.on_primary)
+	for button: Button in _tool_icons:
+		_style_button(button, _palette.secondary, _palette.primary_pressed,
+				_palette.on_secondary, _palette.on_primary)
+		button.add_theme_stylebox_override(&"disabled", UiStyle.flat_box(_palette.disabled, 14))
+	_color_tools()
 
 
 # Moves the gamepad digit by [param step] (wraps 1..9) and shows the pad ring.
@@ -500,6 +646,7 @@ func _style_button(button: Button, color: Color, pressed_color: Color, text_colo
 func _refresh() -> void:
 	if _cells.is_empty():
 		return
+	_update_tools()
 	var tinted: Dictionary = {}
 	for unit: Dictionary in _units:
 		if not unit["dashed"]:
