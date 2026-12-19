@@ -53,6 +53,10 @@ const UNIT_OUTSET: float = 1.0
 ## Shows the Pencil toggle. Off for screens where notes have no use (the solver);
 ## the board then ignores the [code]board_pencil[/code] action and leaves it to the screen.
 @export var show_pencil_toggle: bool = true
+## Makes the view as large as [method natural_size] at least, so a parent that scrolls can
+## give the board all it needs when a big text size leaves too little room. Off for screens
+## that scale the board down to fit instead (the solver and the import view).
+@export var keep_natural_size: bool = false
 ## Draws the digit pad faded while [member input_locked] is true, so it does not look
 ## active when it does nothing. Off by default: other screens keep the normal pad.
 @export var dim_pad_when_locked: bool = false:
@@ -160,12 +164,17 @@ func _ready() -> void:
 	_cell_group.resize(BoardState.CELLS)
 	_cell_letter.resize(BoardState.CELLS)
 	_pencil_toggle.visible = show_pencil_toggle
+	# Presses pass on to a scrolling page behind the board (drag guard: CellView.was_dragged).
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	_frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	_palette = UiPalette.current()
 	_background.color = _palette.background
 	_build_board()
 	_build_pad()
 	UiPalette.watch(_on_palette_changed)
 	_update_pad_dim()
+	if keep_natural_size:
+		_apply_natural_size.call_deferred()
 	resized.connect(_update_margins)
 	_update_margins()
 	_refresh()
@@ -398,6 +407,27 @@ func _style_frame() -> void:
 	_frame.add_theme_stylebox_override(&"panel", frame_box)
 
 
+# A tap selects the cell; a drag over it was a scroll of the page behind the board.
+func _on_cell_pressed(cell: int) -> void:
+	if not (_cells[cell] as CellView).was_dragged():
+		select_cell(cell)
+
+
+## The size the board needs to lay out at full tap-target size, edge margin included. A
+## screen narrower than this draws the board scaled down to fit.
+func natural_size() -> Vector2:
+	return $Margin/Layout.get_combined_minimum_size() + Vector2.ONE * 2.0 * EDGE_MARGIN
+
+
+func _apply_natural_size() -> void:
+	custom_minimum_size = natural_size()
+
+
+## The control of [param cell] (0..80), for a screen that keeps it in view.
+func cell_control(cell: int) -> Control:
+	return _cells[cell]
+
+
 func _build_board() -> void:
 	_style_frame()
 	_box_grid.add_theme_constant_override(&"h_separation", BOX_GAP)
@@ -419,7 +449,7 @@ func _build_board() -> void:
 			view.custom_minimum_size = Vector2(MIN_TAP_SIZE, MIN_TAP_SIZE)
 			view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			view.pressed.connect(select_cell.bind(cell))
+			view.pressed.connect(_on_cell_pressed.bind(cell))
 			box_node.add_child(view)
 			_cells[cell] = view
 	# Added after the grid so the unit outlines are drawn over the cells.

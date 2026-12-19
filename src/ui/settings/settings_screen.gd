@@ -50,6 +50,8 @@ var _entries: Array[Dictionary] = []
 var _buttons: Dictionary = {}
 ## [enum SettingsState.ThemeChoice] -> its button.
 var _theme_buttons: Dictionary = {}
+## [enum SettingsState.TextSize] -> its button.
+var _text_size_buttons: Dictionary = {}
 
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
@@ -57,6 +59,8 @@ var _theme_buttons: Dictionary = {}
 @onready var _languages: VBoxContainer = %Languages
 @onready var _theme_heading: Label = %ThemeHeading
 @onready var _themes: VBoxContainer = %Themes
+@onready var _text_size_heading: Label = %TextSizeHeading
+@onready var _text_sizes: VBoxContainer = %TextSizes
 
 
 ## Supplies the settings to show and the language entries ([code]{"code", "name"}[/code])
@@ -73,6 +77,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(back_requested.emit)
 	_settings.language_changed.connect(_on_language_changed)
 	_settings.theme_changed.connect(_refresh.unbind(1))
+	_settings.text_size_changed.connect(_refresh.unbind(1))
 	UiPalette.watch(_on_palette_changed)
 	_apply_texts()
 	_refresh()
@@ -82,6 +87,11 @@ func _ready() -> void:
 ## The button choosing [param choice] ([enum SettingsState.ThemeChoice]).
 func theme_button(choice: SettingsState.ThemeChoice) -> Button:
 	return _theme_buttons[choice]
+
+
+## The button choosing [param size] ([enum SettingsState.TextSize]).
+func text_size_button(size: SettingsState.TextSize) -> Button:
+	return _text_size_buttons[size]
 
 
 ## Puts keyboard focus on the current language's button.
@@ -118,6 +128,10 @@ func _on_theme_pressed(choice: SettingsState.ThemeChoice) -> void:
 	_settings.set_theme(choice)
 
 
+func _on_text_size_pressed(size: SettingsState.TextSize) -> void:
+	_settings.set_text_size(size)
+
+
 func _on_option_pressed(code: String) -> void:
 	# Choosing the active language is a no-op in SettingsState: nothing emitted, nothing saved.
 	_settings.set_language(code)
@@ -132,6 +146,10 @@ func _build_options() -> void:
 		var button: Button = _make_option(_themes)
 		button.pressed.connect(_on_theme_pressed.bind(choice))
 		_theme_buttons[choice] = button
+	for size: int in SettingsState.TextSize.values():
+		var button: Button = _make_option(_text_sizes)
+		button.pressed.connect(_on_text_size_pressed.bind(size))
+		_text_size_buttons[size] = button
 
 
 func _make_option(parent: Container) -> Button:
@@ -168,6 +186,12 @@ func _refresh() -> void:
 		var active: bool = choice == _settings.theme
 		button.text = "%s\n%s" % [names[choice], tr("Current theme")] if active else names[choice]
 		_color_option(button, active)
+	var size_names: Array[String] = [tr("Normal"), tr("Large"), tr("Larger"), tr("Largest")]
+	for size: int in _text_size_buttons:
+		var button: Button = _text_size_buttons[size]
+		var active: bool = size == _settings.text_size
+		button.text = "%s\n%s" % [size_names[size], tr("Current size")] if active else size_names[size]
+		_color_option(button, active)
 
 
 func _apply_texts() -> void:
@@ -175,6 +199,7 @@ func _apply_texts() -> void:
 	_back_button.text = tr("Back")
 	_heading.text = tr("Language")
 	_theme_heading.text = tr("Theme")
+	_text_size_heading.text = tr("Text size")
 
 
 func _apply_style() -> void:
@@ -187,6 +212,9 @@ func _apply_style() -> void:
 	_theme_heading.add_theme_font_size_override(&"font_size", font_size)
 	_theme_heading.add_theme_color_override(&"font_color", _palette.text)
 	_theme_heading.custom_minimum_size.y = heading_height
+	_text_size_heading.add_theme_font_size_override(&"font_size", font_size)
+	_text_size_heading.add_theme_color_override(&"font_color", _palette.text)
+	_text_size_heading.custom_minimum_size.y = heading_height
 	var heading_box := StyleBoxEmpty.new()
 	heading_box.content_margin_left = side_margin
 	_heading.add_theme_stylebox_override(&"normal", heading_box)
@@ -211,6 +239,7 @@ func _apply_style() -> void:
 		margin.add_theme_constant_override(side, side_margin if side != &"margin_bottom" else option_gap)
 	_languages.add_theme_constant_override(&"separation", option_gap)
 	_themes.add_theme_constant_override(&"separation", option_gap)
+	_text_sizes.add_theme_constant_override(&"separation", option_gap)
 	%Options.add_theme_constant_override(&"separation", option_gap)
 	var scroll: ScrollContainer = %Scroll
 	scroll.follow_focus = true

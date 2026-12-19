@@ -73,6 +73,8 @@ const BOARD_SCENE: PackedScene = preload("res://src/ui/board/board_view.tscn")
 @export var button_height: float = 52.0
 ## Height of the picture when stacked over the grid, in pixels.
 @export var picture_height: float = 210.0
+## Pixels a touch or mouse drag must move before the page scrolls instead of tapping.
+@export var scroll_deadzone: int = 12
 ## Width of the page scrollbar, in pixels.
 @export var scrollbar_width: int = 10
 
@@ -491,9 +493,12 @@ func _update_layout() -> void:
 
 # As on the solver screen: past nine tap targets the board is drawn smaller to fit the
 # width; the window scale cancels this out, so each cell stays a full tap target.
+func _keep_cell_visible(cell: int) -> void:
+	_scroll.ensure_control_visible.call_deferred(_board.cell_control(cell))
+
+
 func _fit_board() -> void:
-	var need: Vector2 = _board.get_node(^"Margin/Layout").get_combined_minimum_size() \
-			+ Vector2.ONE * 2.0 * BoardView.EDGE_MARGIN
+	var need: Vector2 = _board.natural_size()
 	var fit: float = minf(1.0, _board_holder.size.x / need.x) if _board_holder.size.x > 0.0 else 1.0
 	var height: float = need.y * fit
 	if fit == 1.0 and _content.vertical:
@@ -533,6 +538,7 @@ func _build() -> void:
 	_tertiary = _make_button()
 
 	_scroll = ScrollContainer.new()
+	_scroll.scroll_deadzone = scroll_deadzone
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(_scroll)
@@ -559,6 +565,8 @@ func _build() -> void:
 	_board.show_pencil_toggle = false
 	_board.pad_button_height = button_height
 	_board_holder = Control.new()
+	_board_holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	_board.cell_selected.connect(_keep_cell_visible)
 	_board_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_board_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content.add_child(_board_holder)
