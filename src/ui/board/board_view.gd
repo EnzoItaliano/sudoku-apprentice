@@ -33,7 +33,7 @@ signal history_changed
 const MAX_HISTORY: int = 300
 ## With [member show_edit_tools], how far the tool row and the digit pad sit above the
 ## bottom edge more than on other boards, in pixels.
-const EDIT_TOOLS_LIFT: int = 20
+const EDIT_TOOLS_LIFT: int = 100
 ## Gap between the board, the tool row and the digit pad, in pixels (the scene's separation).
 const LAYOUT_GAP: int = 16
 ## Width of the undo, pencil and clear buttons, in pixels.
