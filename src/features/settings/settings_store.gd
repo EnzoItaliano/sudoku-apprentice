@@ -97,8 +97,7 @@ func save(settings: SettingsState) -> bool:
 ## The theme is read from the same file: a missing key (files saved before story 044)
 ## means [constant SettingsState.ThemeChoice.SYSTEM]; an unknown value also gives SYSTEM, with a
 ## warning, and keeps the saved language.
-## The interface size follows the same rule (missing or unknown means NORMAL).
-## The returned state saves itself to this store whenever its language, theme or size changes.
+## The returned state saves itself to this store whenever its language or theme changes.
 ## Nothing is applied to [TranslationServer] here; call [method SettingsState.apply].
 func load_settings(supported: Array[String]) -> SettingsState:
 	var settings := SettingsState.new(supported)
@@ -112,7 +111,6 @@ func load_settings(supported: Array[String]) -> SettingsState:
 				and settings.is_supported((parsed as Dictionary)["language"]):
 			settings.language = (parsed as Dictionary)["language"]
 			settings.theme = _theme_from(parsed as Dictionary)
-			settings.text_size = _text_size_from(parsed as Dictionary)
 		else:
 			push_warning("Settings file ignored (corrupt or unsupported): using defaults")
 	# The state keeps the store alive through these callbacks; the store holds the state
@@ -120,7 +118,6 @@ func load_settings(supported: Array[String]) -> SettingsState:
 	var settings_ref: WeakRef = weakref(settings)
 	settings.language_changed.connect(func(_code: String) -> void: _save_ref(settings_ref))
 	settings.theme_changed.connect(func(_choice: SettingsState.ThemeChoice) -> void: _save_ref(settings_ref))
-	settings.text_size_changed.connect(func(_size: SettingsState.TextSize) -> void: _save_ref(settings_ref))
 	return settings
 
 
@@ -157,18 +154,6 @@ static func _theme_from(data: Dictionary) -> SettingsState.ThemeChoice:
 		push_warning("Saved theme %s is unknown: following the system" % str(value))
 		return SettingsState.ThemeChoice.SYSTEM
 	return index as SettingsState.ThemeChoice
-
-
-# The saved interface size of [param data]; NORMAL when missing or unknown.
-static func _text_size_from(data: Dictionary) -> SettingsState.TextSize:
-	if not data.has("text_size"):
-		return SettingsState.TextSize.NORMAL
-	var value: Variant = data["text_size"]
-	var index: int = SettingsState.text_size_from_name(value) if value is String else -1
-	if index < 0:
-		push_warning("Saved text size %s is unknown: using normal" % str(value))
-		return SettingsState.TextSize.NORMAL
-	return index as SettingsState.TextSize
 
 
 static func _is_version(value: Variant) -> bool:

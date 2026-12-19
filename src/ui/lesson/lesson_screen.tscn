@@ -12,50 +12,42 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lesson")
 
-[node name="PageScroll" type="ScrollContainer" parent="."]
-unique_name_in_owner = true
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-horizontal_scroll_mode = 0
-
-[node name="Layout" type="VBoxContainer" parent="PageScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="TextPanel" type="PanelContainer" parent="PageScroll/Layout"]
+[node name="TextPanel" type="PanelContainer" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Margin" type="MarginContainer" parent="PageScroll/Layout/TextPanel"]
+[node name="Margin" type="MarginContainer" parent="Layout/TextPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="PageScroll/Layout/TextPanel/Margin"]
+[node name="Content" type="VBoxContainer" parent="Layout/TextPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="PageScroll/Layout/TextPanel/Margin/Content"]
+[node name="Title" type="Label" parent="Layout/TextPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Body" type="Label" parent="PageScroll/Layout/TextPanel/Margin/Content"]
+[node name="Body" type="Label" parent="Layout/TextPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="PrimaryButton" type="Button" parent="PageScroll/Layout/TextPanel/Margin/Content"]
+[node name="PrimaryButton" type="Button" parent="Layout/TextPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BoardView" parent="PageScroll/Layout" instance=ExtResource("2_board")]
+[node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
 unique_name_in_owner = true
 layout_mode = 2
-keep_natural_size = true
 size_flags_vertical = 3
 pad_button_height = 52.0

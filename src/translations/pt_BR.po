@@ -889,21 +889,3 @@ msgstr "no bloco %d"
 msgctxt "of"
 msgid "box %d"
 msgstr "do bloco %d"
-
-msgid "Text size"
-msgstr "Tamanho do texto"
-
-msgid "Normal"
-msgstr "Normal"
-
-msgid "Large"
-msgstr "Grande"
-
-msgid "Larger"
-msgstr "Maior"
-
-msgid "Largest"
-msgstr "Máximo"
-
-msgid "Current size"
-msgstr "Tamanho atual"

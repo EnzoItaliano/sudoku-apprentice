@@ -47,8 +47,6 @@ func _ready() -> void:
 	settings_store = SettingsStore.new(settings_path)
 	settings = settings_store.load_settings(SettingsStore.load_languages(languages_path))
 	settings.apply()
-	_apply_text_size()
-	settings.text_size_changed.connect(_apply_text_size.unbind(1))
 	var detector: TechniqueDetector = TechniqueDetector.from_file(techniques_path)
 	if detector == null:
 		_show_error(tr("The lesson list could not be loaded."), "Technique list could not be loaded: %s" % techniques_path)
@@ -139,8 +137,3 @@ func _load_rewards() -> Dictionary:
 		else:
 			push_warning("Reward %s invalid; using 0" % key)
 	return rewards
-
-
-# Draws the whole interface at the chosen size, at once, on every screen.
-func _apply_text_size() -> void:
-	get_window().content_scale_factor = settings.text_scale()

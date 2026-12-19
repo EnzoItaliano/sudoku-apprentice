@@ -1,12 +1,12 @@
 # Story 046: Text size setting
 
 > **Epic**: sudoku-apprentice
-> **Status**: Complete
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-19
+> **Last Updated**: 2026-12-08
 
 ## Context
 
@@ -55,8 +55,6 @@
 
 ## Files
 
-- `src/app/app_root.gd`
-- `src/ui/lesson/lesson_screen.gd` and `.tscn`, `src/ui/practice/practice_screen.gd` and `drill_screen.gd` (and `.tscn`): scrolling page, board keeps its size
 - `src/features/settings/`
 - `src/ui/settings/`
 - `src/ui/solver/solver_screen.gd`, `src/ui/solver/picture_import_view.gd`
@@ -78,7 +76,7 @@
 **Story Type**: UI
 **Required evidence**: retained screenshots of every screen at the largest size in `en` and `pt_BR`, and the phone check
 
-**Status**: [x] Screenshots and checks in `production/qa/evidence/story-046-text-size-setting/` (`checks.md`); tests `tests/unit/settings/settings_text_size_test.gd` and `tests/integration/solver/solver_touch_scroll_test.gd`. The real-phone check is not done: left for the user.
+**Status**: [ ] Not yet created
 
 ---
 

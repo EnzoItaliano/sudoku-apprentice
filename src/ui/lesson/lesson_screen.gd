@@ -314,14 +314,6 @@ func _on_palette_changed(palette: UiPalette) -> void:
 
 
 func _apply_style() -> void:
-	# The page scrolls when a big text size leaves no room; a touch drag on the panel or the
-	# board scrolls it too (a drag never enters a digit: see CellView.was_dragged).
-	var page: ScrollContainer = %PageScroll
-	page.scroll_deadzone = 12
-	page.follow_focus = true
-	(page.get_child(0).get_child(0) as Control).mouse_filter = Control.MOUSE_FILTER_PASS
-	UiStyle.style_scrollbar(page.get_v_scroll_bar(), _palette.scrollbar_track,
-			_palette.scrollbar_grabber, _palette.primary_pressed, 10)
 	var panel := UiStyle.flat_box(_palette.surface, 0)
 	panel.border_width_bottom = panel_edge_width
 	panel.border_color = _palette.surface_edge

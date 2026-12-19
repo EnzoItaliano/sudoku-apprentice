@@ -887,21 +887,3 @@ msgstr ""
 msgctxt "of"
 msgid "box %d"
 msgstr ""
-
-msgid "Text size"
-msgstr ""
-
-msgid "Normal"
-msgstr ""
-
-msgid "Large"
-msgstr ""
-
-msgid "Larger"
-msgstr ""
-
-msgid "Largest"
-msgstr ""
-
-msgid "Current size"
-msgstr ""

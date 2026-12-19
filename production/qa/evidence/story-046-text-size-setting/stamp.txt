@@ -1,9 +1,0 @@
-Reviewed-Content-Hash: src/ui/settings/settings_screen.gd 44034b877612ebdd4dd57adcc55f98392440ee12
-Reviewed-Content-Hash: src/ui/board/board_view.gd b601786e78c487e52301b8776f77bfc73aa364c5
-Reviewed-Content-Hash: src/ui/board/cell_view.gd b5d09928703455e7f873501885c6ca41c1873d69
-Reviewed-Content-Hash: src/ui/solver/solver_screen.gd 0540eada9727a489d7ef6a419f26d700992cd0d0
-Reviewed-Content-Hash: src/ui/solver/picture_import_view.gd 082899824c7318bd0d224998d340de715d8978dd
-Reviewed-Content-Hash: src/ui/lesson/lesson_screen.gd 00afb66b32b082556fc1172da919ce20767f3777
-Reviewed-Content-Hash: src/ui/practice/practice_screen.gd f7b70d144a7b73ba464bb07ec2708e5b2d7d9cb2
-Reviewed-Content-Hash: src/ui/practice/drill_screen.gd ddd9cc19038011b6f45e90b14d5740a17ee1ddc9
-Reviewed-Content-Hash: src/features/settings/settings_state.gd bf7b23d73cc995369696e3aa37186b1e265104f5

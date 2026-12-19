@@ -61,11 +61,9 @@ const NO_ERROR: int = -1
 @export var row_gap: int = 8
 ## Corner radius of the buttons, in pixels.
 @export var button_radius: int = 14
-## Largest height of the scrolling explanation area (a short text takes only what it
-## needs); long text scrolls instead of shrinking the board.
+## Height of the scrolling explanation area; long text scrolls instead of
+## shrinking the board.
 @export var explanation_height: float = 110.0
-## Pixels a touch or mouse drag must move before the page scrolls instead of tapping.
-@export var scroll_deadzone: int = 12
 ## Height of buttons and the paste field; at least [constant BoardView.MIN_TAP_SIZE].
 @export var button_height: float = 52.0
 ## Widest the paste field, buttons and text grow in pixels; extra width in a wide window
@@ -124,12 +122,6 @@ func _ready() -> void:
 	UiPalette.watch(_on_palette_changed)
 	_text_panel.resized.connect(_update_column)
 	_view.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	# Touch drags on the board and the text panel scroll the page (a drag never enters a
-	# digit: see CellView.was_dragged); keyboard selection is kept in view.
-	_page_scroll.scroll_deadzone = scroll_deadzone
-	_board_holder.mouse_filter = Control.MOUSE_FILTER_PASS
-	_text_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	_view.cell_selected.connect(_keep_cell_visible)
 	_board_holder.resized.connect(_fit_board)
 	_fit_board()
 	_previous_button.pressed.connect(previous_step)
@@ -534,12 +526,9 @@ func _update_column() -> void:
 # is drawn smaller to fit the width: each cell stays a full tap target on the real screen,
 # because the window scale cancels this one out. No minimum width on the holder, so
 # the window can still shrink. The page scrolls when the height does not fit.
-func _keep_cell_visible(cell: int) -> void:
-	_page_scroll.ensure_control_visible.call_deferred(_view.cell_control(cell))
-
-
 func _fit_board() -> void:
-	var need: Vector2 = _view.natural_size()
+	var need: Vector2 = _view.get_node(^"Margin/Layout").get_combined_minimum_size() \
+			+ Vector2.ONE * 2.0 * BoardView.EDGE_MARGIN
 	var fit: float = minf(1.0, _board_holder.size.x / need.x) if _board_holder.size.x > 0.0 else 1.0
 	_board_holder.custom_minimum_size.y = need.y * fit
 	_view.scale = Vector2.ONE * fit
@@ -566,12 +555,6 @@ func _update_board_input() -> void:
 
 
 # Shows [param text] in the color of the palette [param role].
-# The explanation box is as tall as its text, up to explanation_height, so a short message
-# leaves no empty gap above the paste field.
-func _fit_explanation() -> void:
-	_scroll.custom_minimum_size.y = minf(_body.get_combined_minimum_size().y, explanation_height)
-
-
 func _show_text(text: String, role: StringName) -> void:
 	_body_role = role
 	_body.text = text
@@ -616,9 +599,7 @@ func _apply_style() -> void:
 	for scroll: ScrollContainer in [_scroll, _page_scroll]:
 		_style_scrollbar(scroll.get_v_scroll_bar())
 	_update_column()
-	if not _body.minimum_size_changed.is_connected(_fit_explanation):
-		_body.minimum_size_changed.connect(_fit_explanation)
-	_fit_explanation()
+	_scroll.custom_minimum_size.y = explanation_height
 	var height: float = maxf(button_height, BoardView.MIN_TAP_SIZE)
 	_paste_edit.custom_minimum_size.y = height
 	_paste_edit.add_theme_font_size_override(&"font_size", body_font_size)

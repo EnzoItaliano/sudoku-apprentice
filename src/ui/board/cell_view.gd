@@ -25,10 +25,6 @@ enum Group { NONE, A, B, X }
 ## smaller size so the three rows of notes still fit (see [constant MIN_NOTE_FONT_SIZE]).
 @export var note_font_size: int = 16
 
-## Pixels a press may move and still count as a tap. Further, it is a drag (a scroll of
-## the page behind the board) and [method was_dragged] says so.
-const DRAG_DEADZONE: float = 12.0
-
 ## Smallest note font size used when a cell is too short for [member note_font_size].
 const MIN_NOTE_FONT_SIZE: int = 8
 ## Width of the solid (A) and dashed (B) group borders, in pixels.
@@ -58,33 +54,14 @@ var _fitted_height: float = -1.0
 var _group: Group = Group.NONE
 var _letter: String = ""
 var _ringed: bool = false
-var _press_position: Vector2 = Vector2.ZERO
-var _dragged: bool = false
 var _notes_grid: GridContainer = GridContainer.new()
 var _note_inset: int = 0
 ## Group border and selection ring; the last child, so it is drawn above the notes.
 var _border_overlay: Control = Control.new()
 
 
-## True when the press that is ending (or just ended) moved further than
-## [constant DRAG_DEADZONE]: a scroll, not a tap on this cell.
-func was_dragged() -> bool:
-	return _dragged
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_press_position = event.position
-		_dragged = false
-	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 \
-			and event.position.distance_to(_press_position) > DRAG_DEADZONE:
-		_dragged = true
-
-
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
-	# Pass presses on, so a touch drag over a cell can scroll the page behind the board.
-	mouse_filter = Control.MOUSE_FILTER_PASS
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 		add_theme_stylebox_override(state, _box)
 	add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())

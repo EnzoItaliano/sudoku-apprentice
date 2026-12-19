@@ -12,65 +12,57 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_practice")
 
-[node name="PageScroll" type="ScrollContainer" parent="."]
-unique_name_in_owner = true
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-horizontal_scroll_mode = 0
-
-[node name="Layout" type="VBoxContainer" parent="PageScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="TopPanel" type="PanelContainer" parent="PageScroll/Layout"]
+[node name="TopPanel" type="PanelContainer" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Margin" type="MarginContainer" parent="PageScroll/Layout/TopPanel"]
+[node name="Margin" type="MarginContainer" parent="Layout/TopPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="PageScroll/Layout/TopPanel/Margin"]
+[node name="Content" type="VBoxContainer" parent="Layout/TopPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TopRow" type="HBoxContainer" parent="PageScroll/Layout/TopPanel/Margin/Content"]
+[node name="TopRow" type="HBoxContainer" parent="Layout/TopPanel/Margin/Content"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeartsRow" type="HBoxContainer" parent="PageScroll/Layout/TopPanel/Margin/Content/TopRow"]
+[node name="HeartsRow" type="HBoxContainer" parent="Layout/TopPanel/Margin/Content/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="Progress" type="Label" parent="PageScroll/Layout/TopPanel/Margin/Content/TopRow"]
+[node name="Progress" type="Label" parent="Layout/TopPanel/Margin/Content/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_alignment = 1
 
-[node name="HintButton" type="Button" parent="PageScroll/Layout/TopPanel/Margin/Content/TopRow"]
+[node name="HintButton" type="Button" parent="Layout/TopPanel/Margin/Content/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Message" type="Label" parent="PageScroll/Layout/TopPanel/Margin/Content"]
+[node name="Message" type="Label" parent="Layout/TopPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="ActionButton" type="Button" parent="PageScroll/Layout/TopPanel/Margin/Content"]
+[node name="ActionButton" type="Button" parent="Layout/TopPanel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BoardView" parent="PageScroll/Layout" instance=ExtResource("2_board")]
+[node name="BoardView" parent="Layout" instance=ExtResource("2_board")]
 unique_name_in_owner = true
 layout_mode = 2
-keep_natural_size = true
 size_flags_vertical = 3
 pad_button_height = 52.0
