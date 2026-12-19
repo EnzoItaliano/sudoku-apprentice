@@ -1,0 +1,5 @@
+Reviewed-Content-Hash: src/features/daily/daily_drill.gd 4b48db3e8c10e77fa04b841a769ff05c80b72769
+Reviewed-Content-Hash: src/ui/daily/daily_screen.gd d5787413c9307090746dc3b1995b4ae8a9f613f6
+Reviewed-Content-Hash: src/ui/daily/daily_screen.tscn a58757ed44f5f64772dbced23b1cef23529f6d1e
+Reviewed-Content-Hash: src/ui/navigation/flow_host.gd b42ab1c9dd35fb276e27696c708ee349ad5b4182
+Reviewed-Content-Hash: src/ui/practice/drill_screen.gd 1f547aa9929d6b1fce8cb97aeadb2d5eeff9d07b

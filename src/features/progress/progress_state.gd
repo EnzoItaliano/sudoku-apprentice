@@ -65,6 +65,8 @@ var streak: int = 0
 var last_played_day: int = -1
 ## Integer calendar day of the last rewarded daily challenge; -1 means never.
 var daily_completed_day: int = -1
+## Integer calendar day of the last rewarded daily drill (story 048); -1 means never.
+var daily_drill_completed_day: int = -1
 ## Ids of pack puzzles the player has solved (serializable; story 025).
 var packs_solved: Array[String] = []
 ## Testing aid, never saved: when true every known technique is available (completed
@@ -187,6 +189,30 @@ func mark_daily_completed(day: int) -> bool:
 	return true
 
 
+## True when today's daily drill (day from the clock) is done.
+func is_daily_drill_done() -> bool:
+	return is_daily_drill_done_on(_clock.call())
+
+
+## True when the daily drill of [param day] is done, i.e. one was rewarded on that day
+## or later.
+func is_daily_drill_done_on(day: int) -> bool:
+	return daily_drill_completed_day >= day
+
+
+## Records a solved daily drill for [param day] (the day it was opened). Awards
+## [code]xp_per_daily_drill[/code] once per day and never touches the streak (the streak
+## belongs to lessons and the daily puzzle). Returns false (nothing changes) when that
+## day's drill is already done.
+func mark_daily_drill_completed(day: int) -> bool:
+	if is_daily_drill_done_on(day):
+		return false
+	daily_drill_completed_day = day
+	xp += reward("xp_per_daily_drill")
+	progress_changed.emit()
+	return true
+
+
 ## True when the pack puzzle [param puzzle_id] was solved before.
 func is_pack_puzzle_solved(puzzle_id: String) -> bool:
 	return packs_solved.has(puzzle_id)
@@ -204,7 +230,7 @@ func mark_pack_puzzle_solved(puzzle_id: String) -> bool:
 
 
 ## Plain JSON-safe snapshot: lessons_completed, practices_completed, xp, streak,
-## last_played_day, daily_completed_day, packs_solved.
+## last_played_day, daily_completed_day, daily_drill_completed_day, packs_solved.
 func to_dict() -> Dictionary:
 	return {
 		"lessons_completed": lessons_completed.duplicate(),
@@ -213,6 +239,7 @@ func to_dict() -> Dictionary:
 		"streak": streak,
 		"last_played_day": last_played_day,
 		"daily_completed_day": daily_completed_day,
+		"daily_drill_completed_day": daily_drill_completed_day,
 		"packs_solved": packs_solved.duplicate(),
 	}
 
@@ -226,6 +253,7 @@ func restore(data: Dictionary) -> void:
 	streak = int(data["streak"])
 	last_played_day = int(data["last_played_day"])
 	daily_completed_day = int(data.get("daily_completed_day", -1))
+	daily_drill_completed_day = int(data.get("daily_drill_completed_day", -1))
 	packs_solved.assign(data.get("packs_solved", []))
 
 

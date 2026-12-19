@@ -471,6 +471,12 @@ func test_tab_bar_is_walked_with_arrows_and_enter_switches_tab() -> void:
 	assert_int(navigator.current_tab()).is_equal(NavBar.Tab.DAILY)
 	assert_object(_focus()).is_same(navigator.daily_screen().start_button())
 
+	# Act: Down walks to the daily drill's button, then to the bar
+	await _key(KEY_DOWN)
+
+	# Assert
+	assert_object(_focus()).is_same(navigator.daily_screen().drill_button())
+
 	# Act
 	await _key(KEY_DOWN)
 
@@ -509,8 +515,8 @@ func test_up_from_the_learn_tab_button_on_another_tab_leaves_the_bar() -> void:
 	# Act
 	await _key(KEY_UP)
 
-	# Assert
-	assert_object(_focus()).is_same(navigator.daily_screen().start_button())
+	# Assert: the lowest button of the Daily tab, now the daily drill's
+	assert_object(_focus()).is_same(navigator.daily_screen().drill_button())
 
 
 # --- focus ring ---

@@ -122,6 +122,10 @@ func _validate(parsed: Variant, order: Array[String], today: int, puzzle_ids: Ar
 	if not _is_whole(daily, -1):
 		return null
 	var daily_day: int = int(daily) if int(daily) <= mini(ProgressState.MAX_DAY, today + 1) else -1
+	var drill_day_raw: Variant = d.get("daily_drill_completed_day", -1)
+	if not _is_whole(drill_day_raw, -1):
+		return null
+	var drill_day: int = int(drill_day_raw) if int(drill_day_raw) <= mini(ProgressState.MAX_DAY, today + 1) else -1
 	var lists: Dictionary = {}
 	var known: Dictionary = {"lessons_completed": order, "practices_completed": order, "packs_solved": puzzle_ids}
 	for key: String in known:
@@ -144,6 +148,7 @@ func _validate(parsed: Variant, order: Array[String], today: int, puzzle_ids: Ar
 		"streak": int(d["streak"]),
 		"last_played_day": int(d["last_played_day"]),
 		"daily_completed_day": daily_day,
+		"daily_drill_completed_day": drill_day,
 		"packs_solved": lists["packs_solved"],
 	}
 

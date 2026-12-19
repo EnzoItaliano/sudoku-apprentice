@@ -172,6 +172,15 @@ func open_daily() -> void:
 	_update_chrome()
 
 
+## Opens today's daily drill over the current tab.
+func open_daily_drill() -> void:
+	if _flow.is_open():
+		return
+	_enter_flow()
+	_flow.open_daily_drill()
+	_update_chrome()
+
+
 ## One step back (see the class description). Returns false when there is nothing to
 ## go back from: browsing the Learn tab.
 func handle_back() -> bool:
@@ -243,6 +252,7 @@ func _ensure_page(tab: NavBar.Tab) -> Control:
 			var daily: DailyScreen = (load(daily_scene_path) as PackedScene).instantiate() as DailyScreen
 			daily.setup(_progress)
 			daily.start_requested.connect(open_daily)
+			daily.drill_requested.connect(open_daily_drill)
 			page = daily
 		NavBar.Tab.PACKS:
 			var packs := PacksPage.new()

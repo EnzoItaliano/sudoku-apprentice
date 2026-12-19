@@ -858,6 +858,15 @@ msgstr ""
 msgid "The daily challenge could not be started."
 msgstr ""
 
+msgid "Daily puzzle"
+msgstr ""
+
+msgid "Daily drill"
+msgstr ""
+
+msgid "The daily drill could not be started."
+msgstr ""
+
 msgid "Puzzle solved. Well done!"
 msgstr ""
 

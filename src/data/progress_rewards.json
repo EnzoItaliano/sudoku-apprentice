@@ -1,5 +1,6 @@
 {
 	"xp_per_lesson": 10,
 	"xp_per_practice": 20,
-	"xp_per_daily": 15
+	"xp_per_daily": 15,
+	"xp_per_daily_drill": 10
 }

@@ -11,7 +11,7 @@ extends Control
 ## [/codeblock]
 
 ## Which picture is drawn.
-enum Kind { LEARN, DAILY, PACKS, SOLVER, SETTINGS, STAR, FLAME, CHECK, PENCIL, UNDO, CLEAR }
+enum Kind { LEARN, DAILY, PACKS, SOLVER, SETTINGS, STAR, FLAME, CHECK, PENCIL, UNDO, CLEAR, TARGET }
 
 ## Points per curve segment.
 const CURVE_STEPS: int = 12
@@ -62,9 +62,18 @@ func _draw() -> void:
 			_draw_undo()
 		Kind.CLEAR:
 			_draw_clear()
+		Kind.TARGET:
+			_draw_target()
 		Kind.CHECK:
 			draw_circle(Vector2.ZERO, DESIGN_SIZE / 2.0 - 2.0, color, false, 3.0, true)
 			draw_polyline(PackedVector2Array([Vector2(-7, 0), Vector2(-2, 5), Vector2(7, -5)]), color, 3.5, true)
+
+
+# A target: two rings and a dot (the daily drill).
+func _draw_target() -> void:
+	draw_circle(Vector2.ZERO, 13.0, color, false, 3.0, true)
+	draw_circle(Vector2.ZERO, 6.5, color, false, 3.0, true)
+	draw_circle(Vector2.ZERO, 2.0, color, true, -1.0, true)
 
 
 # A pencil pointing down and to the left.

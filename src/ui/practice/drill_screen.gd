@@ -109,13 +109,25 @@ func _ready() -> void:
 ## error) on a bad settings, technique or drill file, or an unknown technique.
 ## Call after the screen is in the scene tree.
 func start_practice(technique_id: String) -> bool:
+	return _start(technique_id, [])
+
+
+## Starts a session of exactly one drill, [param drill] of [param technique_id] (the
+## daily drill, story 048). Hearts work as in [method start_practice]; at zero hearts
+## the same drill starts again. Returns false on bad data or an unknown technique.
+func start_single(technique_id: String, drill: Dictionary) -> bool:
+	return _start(technique_id, [drill])
+
+
+# Shared start: an empty [param only] means the technique's whole drill set.
+func _start(technique_id: String, only: Array[Dictionary]) -> bool:
 	_detector = TechniqueDetector.from_file(techniques_path)
 	var settings: Dictionary = DrillSession.load_settings(settings_path)
 	if settings.is_empty() or _detector == null:
 		push_error("Drill data could not be loaded")
 		return false
-	var created: DrillSession = DrillSession.create(DrillSession.load_drills(technique_id, drills_dir),
-			_detector, technique_id, settings)
+	var pool: Array[Dictionary] = only if not only.is_empty() else DrillSession.load_drills(technique_id, drills_dir)
+	var created: DrillSession = DrillSession.create(pool, _detector, technique_id, settings)
 	if created == null:
 		return false
 	session = created

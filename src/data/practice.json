@@ -2,5 +2,6 @@
 	"hearts": 5,
 	"puzzles_per_session": 2,
 	"drills_per_session": 5,
+	"daily_drill_min_level": 5,
 	"move_only_techniques": ["naked_single", "hidden_single"]
 }

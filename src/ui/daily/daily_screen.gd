@@ -17,6 +17,8 @@ extends Control
 
 ## Emitted when the player presses the start button.
 signal start_requested
+## Emitted when the player presses the daily drill's button (story 048).
+signal drill_requested
 
 @export_group("Style")
 ## Status font size.
@@ -32,11 +34,15 @@ signal start_requested
 ## Space inside the card, in pixels.
 @export var card_padding: int = 28
 ## Gap between the card's rows, in pixels.
-@export var row_gap: int = 20
+@export var row_gap: int = 14
 ## Height of the area the icon is drawn in, in pixels.
-@export var icon_height: float = 112.0
+@export var icon_height: float = 72.0
 ## Size of the icon, as a multiple of its 32 pixel design.
-@export var icon_scale: float = 3.0
+@export var icon_scale: float = 2.0
+## Title font size.
+@export var title_font_size: int = 24
+## Gap between the two cards, in pixels.
+@export var card_gap: int = 20
 ## Corner radius of the card and button, in pixels.
 @export var corner_radius: int = 18
 
@@ -44,6 +50,11 @@ var _palette: UiPalette = UiPalette.current()
 var _progress: ProgressState
 
 @onready var _header: PageHeader = %Header
+@onready var _title: Label = %Title
+@onready var _drill_title: Label = %DrillTitle
+@onready var _drill_icon: LineIcon = %DrillIcon
+@onready var _drill_status: Label = %DrillStatus
+@onready var _drill_button: Button = %DrillButton
 @onready var _icon: LineIcon = %Icon
 @onready var _status: Label = %Status
 @onready var _start_button: Button = %StartButton
@@ -58,6 +69,16 @@ func setup(progress: ProgressState) -> void:
 ## The button that starts today's challenge.
 func start_button() -> Button:
 	return _start_button
+
+
+## The button that starts today's daily drill.
+func drill_button() -> Button:
+	return _drill_button
+
+
+## The daily drill's status line.
+func drill_status_text() -> String:
+	return _drill_status.text
 
 
 ## The status line shown.
@@ -78,6 +99,14 @@ func refresh() -> void:
 	_start_button.text = tr("Play again") if done else tr("Start")
 	UiStyle.style_button(_start_button, _palette.secondary if done else _palette.primary,
 			_palette.on_secondary if done else _palette.on_primary, _palette.focus, corner_radius)
+	var drill_done: bool = _progress.is_daily_drill_done()
+	var drill_state: String = tr("Done today. You earned %d XP.") if drill_done else tr("Available: %d XP")
+	_drill_status.text = drill_state % _progress.reward("xp_per_daily_drill")
+	_drill_icon.kind = LineIcon.Kind.CHECK if drill_done else LineIcon.Kind.TARGET
+	_drill_icon.color = _palette.completed if drill_done else _palette.primary
+	_drill_button.text = tr("Play again") if drill_done else tr("Start")
+	UiStyle.style_button(_drill_button, _palette.secondary if drill_done else _palette.primary,
+			_palette.on_secondary if drill_done else _palette.on_primary, _palette.focus, corner_radius)
 
 
 ## Shows [param text] (already translated) as the reason the challenge did not open.
@@ -101,6 +130,7 @@ func _ready() -> void:
 	_apply_style()
 	UiPalette.watch(_on_palette_changed)
 	_start_button.pressed.connect(_on_start_pressed)
+	_drill_button.pressed.connect(_on_drill_pressed)
 	if _progress != null:
 		_progress.progress_changed.connect(refresh)
 	_apply_texts()
@@ -119,8 +149,15 @@ func _on_start_pressed() -> void:
 	start_requested.emit()
 
 
+func _on_drill_pressed() -> void:
+	clear_message()
+	drill_requested.emit()
+
+
 func _apply_texts() -> void:
 	_header.set_title(tr("Daily challenge"))
+	_title.text = tr("Daily puzzle")
+	_drill_title.text = tr("Daily drill")
 
 
 func _on_palette_changed(palette: UiPalette) -> void:
@@ -133,15 +170,23 @@ func _apply_style() -> void:
 	%Background.color = _palette.background
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		%Margin.add_theme_constant_override(side, outer_margin)
-	var card := UiStyle.flat_box(_palette.surface, corner_radius)
-	card.set_content_margin_all(card_padding)
-	%Card.add_theme_stylebox_override(&"panel", card)
-	%CardContent.add_theme_constant_override(&"separation", row_gap)
-	_icon.custom_minimum_size.y = icon_height
-	_icon.icon_scale = icon_scale
-	_status.add_theme_font_size_override(&"font_size", status_font_size)
-	_status.add_theme_color_override(&"font_color", _palette.text)
-	_start_button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
-	_start_button.add_theme_font_size_override(&"font_size", button_font_size)
+	%Cards.add_theme_constant_override(&"separation", card_gap)
+	for card_node: PanelContainer in [%Card, %DrillCard]:
+		var card := UiStyle.flat_box(_palette.surface, corner_radius)
+		card.set_content_margin_all(card_padding)
+		card_node.add_theme_stylebox_override(&"panel", card)
+		(card_node.get_child(0) as VBoxContainer).add_theme_constant_override(&"separation", row_gap)
+	for title: Label in [_title, _drill_title]:
+		title.add_theme_font_size_override(&"font_size", title_font_size)
+		title.add_theme_color_override(&"font_color", _palette.text)
+	for icon: LineIcon in [_icon, _drill_icon]:
+		icon.custom_minimum_size.y = icon_height
+		icon.icon_scale = icon_scale
+	for status: Label in [_status, _drill_status]:
+		status.add_theme_font_size_override(&"font_size", status_font_size)
+		status.add_theme_color_override(&"font_color", _palette.text)
+	for button: Button in [_start_button, _drill_button]:
+		button.custom_minimum_size.y = maxf(button_height, BoardView.MIN_TAP_SIZE)
+		button.add_theme_font_size_override(&"font_size", button_font_size)
 	_message.add_theme_font_size_override(&"font_size", message_font_size)
 	_message.add_theme_color_override(&"font_color", _palette.error_text)

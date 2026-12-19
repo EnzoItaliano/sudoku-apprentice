@@ -49,32 +49,70 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Card" type="PanelContainer" parent="Page/Scroll/Margin"]
+[node name="Cards" type="VBoxContainer" parent="Page/Scroll/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="CardContent" type="VBoxContainer" parent="Page/Scroll/Margin/Card"]
+[node name="Card" type="PanelContainer" parent="Page/Scroll/Margin/Cards"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Icon" type="Control" parent="Page/Scroll/Margin/Card/CardContent"]
-unique_name_in_owner = true
+[node name="Content" type="VBoxContainer" parent="Page/Scroll/Margin/Cards/Card"]
 layout_mode = 2
-script = ExtResource("3_icon")
-kind = 1
 
-[node name="Status" type="Label" parent="Page/Scroll/Margin/Card/CardContent"]
+[node name="Title" type="Label" parent="Page/Scroll/Margin/Cards/Card/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="StartButton" type="Button" parent="Page/Scroll/Margin/Card/CardContent"]
+[node name="Icon" type="Control" parent="Page/Scroll/Margin/Cards/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_icon")
+kind = 1
+
+[node name="Status" type="Label" parent="Page/Scroll/Margin/Cards/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartButton" type="Button" parent="Page/Scroll/Margin/Cards/Card/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Message" type="Label" parent="Page/Scroll/Margin/Card/CardContent"]
+[node name="DrillCard" type="PanelContainer" parent="Page/Scroll/Margin/Cards"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Page/Scroll/Margin/Cards/DrillCard"]
+layout_mode = 2
+
+[node name="DrillTitle" type="Label" parent="Page/Scroll/Margin/Cards/DrillCard/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DrillIcon" type="Control" parent="Page/Scroll/Margin/Cards/DrillCard/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_icon")
+kind = 11
+
+[node name="DrillStatus" type="Label" parent="Page/Scroll/Margin/Cards/DrillCard/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DrillButton" type="Button" parent="Page/Scroll/Margin/Cards/DrillCard/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Page/Scroll/Margin/Cards"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false

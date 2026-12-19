@@ -327,6 +327,15 @@ msgstr "Feito hoje. Você ganhou %d XP."
 msgid "The daily challenge could not be started."
 msgstr "Não foi possível iniciar o desafio do dia."
 
+msgid "Daily puzzle"
+msgstr "Quebra-cabeça do dia"
+
+msgid "Daily drill"
+msgstr "Treino do dia"
+
+msgid "The daily drill could not be started."
+msgstr "Não foi possível iniciar o treino do dia."
+
 msgid "Puzzle solved. Well done!"
 msgstr "Quebra-cabeça resolvido. Muito bem!"
 

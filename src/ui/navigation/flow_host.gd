@@ -17,7 +17,7 @@ extends VBoxContainer
 signal finished(message: String)
 
 ## Which flow step is live: ignores completions that arrive twice or after Back.
-enum Stage { NONE, LESSON, PRACTICE, DAILY }
+enum Stage { NONE, LESSON, PRACTICE, DAILY, DAILY_DRILL }
 
 @export_group("Data")
 ## Technique ladder file: the header's technique names come from here.
@@ -37,6 +37,8 @@ var _child: Node
 var _id: String = ""
 ## The daily challenge while its puzzle is open, else null.
 var _daily: DailyChallenge
+## The daily drill while it is open, else null.
+var _daily_drill: DailyDrill
 var _stage: Stage = Stage.NONE
 
 @onready var _header: PageHeader = %Header
@@ -99,10 +101,29 @@ func open_daily() -> void:
 		close(tr("The daily challenge could not be started."))
 
 
+## Opens today's daily drill (story 048): one drill of an intermediate or advanced
+## technique, open to every player. It keeps the day it was opened on, like the daily
+## puzzle. On failure the flow ends at once through [signal finished].
+func open_daily_drill() -> void:
+	var challenge: DailyDrill = DailyDrill.create(_progress)
+	if challenge == null:
+		close(tr("The daily drill could not be started."))
+		return
+	_daily_drill = challenge
+	_stage = Stage.DAILY_DRILL
+	_apply_title()
+	_show_child(drill_scene_path)
+	var drills: DrillScreen = _child as DrillScreen
+	drills.practice_completed.connect(_on_daily_drill_completed.unbind(1))
+	if not drills.start_single(challenge.technique_id, challenge.drill):
+		close(tr("The daily drill could not be started."))
+
+
 ## Frees the open screen and ends the flow; progress is left as it is.
 func close(message: String = "") -> void:
 	_stage = Stage.NONE
 	_daily = null
+	_daily_drill = null
 	if _child != null:
 		_child.queue_free()
 		_child = null
@@ -112,6 +133,8 @@ func close(message: String = "") -> void:
 func _apply_title() -> void:
 	if _stage == Stage.DAILY:
 		_header.set_title(tr("Daily challenge"))
+	elif _stage == Stage.DAILY_DRILL:
+		_header.set_title(tr("Daily drill"))
 	elif _names.has(_id):
 		var technique_name: String = _names[_id]
 		_header.set_title(tr(technique_name))
@@ -121,6 +144,13 @@ func _on_daily_completed() -> void:
 	if _stage != Stage.DAILY:
 		return
 	_daily.complete()
+	close()
+
+
+func _on_daily_drill_completed() -> void:
+	if _stage != Stage.DAILY_DRILL:
+		return
+	_daily_drill.complete()
 	close()
 
 
